@@ -11,6 +11,13 @@ Los cambios de herramientas, pruebas y CI no aparecen aquí; quedan en el [regis
 
 Este archivo lo escribe [release-please](https://github.com/googleapis/release-please) desde los títulos de los PR, y cada versión queda como [release en GitHub](https://github.com/developer-implementos/pos-docs/releases). Para recibir un aviso por versión, usa *Watch → Custom → Releases* en el repositorio. No se edita a mano: cómo se escribe una buena entrada está en la [guía de versiones](tools/release/README.md).
 
+## [0.11.13](https://github.com/developer-implementos/pos-docs/compare/v0.11.12...v0.11.13) (2026-12-01)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-937] llevar «Cerrar sesión» al menú del perfil en el ADR-30 ([#194](https://github.com/developer-implementos/pos-docs/issues/194)) ([efdb45a](https://github.com/developer-implementos/pos-docs/commit/efdb45a605842962aa6cd48e8c1f176e6c2682f4))
+
 ## [0.11.12](https://github.com/developer-implementos/pos-docs/compare/v0.11.11...v0.11.12) (2026-11-28)
 
 
