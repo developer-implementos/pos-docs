@@ -11,6 +11,67 @@ Los cambios de herramientas, pruebas y CI no aparecen aquí; quedan en el [regis
 
 Este archivo lo escribe [release-please](https://github.com/googleapis/release-please) desde los títulos de los PR, y cada versión queda como [release en GitHub](https://github.com/developer-implementos/pos-docs/releases). Para recibir un aviso por versión, usa *Watch → Custom → Releases* en el repositorio. No se edita a mano: cómo se escribe una buena entrada está en la [guía de versiones](tools/release/README.md).
 
+## [0.11.13](https://github.com/developer-implementos/pos-docs/compare/v0.11.12...v0.11.13) (2026-12-01)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-937] llevar «Cerrar sesión» al menú del perfil en el ADR-30 ([#194](https://github.com/developer-implementos/pos-docs/issues/194)) ([efdb45a](https://github.com/developer-implementos/pos-docs/commit/efdb45a605842962aa6cd48e8c1f176e6c2682f4))
+
+## [0.11.12](https://github.com/developer-implementos/pos-docs/compare/v0.11.11...v0.11.12) (2026-11-28)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-881] documentar en el ADR-31 el trabajo de sucursal sin caja ([#192](https://github.com/developer-implementos/pos-docs/issues/192)) ([974657a](https://github.com/developer-implementos/pos-docs/commit/974657a8684605d70b94c2d5041c415a813b0e05))
+
+## [0.11.11](https://github.com/developer-implementos/pos-docs/compare/v0.11.10...v0.11.11) (2026-11-28)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-881] documentar en el ADR-31 quién asiste una caja y para qué ([#190](https://github.com/developer-implementos/pos-docs/issues/190)) ([9384205](https://github.com/developer-implementos/pos-docs/commit/9384205bb32c113b75454bee9dbba2794081d4b4))
+
+## [0.11.10](https://github.com/developer-implementos/pos-docs/compare/v0.11.9...v0.11.10) (2026-11-27)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-782] registrar el ADR-34 aceptado del sincronizador corporativo de maestros ([#188](https://github.com/developer-implementos/pos-docs/issues/188)) ([086b32e](https://github.com/developer-implementos/pos-docs/commit/086b32e3769757579b0d9149be93dd4abe4b36ae))
+
+## [0.11.9](https://github.com/developer-implementos/pos-docs/compare/v0.11.8...v0.11.9) (2026-11-25)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-782] reemplazar «ver como» por diagnóstico, asistencia y acceso temporal ([#186](https://github.com/developer-implementos/pos-docs/issues/186)) ([c671d53](https://github.com/developer-implementos/pos-docs/commit/c671d531008283d72583f91182ceab4a375f3cf6))
+
+## [0.11.8](https://github.com/developer-implementos/pos-docs/compare/v0.11.7...v0.11.8) (2026-11-24)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-778] registrar el aviso de 120 s y la vigencia de la sesión en el ADR-30 ([#181](https://github.com/developer-implementos/pos-docs/issues/181)) ([42fcd8a](https://github.com/developer-implementos/pos-docs/commit/42fcd8a8c432f7df66ad127c1b33ceb99b578d02))
+* **architecture:** [TASK-782] corregir la época, los periféricos y los roles del ADR-31 ([#184](https://github.com/developer-implementos/pos-docs/issues/184)) ([c7b4df0](https://github.com/developer-implementos/pos-docs/commit/c7b4df0af1a339a839087ffc553d8e2f9f2558f0))
+* **follow-up:** FOLLOWUP-026 actualizado (impacto): Confirmar con seguridad la política de sesión y de bloqueo por intentos adoptada como provisional en QA ([638016a](https://github.com/developer-implementos/pos-docs/commit/638016a1c4126fac480b03bb88abd7ef4cc3e7d8))
+* **follow-up:** FOLLOWUP-039 nuevo · Decisión: Decidir si un cambio de red de una sesión alerta o bloquea, y fijar la retención de la dirección registrada ([638016a](https://github.com/developer-implementos/pos-docs/commit/638016a1c4126fac480b03bb88abd7ef4cc3e7d8))
+* **follow-up:** FOLLOWUP-040 nuevo · Validación: Declarar el proxy de QA en BRANCH_API_TRUSTED_PROXIES para registrar la dirección real del equipo ([638016a](https://github.com/developer-implementos/pos-docs/commit/638016a1c4126fac480b03bb88abd7ef4cc3e7d8))
+* **progress:** F03-10 actualizado (resumen): database.js import-commercial carga desde archivo una publicación comercial con StageCandidate, ValidateCandidate y ActivateCommercialVersion(expectedBas… ([638016a](https://github.com/developer-implementos/pos-docs/commit/638016a1c4126fac480b03bb88abd7ef4cc3e7d8))
+* **progress:** F04-03 actualizado (resumen): getShiftSummaryV1 resume el turno propio con ventas finalizadas y cobros por medio separados en aceptado, pendiente y excluido mediante un puerto público… ([638016a](https://github.com/developer-implementos/pos-docs/commit/638016a1c4126fac480b03bb88abd7ef4cc3e7d8))
+* **progress:** F05-06 actualizado (resumen): Se detectan fallos y degradación del recorrido mediante métricas y alertas accionables con responsables y objetivos medidos ([a8798e4](https://github.com/developer-implementos/pos-docs/commit/a8798e4ea6f2887a71d3a94fe31a7c553fdfa8ab))
+* **progress:** F05-06 actualizado (resumen): Se detectan fallos y degradación del recorrido mediante métricas y alertas accionables con responsables y objetivos medidos ([638016a](https://github.com/developer-implementos/pos-docs/commit/638016a1c4126fac480b03bb88abd7ef4cc3e7d8))
+* **progress:** F05-07 actualizado (resumen): tools/load mide branch-api con escenarios reproducibles por semilla, preparados sólo por las puertas oficiales, e informa percentiles, errores, recursos… ([a8798e4](https://github.com/developer-implementos/pos-docs/commit/a8798e4ea6f2887a71d3a94fe31a7c553fdfa8ab))
+* **progress:** F05-12 actualizado (resumen): El recorrido del cajero se completa sólo con teclado, desde la apertura del turno hasta el comprobante, con foco visible, diálogos que devuelven el foco… ([638016a](https://github.com/developer-implementos/pos-docs/commit/638016a1c4126fac480b03bb88abd7ef4cc3e7d8))
+* **project:** [TASK-361] importar el corte 35b6cae de avance, seguimientos y preguntas ([638016a](https://github.com/developer-implementos/pos-docs/commit/638016a1c4126fac480b03bb88abd7ef4cc3e7d8))
+* **project:** [TASK-361] importar el corte cf00023 de avance ([a8798e4](https://github.com/developer-implementos/pos-docs/commit/a8798e4ea6f2887a71d3a94fe31a7c553fdfa8ab))
+
+## [0.11.7](https://github.com/developer-implementos/pos-docs/compare/v0.11.6...v0.11.7) (2026-11-24)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-782] registrar los ADR-31 a ADR-33 de cajas, soporte y consola ([#177](https://github.com/developer-implementos/pos-docs/issues/177)) ([f754792](https://github.com/developer-implementos/pos-docs/commit/f75479298c45611ffa54e116e967467766d4ddbd))
+
 ## [0.11.6](https://github.com/developer-implementos/pos-docs/compare/v0.11.5...v0.11.6) (2026-11-24)
 
 
