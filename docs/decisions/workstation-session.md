@@ -223,8 +223,7 @@ De izquierda a derecha:
 3. el lugar del indicador de conexión;
 4. el turno;
 5. la vigencia de la sesión;
-6. el perfil;
-7. «Cerrar sesión».
+6. el perfil, con «Cerrar sesión» como última entrada de su menú.
 
 - **Ambiente.** El sello de compilación del cliente, `client-build.json`, se genera al empaquetar y puede traer una etiqueta, por ejemplo «QA». El cliente la muestra tal cual, con el color de advertencia del preset y en todos los anchos; sin etiqueta no muestra nada. El cliente no tiene lógica por ambiente.
 - **Vigencia de la sesión.** Muestra «Sesión hasta 18:30», la hora del tope, sin un contador que se reinicie con la actividad. Desde 15 min antes del tope, o durante el aviso, destaca el tiempo restante y cede el turno o el texto del perfil si falta ancho. Bajo 1280 px la hora queda en el menú del perfil; bajo 880 px el tiempo restante lo dan el aviso, los anuncios y ese menú (TASK-778).
@@ -232,7 +231,8 @@ De izquierda a derecha:
 - **Turno.** Muestra «Turno abierto desde HH:MM» o «Sin turno abierto», solo a quien puede ver la caja.
 - **Perfil.** Muestra un avatar tonal de 32 px, con radio de 8 px y las iniciales, el nombre y, debajo, el rol y la caja. Lleva 12 px de separación horizontal y 2 px entre líneas, según las reglas de diseño de `AGENTS.md`. Por debajo de 800 px queda solo el avatar, en un botón de 44 × 44 px.
   - Su etiqueta accesible nombra a la persona, su rol, la sucursal y la caja, también en móvil, y no muestra tooltip.
-  - Abre un menú con ese contexto y las entradas «Mi cuenta», «Ayuda», «Acerca de este equipo» y «Bloquear pantalla».
+  - Abre un menú con ese contexto y las entradas «Mi cuenta», «Ayuda», «Acerca de este equipo» y «Bloquear pantalla»; tras un separador, la última es «Cerrar sesión» ([TASK-937](https://github.com/developer-implementos/pos-platform/issues/937)).
+- **Encabezado compartido.** El logo, los espacios de cada cliente y el perfil con su menú son el componente `pos-brand-header` de `@pos-platform/ui`. La [consola de operaciones](operations-console.md) usa el mismo encabezado ([TASK-937](https://github.com/developer-implementos/pos-platform/issues/937)).
 - **Identidad visual.** Es la de prime-showcase: fondo de marca con su patrón, Inter, iconos Phosphor Bold de 24 px en botones de 44 px, el foco de 3,2 px y los tokens del preset.
 
 ### «Mi cuenta»

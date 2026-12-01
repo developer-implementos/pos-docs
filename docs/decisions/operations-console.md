@@ -22,7 +22,7 @@ Meter la vista del país en el POS obligaría a cada equipo de tienda a hablar c
 
 ## Qué comparte con el POS
 
-- **Tema y componentes:** `@pos-platform/ui` (paleta de Implementos sobre PrimeNG, encabezados de página, métricas, etiquetas de estado, estados vacíos, selectores de fecha y formato de dinero).
+- **Tema y componentes:** `@pos-platform/ui` (paleta de Implementos sobre PrimeNG, el encabezado de marca con el perfil y su menú, como en el POS, encabezados de página, métricas, etiquetas de estado, estados vacíos, selectores de fecha y formato de dinero).
 - **Contratos:** las librerías de contratos del backend, con los esquemas que validan cada respuesta.
 - **Estructura:** una aplicación delgada como `pos-web`, con su propio arranque y sus rutas. Las reglas de límites de módulos le impiden depender de las pantallas o del acceso a datos de la sucursal.
 
