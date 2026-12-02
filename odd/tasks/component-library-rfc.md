@@ -15,7 +15,7 @@ Clasificación: unidad sustancial, no inline. Propone cambiar la biblioteca de c
 
 - [x] T1 · S1,S3 · route:inline · Redactar el ADR-35 · status:done · evidence: `docs/decisions/component-library.md`
 - [x] T2 · S2 · route:inline · Registrar la decisión en la propuesta y en la barra lateral · status:done · evidence: `docs/propuesta-arquitectura.md`, `apps/starlight/content-map.mjs`
-- [ ] T3 · S1,S2,S3 · route:inline · Ejecutar las comprobaciones editoriales y de build, y abrir la PR · status:in_progress · evidence: `npm run verify`
+- [x] T3 · S1,S2,S3 · route:inline · Ejecutar las comprobaciones editoriales y de build, y abrir la PR · status:done · evidence: `npm run verify` en verde y PR https://github.com/developer-implementos/pos-docs/pull/202
 
 ## Log
 
