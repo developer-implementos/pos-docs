@@ -243,7 +243,7 @@ De izquierda a derecha:
   - Su etiqueta accesible nombra a la persona, su rol, la sucursal y la caja, también en móvil, y no muestra tooltip.
   - Abre un menú con ese contexto y las entradas «Mi cuenta», «Ayuda», «Acerca de este equipo» y «Bloquear pantalla»; tras un separador, la última es «Cerrar sesión» ([TASK-937](https://github.com/developer-implementos/pos-platform/issues/937)).
 - **Encabezado compartido.** El logo, los espacios de cada cliente y el perfil con su menú son el componente `pos-brand-header` de `@pos-platform/ui`. La [consola de operaciones](operations-console.md) usa el mismo encabezado ([TASK-937](https://github.com/developer-implementos/pos-platform/issues/937)).
-- **Identidad visual.** Es la de prime-showcase: fondo de marca con su patrón, Inter, iconos Phosphor Bold de 24 px en botones de 44 px, el foco de 3,2 px y los tokens del preset.
+- **Identidad visual.** Fondo de marca con el patrón de prime-showcase, Inter e iconos Phosphor Bold de 24 px en botones de 44 px. Los tokens y el foco son los del preset de la empresa (TASK-963): un contorno sólido de 3 px pegado al control.
 
 ### «Mi cuenta»
 

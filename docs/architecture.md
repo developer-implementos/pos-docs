@@ -12,7 +12,7 @@ El cliente conectado utiliza `data-access/branch-api` y `features/branch-operati
 
 Las aplicaciones Node se empaquetan con Rspack/SWC y el plugin oficial de Nx para incluir las librerías fuente internas; TSC conserva la comprobación de tipos. Las dependencias externas se instalan desde el manifiesto y lockfile de cada artefacto, cuya ejecución se verifica fuera del workspace. Las bibliotecas internas se consumen desde el monorepo y no requieren publicación como paquetes independientes.
 
-Prime-showcase aporta la referencia visual. Los formularios utilizan componentes PrimeNG nativos y las capacidades de Angular; no hay modificaciones a paquetes de terceros.
+El tema de PrimeNG es el preset de la empresa, `implementos` de `@developer-implementos/ui`, con la receta `tonal` del botón secundario (TASK-963). El producto lo conserva como fuente identificada por su commit de origen mientras el paquete sea una prerelease que exige Angular 22. Prime-showcase sigue siendo la referencia de composición: panel de marca, patrón y recetas de pantalla. Los formularios utilizan componentes PrimeNG nativos y las capacidades de Angular; no hay modificaciones a paquetes de terceros.
 
 ### Organización compartida objetivo
 
