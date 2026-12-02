@@ -49,12 +49,12 @@ Evidencia leída en el repositorio de implementos-ui, en la revisión `a89c87149
 - **Equivalencias.**
   - Cada módulo de PrimeNG que usa el POS tiene equivalente directo en el motor.
   - En la capa de diseño, la mayoría tiene un equivalente directo o parcial.
-  - Sin equivalente: el interruptor, la barra de progreso, el menú emergente y el selector de rango o de hora.
-- **Brechas parciales.**
-  - Anchos y `closeOnEscape` del diálogo.
-  - Etiquetas externas del selector.
-  - La variante `contrast` de la etiqueta.
+  - Sin equivalente: el interruptor, la barra de progreso, el menú emergente y el rango de fechas.
+- **Brechas parciales**, verificadas contra el uso real del POS:
+  - Un diálogo más ancho que 800 px, para el contenido tabular.
   - El detalle libre de la tarjeta de métricas.
+- **Lo que parecía una brecha y no lo es.** El filtro del selector ya tiene etiqueta, el selector usa su propia etiqueta (que puede ocultarse visualmente) y el diálogo asocia Escape a su botón de cierre por diseño. En esos casos el POS adopta el contrato de la biblioteca.
+- **Pedidos upstream.** Las seis brechas se pidieron a implementos-ui en [TASK-979](https://github.com/developer-implementos/pos-platform/issues/979).
 - **Iconografía.**
   - Los componentes compuestos de la empresa reciben nombres de Font Awesome.
   - El POS usa Phosphor Bold y Duotone, con su generador y su guía de [iconografía](../iconography.md).
