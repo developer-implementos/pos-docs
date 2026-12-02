@@ -167,6 +167,14 @@ Tres invariantes sostienen esa elección y conviene conocerlas antes de cambiar 
 - **Los proyectos nativos generados por Capacitor no se versionan.** `capacitor.settings.gradle`, `app/capacitor.build.gradle` y `CapApp-SPM/Package.swift` incrustan la ruta del store con el hash de peer dependencies, es decir el grafo de una máquina concreta. El grafo Nx los regenera antes de compilar, porque los targets `compile`, `run` y `open` de cada plataforma dependen de su `sync`.
 - **Los scripts de instalación de dependencias están denegados por defecto.** `pnpm-workspace.yaml` lista en `onlyBuiltDependencies` únicamente los paquetes que producen un binding nativo o un binario de plataforma que el build necesita; añadir una entrada es una decisión de cadena de suministro. La analítica de instalación queda fuera deliberadamente.
 
+### Paquetes privados de la empresa
+
+Los paquetes `@developer-implementos/*`, la biblioteca de componentes del [ADR-35](decisions/component-library.md), se publican en GitHub Packages, de forma privada. El `.npmrc` del producto envía solo ese scope a ese registro, con el token de la variable `GITHUB_PACKAGES_TOKEN`; el resto de las dependencias sigue en el registro público. El token nunca se versiona.
+
+- **En un equipo de desarrollo**, se usa la cuenta de GitHub de quien instala, con permiso de lectura de paquetes: `gh auth refresh -h github.com -s read:packages`. Después se define la variable en el usuario: `setx GITHUB_PACKAGES_TOKEN (gh auth token)` en PowerShell, o `export GITHUB_PACKAGES_TOKEN="$(gh auth token)"` en el perfil de la shell. Hay que abrir una terminal nueva para que la tome. `pnpm run doctor` indica si falta, y bloquea el anillo portable cuando el manifiesto ya depende del scope.
+- **En la CI**, cada paso que instala recibe el `GITHUB_TOKEN` de su job, con `packages: read`, y ningún otro paso lo ve. Cada paquete concede lectura al repositorio en «Manage Actions access»: no hay secretos de larga vida que rotar. Una guarda de `tools/ci-workflow.test.mjs` falla si una instalación no recibe el token o si otro paso lo recibe.
+- **Sin el token**, pnpm muestra el aviso «Failed to replace env in config» e instala igual las dependencias públicas. Si el manifiesto ya depende del scope privado, la instalación falla con «No authorization header was set».
+
 Dos diferencias operativas respecto de npm afectan a cualquier comando que se documente aquí: pnpm **reenvía** el separador `--` al script en vez de consumirlo, por lo que los argumentos se pasan sin él; y pnpm no viene con Node, de modo que un entorno limpio debe habilitarlo antes de invocarlo.
 
 ## Comandos del workspace
