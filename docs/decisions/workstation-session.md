@@ -41,7 +41,7 @@ Implementar cada hallazgo por separado habría dejado cinco temporizadores, cinc
 | Activo | La operación normal. Su actividad renueva la sesión. | Acepta la sesión hasta su vencimiento por inactividad y su tope. | Este ADR |
 | Por vencer | Un `alertdialog` con cuenta regresiva, al menos 20 s antes de vencer por inactividad o por el tope. | Nada distinto: la sesión sigue vigente. | Este ADR |
 | Bloqueado | Una capa opaca con su nombre y el motivo, que pide su contraseña y ofrece «Cambiar de usuario». La pantalla de abajo queda inerte, con sus diálogos abiertos. | Rechaza una sesión vencida con 401 `SESSION_EXPIRED`. | Este ADR |
-| Sin conexión | Un indicador y un aviso globales. Los comandos fallan al instante como no enviados, con su motivo; las lecturas siguen. | — | [TASK-457](https://github.com/developer-implementos/pos-platform/issues/457) |
+| Sin conexión | Un aviso global y el aviso del encabezado ([TASK-959](https://github.com/developer-implementos/pos-platform/issues/959)). Los comandos fallan al instante como no enviados, con su motivo; las lecturas siguen. | — | [TASK-457](https://github.com/developer-implementos/pos-platform/issues/457) |
 | Versión nueva | Un aviso que no bloquea; la recarga espera a que no haya una operación en curso. | — | [TASK-458](https://github.com/developer-implementos/pos-platform/issues/458) |
 | Error | Un aviso con código de referencia, «Reintentar» y «Volver al inicio». | — | [TASK-458](https://github.com/developer-implementos/pos-platform/issues/458) |
 
@@ -228,14 +228,16 @@ De izquierda a derecha:
 
 1. el logo, que lleva al inicio;
 2. la etiqueta del ambiente, cuando el paquete del cliente la trae;
-3. el lugar del indicador de conexión;
+3. el lugar del estado, vacío mientras nada requiere atención;
 4. el turno;
-5. la vigencia de la sesión;
-6. el perfil, con «Cerrar sesión» como última entrada de su menú.
+5. el perfil, con «Cerrar sesión» como última entrada de su menú.
 
 - **Ambiente.** El sello de compilación del cliente, `client-build.json`, se genera al empaquetar y puede traer una etiqueta, por ejemplo «QA». El cliente la muestra tal cual, con el color de advertencia del preset y en todos los anchos; sin etiqueta no muestra nada. El cliente no tiene lógica por ambiente.
-- **Vigencia de la sesión.** Muestra «Sesión hasta 18:30», la hora del tope, sin un contador que se reinicie con la actividad. Desde 15 min antes del tope, o durante el aviso, destaca el tiempo restante y cede el turno o el texto del perfil si falta ancho. Bajo 1280 px la hora queda en el menú del perfil; bajo 880 px el tiempo restante lo dan el aviso, los anuncios y ese menú (TASK-778).
-- **Conexión.** El encabezado reserva el lugar por proyección de contenido (`[posHeaderStatus]`). [TASK-457](https://github.com/developer-implementos/pos-platform/issues/457) es dueña del indicador y de su store.
+- **Estado por excepción.** El encabezado no muestra la conexión ni la vigencia de la sesión mientras todo funciona; muestra un único aviso cuando algo requiere a la persona ([TASK-959](https://github.com/developer-implementos/pos-platform/issues/959)). Reemplaza el indicador permanente «Sucursal conectada · Comprobada a las HH:MM» de [TASK-457](https://github.com/developer-implementos/pos-platform/issues/457) y el texto «Sesión hasta 18:30» de TASK-778.
+  - **Por qué.** El estado sano ocupaba el espacio más valioso de la pantalla para decir que nada pasaba. La sonda comprueba cada 2 min sin tráfico, así que «Comprobada a las» casi siempre parecía vieja. El plazo cercano de la sesión es la inactividad, no el tope de 8 h, y la hora del tope no decía el día: «05:48» de una sesión abierta en la tarde es de mañana.
+  - **El aviso.** Es la etiqueta del preset (`p-tag`), con su propio icono y un texto corto, legible sobre el fondo de marca. Por prioridad: «Sin red en este equipo» o «Sucursal no disponible» mientras dura la pérdida; «Bloqueo en m:ss» durante el aviso de inactividad; «Sesión termina en N min» desde 15 min antes del tope y «Sesión termina en m:ss» durante su aviso. Nunca muestra dos a la vez: sin la sucursal tampoco se renueva la sesión, y el aviso global dice qué significa.
+  - **Accesibilidad.** El aviso no es un control ni una región viva: anuncian el aviso global de conexión, el diálogo de vencimiento y la región que avisa el tope a los 15 y 5 min. El icono y el texto nombran la causa, así que el color no es la única señal. Bajo 640 px queda el icono, con el texto como nombre accesible. Mientras se muestra, el turno y después el texto del perfil le ceden el ancho.
+  - **El detalle, a demanda.** El menú del perfil dice la conexión, con su última comprobación o desde cuándo falta, y cuándo termina la sesión con su día: «Termina hoy a las 18:30», «Termina mañana a las 05:48».
 - **Turno.** Muestra «Turno abierto desde HH:MM» o «Sin turno abierto», solo a quien puede ver la caja.
 - **Perfil.** Muestra un avatar tonal de 32 px, con radio de 8 px y las iniciales, el nombre y, debajo, el rol y la caja. Lleva 12 px de separación horizontal y 2 px entre líneas, según las reglas de diseño de `AGENTS.md`. Por debajo de 800 px queda solo el avatar, en un botón de 44 × 44 px.
   - Su etiqueta accesible nombra a la persona, su rol, la sucursal y la caja, también en móvil, y no muestra tooltip.
