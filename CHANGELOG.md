@@ -11,6 +11,15 @@ Los cambios de herramientas, pruebas y CI no aparecen aquí; quedan en el [regis
 
 Este archivo lo escribe [release-please](https://github.com/googleapis/release-please) desde los títulos de los PR, y cada versión queda como [release en GitHub](https://github.com/developer-implementos/pos-docs/releases). Para recibir un aviso por versión, usa *Watch → Custom → Releases* en el repositorio. No se edita a mano: cómo se escribe una buena entrada está en la [guía de versiones](tools/release/README.md).
 
+## [0.11.17](https://github.com/developer-implementos/pos-docs/compare/v0.11.16...v0.11.17) (2026-12-02)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-960] registrar en el ADR-33 el menú lateral compartido con la sucursal y los maestros ([#201](https://github.com/developer-implementos/pos-docs/issues/201)) ([780dca0](https://github.com/developer-implementos/pos-docs/commit/780dca00905890ca27abc69c68b7eeb34f100f86))
+* **architecture:** [TASK-968] proponer el ADR-35 de implementos-ui como biblioteca de componentes ([#202](https://github.com/developer-implementos/pos-docs/issues/202)) ([ab9be2d](https://github.com/developer-implementos/pos-docs/commit/ab9be2da92ea00b2a3044a71151bd27153ec5966))
+* **monorepo:** [TASK-969] explicar el acceso a los paquetes privados de la empresa ([#206](https://github.com/developer-implementos/pos-docs/issues/206)) ([99372a4](https://github.com/developer-implementos/pos-docs/commit/99372a4422a19d3af81553ebb115da4faf183120))
+
 ## [0.11.16](https://github.com/developer-implementos/pos-docs/compare/v0.11.15...v0.11.16) (2026-12-02)
 
 
