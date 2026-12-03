@@ -42,12 +42,12 @@ flowchart LR
     Browser["Navegador de QA"] -->|"HTTPS"| Web["web · nginx<br/>cliente web y proxy"]
     Web -->|"/api/ y /health/ · TLS verificado"| API["branch-api<br/>perfil operational"]
     API -->|"TLS verify-full"| DB[("PostgreSQL 18.6")]
-    Boss["Jefatura"] -->|"TLS · rol de solo lectura"| DB
+    Team["Equipo"] -->|"TLS · cuenta del equipo"| DB
 ```
 
 - **Un solo origen.** El cliente web y la API comparten origen detrás de nginx, así que no hay CORS.
 - **TLS verificado de punta a punta.** nginx verifica el certificado de la API, y la API el de PostgreSQL con `verify-full`. PostgreSQL 18.6 exige TLS para toda conexión de red.
-- **Jefatura solo lee.** Consulta la base con un rol de solo lectura, nunca con la cuenta que migra.
+- **Cuenta del equipo.** Las personas que hacen QA entran a la base de la sucursal con una cuenta propia, que lee y escribe datos pero no cambia el esquema ni es la cuenta que migra. Solo alcanza esa base: la del país sigue cerrada desde fuera de la red interna. Reemplaza al rol de solo lectura de jefatura, por decisión del responsable del 03-12-2026 ([TASK-1045](https://github.com/developer-implementos/pos-platform/issues/1045)).
 - **Migraciones aparte.** Un contenedor de un solo uso migra, comprueba y aprovisiona con la cuenta propietaria; la API en ejecución nunca recibe esa cuenta, como establece el [ADR-19](postgresql-unit-of-work.md).
 - **Certificados.** Mientras infraestructura no entregue el DNS y el certificado corporativos, una CA de QA con `nameConstraints` firma solo los nombres del ambiente: instalarla en un equipo no le permite suplantar otro sitio.
 - **Convivencia con el legacy.** QA usa puertos propios y límites de CPU y memoria por contenedor, y no toca los servicios del legacy.
@@ -105,7 +105,7 @@ Este repositorio es público: la descripción, el alcance y las mitigaciones de 
 El 17-11-2026, con la rama de [pos-platform#408](https://github.com/developer-implementos/pos-platform/pull/408) (`25b28d0`):
 
 - se preparó el servidor y se desplegó la API de `main` (`0a199cc`) por el comando forzado de la llave: migrate, check y provision terminaron y `/health/ready` respondió 200;
-- el rol de jefatura lee con `verify-full` y no puede escribir; se rechazan una conexión sin TLS y la cuenta administradora por red;
+- el rol de jefatura, que TASK-1045 reemplazó después por la cuenta del equipo, leía con `verify-full` y no podía escribir; se rechazan una conexión sin TLS y la cuenta administradora por red;
 - el legacy siguió respondiendo igual.
 
 Esa evidencia no acredita:
