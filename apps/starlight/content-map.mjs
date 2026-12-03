@@ -170,7 +170,7 @@ export const generatedPages = [
   reference('implementation/desktop', 'docs/desktop.md', 'Cliente de escritorio', 'Empaquetado Tauri, comandos y alcance del cliente de escritorio conectado.', 'implementation'),
   reference('implementation/mobile', 'docs/mobile.md', 'Cliente móvil', 'Cliente Angular y Capacitor, builds propios y límites de verificación nativa en Android e iOS.', 'implementation'),
   reference('implementation/security', 'docs/security.md', 'Seguridad y límites actuales', 'Alcance de seguridad del prototipo y condiciones que requiere una operación real.', 'implementation'),
-  reference('implementation/iconography', 'docs/iconography.md', 'Iconografía y controles', 'Fuentes de iconos, tamaños, accesibilidad y generación de activos del producto.', 'implementation'),
+  reference('implementation/iconography', 'docs/iconography.md', 'Iconografía y controles', 'Font Awesome Sharp desde el paquete privado de iconos: uso, tamaños, accesibilidad y licencia.', 'implementation'),
   reference('implementation/product-review', 'docs/audit-chile-for-product.md', 'Contraste de Chile con el producto', 'Relación entre evidencia de la operación chilena y capacidades de la demostración.', 'implementation'),
   reference('implementation/plan', 'docs/implementation-plan.md', 'Base técnica y recorridos de la interfaz', 'Aplicaciones de la base actual, recorridos del cliente conectado y controles técnicos; la entrega funcional se define en el roadmap.', 'implementation'),
   reference('implementation/quality-review', 'docs/quality-review.md', 'Revisión de la demostración', 'Hallazgos y comprobaciones de calidad de la maqueta, con su fecha y límites.', 'implementation'),

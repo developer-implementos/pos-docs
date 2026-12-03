@@ -1,46 +1,54 @@
 # Iconografía
 
-Los componentes, estilos y activos documentados en esta guía están en `libs/ui`. Los comandos de generación usan esas rutas disponibles. La [guía del monorepo](monorepo.md#estado-de-implementación) distingue la implementación disponible de la organización compartida pendiente.
+Los clientes del POS (escritorio, móvil, web y la consola de operaciones) dibujan sus iconos con Font Awesome Pro 7.3.1, familia Sharp, el estándar de la empresa ([ADR-35](decisions/component-library.md) y [TASK-989](https://github.com/developer-implementos/pos-platform/issues/989)). Los estilos disponibles son tres: sólido, regular y duotono sólido. Las reglas del producto están en el `AGENTS.md` de POS Platform y la implementación compartida en `libs/shared/frontend/ui`, con el alias `@pos-platform/ui`.
 
-POS Platform utiliza geometría de Phosphor Icons 2.1.1, con licencia MIT. Los controles compactos usan dibujos Bold oficiales; los iconos decorativos grandes combinan el dibujo Bold con la capa secundaria del Duotone del mismo nombre. Esta combinación es una adaptación propia del producto, no una variante publicada por Phosphor.
+## De dónde salen los iconos
 
-`DuotoneIconComponent` dibuja dos capas SVG de 256 × 256 unidades, sin modificar sus coordenadas: secundaria al 40 % y principal opaca. Ambas heredan `currentColor`. Las tarjetas usan 28–32 px; los estados vacíos, 40 px; las confirmaciones, 48 px. Se conserva `aria-hidden` porque su texto acompaña al dibujo. Los botones mantienen su nombre accesible y tooltip.
+- **Un paquete privado de la empresa, `@developer-implementos/icons`.** Trae solo la hoja base de Font Awesome, los tres estilos Sharp y sus webfonts, sin cambios respecto del fabricante, más su licencia. Se instala desde el registro privado de la organización, igual que el resto de `@developer-implementos/*` ([acceso a los paquetes privados](monorepo.md#paquetes-privados-de-la-empresa)), con versión exacta.
+- **Alojado con la aplicación.** La hoja global de cada cliente importa `@developer-implementos/icons/sharp.css` y el build copia los webfonts junto al bundle. Los iconos se sirven desde el mismo origen: no hay Kit, CDN ni token de Font Awesome, funcionan sin conexión en Tauri y Capacitor, y la CSP no cambia (`font-src 'self' data:`).
+- **Configuración única.** `providePosUi()` configura la capa de diseño con `icons: { family: 'sharp', style: 'solid' }`.
 
-El grosor procede de la geometría Bold diseñada por Phosphor. No se simula mediante `font-weight`, trazos CSS, sombras ni copias de FontAwesome Pro. Solo se incluyen los iconos del catálogo del producto; no se distribuye una fuente de iconos completa.
+## Cómo se dibuja un icono
 
-## Iconos compactos
+- **`<ui-icon name="…">`** de `@developer-implementos/ui/icon` es la forma normal de dibujar un icono.
+  - Los nombres son de tipo `PosIconName`. `POS_ICON_NAMES` es la lista cerrada y revisada de nombres que usa el producto; un nombre fuera de ella no compila.
+  - Una prueba del producto comprueba que el paquete instalado define cada nombre de la lista.
+- **`posIconClass(nombre)`** solo donde el motor recibe una cadena de clases en lugar de un componente: el input `icon` de `p-button` o de un `MenuItem`. Emite las mismas clases que `<ui-icon>`.
+- **Accesibilidad.** Un icono es decorativo por defecto y queda oculto con `aria-hidden`. Lleva `label` solo cuando su significado no está en el texto vecino. Los botones de solo icono conservan su nombre accesible y su tooltip, según las reglas de diseño del producto.
+- **Colores forzados.** Los glifos son texto: en alto contraste de Windows toman el color del sistema sin reglas propias.
 
-Los controles propios usan `pos-icon pos-icon-NOMBRE`, también en el input `icon` de PrimeNG. El catálogo contiene 59 máscaras SVG con la geometría Bold oficial. Cada máscara mide `1em`, hereda el color del control y mantiene el tamaño ya definido por su contexto. No depende de fuentes, ligaduras, peticiones externas ni JavaScript adicional. Los iconos internos que proporciona PrimeNG conservan sus SVG nativos.
+## Tamaños
 
-El encabezado usa 24 px (`text-2xl`) en menú, búsqueda móvil, tema y notificaciones; 20 px (`text-xl`) en la lupa del buscador y 16 px en el indicador del perfil. Los botones conservan su área de 44 × 44 px. El tamaño se ajusta por el dibujo visible, no solo por el tamaño nominal de la fuente: a 16 px la campana Phosphor ocupa aproximadamente 12,5 × 13,5 px, mientras que a 24 px ocupa 18,75 × 20 px. Esto corrige la diferencia que persistía tras adoptar Bold. No se deforma la geometría ni se modifica el grosor mediante CSS.
+- **Iconos decorativos grandes.** Usan Sharp Duotone Solid (`family="duotone"`, capa secundaria al 40 %), con la caja de su rol:
+  - `pos-icon-card`, 32 px, en tarjetas (28–32 px);
+  - `pos-icon-empty`, 40 px, en estados vacíos;
+  - `pos-icon-confirm`, 48 px, en confirmaciones.
+- **Encabezado.** Iconos de acción de 24 px en botones de 44 × 44 px; la lupa del buscador a 20 px y el indicador del perfil a 16 px.
+- **El glifo mide 13/16 de su caja.** Font Awesome dibuja en todo el em; la iconografía anterior dejaba 3/32 de margen por lado. Con esa proporción se conserva el área pintada y el diseño de cada pantalla: en el encabezado, los glifos miden unos 20, 16 y 13 px.
+- **Comparar el área pintada, no el tamaño nominal.** El tamaño de una fuente no equivale al dibujo visible. El grosor tampoco se simula con sombras, contornos CSS ni `font-weight`.
 
-Verificación de este ajuste: build, lint, 153 pruebas de lógica y 13 E2E de contrato visual, interacción, tooltips y navegación aprobados. Se comprobaron las dimensiones renderizadas, claro/oscuro, hover, alto contraste y ausencia de desbordamiento a 375 px. Capturas del [encabezado de escritorio](screenshots/header-actions-optical.png) y [móvil](screenshots/header-actions-mobile.png).
-
-`tools/generate-compact-icons.mjs` genera `libs/ui/src/lib/compact-icons.css`. Para añadir uno, incluir su nombre en el catálogo explícito y regenerar. No escribir SVG codificado ni editar la salida a mano. Las máscaras usan recursos `data:` permitidos por las políticas CSP de la web y Tauri.
-
-En alto contraste de Windows, las máscaras conservan el color del sistema utilizado por el control padre mediante `forced-color-adjust: preserve-parent-color`; los navegadores que no soportan ese valor usan `CanvasText`. La regla se limita al dibujo para evitar que el navegador convierta su relleno en un fondo invisible. Los controles siguen recibiendo los colores forzados del sistema. Referencia: [CSS Color Adjustment](https://www.w3.org/TR/css-color-adjust-1/#forced-color-adjust-prop).
+Las cajas viven en la capa `components` de la hoja global, para que las utilidades responsivas puedan ajustarlas.
 
 ## Control animado del menú
 
-`MenuToggleIconComponent` es un SVG propio de 24 px, creado para la referencia de menú con chevron izquierdo. Su estado cerrado reproduce las medidas de las tres barras Phosphor Bold: trazo de 2,25 px y extremos redondos. Al expandir la navegación, las barras se acortan y aparece el chevron. `vector-effect="non-scaling-stroke"` conserva el grosor y los extremos durante el cambio de longitud.
+`MenuToggleIconComponent` es la única excepción a Font Awesome. Es un SVG propio de 24 px con tres barras y un chevron izquierdo, con trazo de 2,25 en una cuadrícula de 24 y extremos redondos. Un glifo de fuente cambia de una vez y no puede llevar las barras al chevron con una transición reversible.
 
-La transición de 180 ms afecta solo transformaciones y opacidad, se puede invertir sin colas ni temporizadores y se desactiva con `prefers-reduced-motion: reduce`. El SVG usa `currentColor` y es decorativo; el botón conserva su etiqueta, tooltip, `aria-expanded` y área de 44 × 44 px. El componente recibe el estado real del menú y no administra navegación ni persistencia. El menú móvil reutiliza las barras y conserva el cierre nativo de su panel.
+- Al expandir la navegación, las barras se acortan y aparece el chevron. `vector-effect="non-scaling-stroke"` conserva el grosor y los extremos durante el cambio de longitud.
+- La transición de 180 ms afecta solo transformaciones y opacidad, se invierte sin colas ni temporizadores y se desactiva con `prefers-reduced-motion: reduce`.
+- El SVG usa `currentColor` y es decorativo; el botón conserva su etiqueta, tooltip, `aria-expanded` y área de 44 × 44 px.
+- El componente recibe el estado real del menú (`sidebarCollapsed`) y no administra navegación ni persistencia. El menú móvil reutiliza las barras y conserva el cierre nativo de su panel.
 
-## Regenerar el catálogo
+## Licencia
 
-Después de instalar las dependencias del repositorio, ejecutar desde su raíz:
+- **Licencia comercial.** Font Awesome Pro se usa con la licencia comercial que la empresa ya tiene para sus productos. Permite incrustar los iconos en aplicaciones; no permite distribuir copias sueltas a quien no tiene un puesto de la licencia.
+- **Ningún archivo Pro en los repositorios.** Ni POS Platform ni POS Docs contienen hojas, webfonts ni SVG de Font Awesome Pro. Llegan solo dentro del paquete privado, cuyo acceso se limita a las personas con un puesto de la licencia. Una prueba de la cadena de suministro del producto falla si alguno se versiona.
+- **Aviso en cada cliente.** Cada cliente publica el `LICENSE.txt` del paquete en `third-party-licenses/font-awesome-pro/` de su artefacto.
+- **Política de licencias.** Admite la licencia `LicenseRef-FontAwesome-Pro` como una excepción comercial acotada al nombre exacto `@developer-implementos/icons`, con su evidencia.
 
-```sh
-pnpm run icons:generate
-pnpm run icons:check
-```
+## Agregar un icono
 
-Ambos generadores utilizan `@phosphor-icons/core` 2.1.1 instalado localmente y el formato del proyecto. `--check` compara la salida esperada sin escribir archivos. El generador duotono contiene un catálogo explícito de 37 nombres y escribe `libs/ui/src/lib/duotone-icons.ts`.
+1. Elegir el nombre de Font Awesome en la familia Sharp.
+2. Agregarlo a `POS_ICON_NAMES`.
+3. Usarlo con `<ui-icon>` o, donde el motor pida clases, con `posIconClass`.
 
-`pnpm run check` y el job web de CI ejecutan la comprobación del catálogo para detectar cambios manuales o recursos desactualizados.
-
-Se validan la versión, el `viewBox`, los atributos y las capas antes de extraer la geometría. Solo se aceptan los SVG simples conocidos, sin transformaciones, trazos, referencias, máscaras ni reglas de relleno adicionales. Si cambia el formato de un recurso, la generación falla y exige revisión; no intenta reinterpretar el dibujo.
-
-Para añadir un icono, elegir un nombre disponible en ambas variantes, incluirlo en el catálogo y regenerar. Revisar visualmente la superposición en claro y oscuro, especialmente los huecos y contornos internos. La capa principal Bold puede tener proporciones distintas de su equivalente Duotone: el generador conserva el diseño original de cada capa y no deforma ninguna para ajustarla.
-
-La atribución y la licencia completas se incluyen en `libs/ui/assets/third-party-licenses.txt`, distribuido con los bundles Angular de escritorio y móvil. El paquete de origen es una dependencia de desarrollo para generar recursos locales; la interfaz no lo consulta en ejecución.
+No hay generador ni catálogo que regenerar: el paquete trae todos los iconos de la familia Sharp en los tres estilos. Agregar otro estilo, como `light` o `thin`, cambia la decisión de la biblioteca de la empresa y suma su webfont a cada build.

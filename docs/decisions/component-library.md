@@ -1,6 +1,6 @@
 # ADR-35 · implementos-ui como biblioteca de componentes de los clientes
 
-**Estado:** propuesta (RFC) del 02-12-2026 de [TASK-968](https://github.com/developer-implementos/pos-platform/issues/968), aceptada por el responsable del producto el mismo día: «acepto todo lo que necesites. usaremos font-awesome pro.», con lo que se resuelve también la iconografía de [TASK-973](https://github.com/developer-implementos/pos-platform/issues/973). Su pedido fue: «yo lo instalaría y migraría a angular 22», después «pero nosotros no usamos primeng22, usamos implementos-ui» y finalmente «si. has todo eso de forma enterprise-grade, sin parches y como lo harian las bigtechs». La propuesta continúa a [TASK-963](https://github.com/developer-implementos/pos-platform/issues/963), que adoptó el preset de la empresa como fuente copiada. Se implementa con las unidades del [plan de trabajo](#plan-de-trabajo). Este ADR no acredita implementación, despliegue en QA ni homologación.
+**Estado:** propuesta (RFC) del 02-12-2026 de [TASK-968](https://github.com/developer-implementos/pos-platform/issues/968), aceptada por el responsable del producto el mismo día: «acepto todo lo que necesites. usaremos font-awesome pro.», con lo que se resuelve también la iconografía de [TASK-973](https://github.com/developer-implementos/pos-platform/issues/973). Su pedido fue: «yo lo instalaría y migraría a angular 22», después «pero nosotros no usamos primeng22, usamos implementos-ui» y finalmente «si. has todo eso de forma enterprise-grade, sin parches y como lo harian las bigtechs». La propuesta continúa a [TASK-963](https://github.com/developer-implementos/pos-platform/issues/963), que adoptó el preset de la empresa como fuente copiada. Se implementa con las unidades del [plan de trabajo](#plan-de-trabajo). Este ADR no acredita implementación, despliegue en QA ni homologación. Enmendado el 03-12-2026 en el origen de los iconos: ver la [enmienda](#enmienda-del-03-12-2026-origen-de-los-iconos).
 
 **Decisión:**
 
@@ -17,7 +17,7 @@
 - **Una guarda impide retroceder y mide el avance.**
   - Una regla de lint con trinquete prohíbe nuevos usos directos del motor donde exista un equivalente `ui-*`.
   - El conteo solo baja.
-- **La iconografía es Font Awesome Pro, familia Sharp, el estándar de la empresa.** Reemplaza a Phosphor en todos los clientes. Los paquetes salen del registro privado de Font Awesome y se empaquetan con el artefacto; no se usa el Kit por CDN, porque los clientes deben funcionar sin conexión y la CSP no se amplía.
+- **La iconografía es Font Awesome Pro, familia Sharp, el estándar de la empresa.** Reemplaza a Phosphor en todos los clientes. Los archivos llegan con el paquete privado de la empresa `@developer-implementos/icons` y se empaquetan con el artefacto; no se usa el Kit por CDN ni el registro de Font Awesome, porque los clientes deben funcionar sin conexión y la CSP no se amplía ([enmienda del 03-12-2026](#enmienda-del-03-12-2026-origen-de-los-iconos)).
 - **La dependencia es una prerelease fijada con exactitud mientras no exista la 1.0.**
   - Se actualiza de forma deliberada, nunca por rango.
   - Pasa al canal estable cuando implementos-ui publique su 1.0.
@@ -109,9 +109,8 @@ Evidencia leída en el repositorio de implementos-ui, en la revisión `a89c87149
   - La integridad del lockfile mantiene su verificación.
 - **Font Awesome Pro.**
   - Se usa con la licencia comercial que la empresa ya tiene para sus productos, no con una licencia nueva por desarrollador. Es la diferencia con PrimeNG 22, que habría sumado un costo y una clave propios del POS y lo habría alejado de la biblioteca de la empresa.
-  - La política de licencias la registra como una excepción acotada a `@fortawesome/*-pro`, con su evidencia.
-  - Ningún archivo Pro se versiona en ningún repositorio, y POS Docs, que es público, no los publica.
-  - El token del registro de Font Awesome sigue el mismo tratamiento que el de GitHub Packages.
+  - La política de licencias la registra como una excepción comercial acotada al paquete `@developer-implementos/icons` (`LicenseRef-FontAwesome-Pro`), con su evidencia.
+  - Ningún archivo Pro se versiona en POS Platform ni en POS Docs, que es público y no los publica; llegan solo con el paquete privado ([enmienda](#enmienda-del-03-12-2026-origen-de-los-iconos)).
 - **Prerelease.**
   - Una versión `next` puede romper.
   - La versión se fija exacta y cada actualización es una PR deliberada con sus recorridos.
@@ -156,9 +155,22 @@ Las unidades son issues independientes de POS Platform (`Phase: maintenance`), c
 
 ## Lo que queda abierto
 
-- **Los tokens de lectura de los registros privados**, el de GitHub Packages y el de Font Awesome Pro. Los crea el administrador como secretos con el mínimo privilegio.
+- **El token de lectura de GitHub Packages.** Lo crea el administrador como secreto con el mínimo privilegio. Font Awesome Pro ya no necesita un token propio ([enmienda](#enmienda-del-03-12-2026-origen-de-los-iconos)).
 - **La fecha de la 1.0 de implementos-ui.** Hoy no tiene fecha. El cierre del plan depende de ella.
 - **El acento de marca de la cabecera de página.** La regla vigente lo exige y el componente de la empresa lo omite a propósito. Se decide en [TASK-978](https://github.com/developer-implementos/pos-platform/issues/978).
+
+## Enmienda del 03-12-2026: origen de los iconos
+
+**Motivo.** El texto original preveía instalar Font Awesome Pro desde el registro de Font Awesome, con un token de lectura propio, y descartaba el Kit por CDN. implementos-ui decidió alojar el subconjunto Sharp en un paquete privado de la empresa (su ADR 0012, aceptado el 03-12-2026), y el producto lo adoptó en [TASK-989](https://github.com/developer-implementos/pos-platform/issues/989), integrada en la revisión `fba02884`.
+
+**Lo que cambia:**
+
+- **El origen.** Los iconos llegan con `@developer-implementos/icons`, publicado en el mismo registro privado de la organización que el resto de `@developer-implementos/*`. Trae Font Awesome Pro 7.3.1 Sharp en los estilos sólido, regular y duotono sólido, sus webfonts y la licencia del fabricante, sin cambios. Reemplaza al registro de Font Awesome y a su token; el Kit sigue descartado.
+- **El token.** Font Awesome Pro deja de necesitar un token propio: la instalación usa solo el de GitHub Packages.
+- **La excepción de licencias.** Se acota al nombre exacto `@developer-implementos/icons` con `LicenseRef-FontAwesome-Pro`, en lugar de `@fortawesome/*-pro`.
+- **«Ningún archivo Pro se versiona».** Significa ahora que ningún archivo de Font Awesome Pro se versiona en POS Platform ni en POS Docs. Esos archivos existen solo dentro del paquete privado, cuyo acceso al registro se limita a las personas con un puesto de la licencia. Cada cliente publica el `LICENSE.txt` del paquete en `third-party-licenses/font-awesome-pro/` de su artefacto.
+
+**Lo que no cambia:** la familia Sharp, el reemplazo de Phosphor, el funcionamiento sin conexión y la CSP sin ampliar. La [guía de iconografía](../iconography.md) describe el uso vigente.
 
 ## Relación con otras decisiones
 
