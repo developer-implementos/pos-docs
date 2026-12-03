@@ -11,6 +11,13 @@ Los cambios de herramientas, pruebas y CI no aparecen aquí; quedan en el [regis
 
 Este archivo lo escribe [release-please](https://github.com/googleapis/release-please) desde los títulos de los PR, y cada versión queda como [release en GitHub](https://github.com/developer-implementos/pos-docs/releases). Para recibir un aviso por versión, usa *Watch → Custom → Releases* en el repositorio. No se edita a mano: cómo se escribe una buena entrada está en la [guía de versiones](tools/release/README.md).
 
+## [0.11.18](https://github.com/developer-implementos/pos-docs/compare/v0.11.17...v0.11.18) (2026-12-03)
+
+
+### Contenido actualizado
+
+* **decisions:** [TASK-1045] la cuenta del equipo de QA reemplaza al rol de solo lectura de jefatura ([#208](https://github.com/developer-implementos/pos-docs/issues/208)) ([fa0a609](https://github.com/developer-implementos/pos-docs/commit/fa0a609a084a0e4f6f4a566c7f428b24ac99f45f))
+
 ## [0.11.17](https://github.com/developer-implementos/pos-docs/compare/v0.11.16...v0.11.17) (2026-12-02)
 
 
