@@ -11,6 +11,13 @@ Los cambios de herramientas, pruebas y CI no aparecen aquí; quedan en el [regis
 
 Este archivo lo escribe [release-please](https://github.com/googleapis/release-please) desde los títulos de los PR, y cada versión queda como [release en GitHub](https://github.com/developer-implementos/pos-docs/releases). Para recibir un aviso por versión, usa *Watch → Custom → Releases* en el repositorio. No se edita a mano: cómo se escribe una buena entrada está en la [guía de versiones](tools/release/README.md).
 
+## [0.11.19](https://github.com/developer-implementos/pos-docs/compare/v0.11.18...v0.11.19) (2026-12-04)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-989] registrar Font Awesome Sharp desde el paquete privado de iconos ([#207](https://github.com/developer-implementos/pos-docs/issues/207)) ([0894898](https://github.com/developer-implementos/pos-docs/commit/0894898aad689f04940783c6e714675cbc99a293))
+
 ## [0.11.18](https://github.com/developer-implementos/pos-docs/compare/v0.11.17...v0.11.18) (2026-12-03)
 
 
