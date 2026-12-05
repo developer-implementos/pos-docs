@@ -157,7 +157,6 @@ Las unidades son issues independientes de POS Platform (`Phase: maintenance`), c
 
 - **El token de lectura de GitHub Packages.** Lo crea el administrador como secreto con el mínimo privilegio. Font Awesome Pro ya no necesita un token propio ([enmienda](#enmienda-del-03-12-2026-origen-de-los-iconos)).
 - **La fecha de la 1.0 de implementos-ui.** Hoy no tiene fecha. El cierre del plan depende de ella.
-- **El acento de marca de la cabecera de página.** La regla vigente lo exige y el componente de la empresa lo omite a propósito. Se decide en [TASK-978](https://github.com/developer-implementos/pos-platform/issues/978).
 
 ## Enmienda del 03-12-2026: origen de los iconos
 
@@ -171,6 +170,17 @@ Las unidades son issues independientes de POS Platform (`Phase: maintenance`), c
 - **«Ningún archivo Pro se versiona».** Significa ahora que ningún archivo de Font Awesome Pro se versiona en POS Platform ni en POS Docs. Esos archivos existen solo dentro del paquete privado, cuyo acceso al registro se limita a las personas con un puesto de la licencia. Cada cliente publica el `LICENSE.txt` del paquete en `third-party-licenses/font-awesome-pro/` de su artefacto.
 
 **Lo que no cambia:** la familia Sharp, el reemplazo de Phosphor, el funcionamiento sin conexión y la CSP sin ampliar. La [guía de iconografía](../iconography.md) describe el uso vigente.
+
+## Decisión del 04-12-2026: cabeceras y estados vacíos
+
+**Motivo.** La regla de diseño del producto exigía un acento vertical de marca en la cabecera de página, y `ui-page-header` lo omite a propósito. El responsable decidió adoptar la cabecera de la empresa sin acento, en lugar de pedir a implementos-ui una variante y esperar esa versión ([TASK-978](https://github.com/developer-implementos/pos-platform/issues/978)).
+
+**Lo que cambia:**
+
+- **Cabeceras.** Las cabeceras de página usan `ui-page-header`, con la tipografía de la empresa: 24 px en teléfono, 28 px desde 768 px, en negrita y sin acento. Entraron con la revisión `11358bff`.
+- **Estados vacíos.** Usan `ui-empty-state`, con el disco de icono de la empresa en lugar del glifo duotono de 40 px. Su `variant` indica qué significan: `search` sin resultados por filtros, `error` ante un fallo o la falta de permiso, `default` en el resto. Como el host es una región viva, una consulta en curso ya no se presenta como estado vacío, sino con un texto de estado y esqueletos. Entraron con la revisión `0a32a375`.
+
+**Lo que no cambia:** las tarjetas de métricas esperan que `ui-metric-card` pueda mostrar su detalle ([implementos-ui#27](https://github.com/developer-implementos/implementos-ui/issues/27)), y los importes siguen con el formato propio del producto: `ui-money` recibe un número y perdería la precisión decimal y la escala de cada moneda.
 
 ## Relación con otras decisiones
 

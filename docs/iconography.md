@@ -21,8 +21,8 @@ Los clientes del POS (escritorio, móvil, web y la consola de operaciones) dibuj
 
 - **Iconos decorativos grandes.** Usan Sharp Duotone Solid (`family="duotone"`, capa secundaria al 40 %), con la caja de su rol:
   - `pos-icon-card`, 32 px, en tarjetas (28–32 px);
-  - `pos-icon-empty`, 40 px, en estados vacíos;
   - `pos-icon-confirm`, 48 px, en confirmaciones.
+- **Estados vacíos.** Los dibuja `ui-empty-state` con su propio disco de icono; el producto solo elige el nombre del icono, siempre explícito ([decisión del 04-12-2026](decisions/component-library.md#decisión-del-04-12-2026-cabeceras-y-estados-vacíos)).
 - **Encabezado.** Iconos de acción de 24 px en botones de 44 × 44 px; la lupa del buscador a 20 px y el indicador del perfil a 16 px.
 - **El glifo mide 13/16 de su caja.** Font Awesome dibuja en todo el em; la iconografía anterior dejaba 3/32 de margen por lado. Con esa proporción se conserva el área pintada y el diseño de cada pantalla: en el encabezado, los glifos miden unos 20, 16 y 13 px.
 - **Comparar el área pintada, no el tamaño nominal.** El tamaño de una fuente no equivale al dibujo visible. El grosor tampoco se simula con sombras, contornos CSS ni `font-weight`.
