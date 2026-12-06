@@ -11,6 +11,13 @@ Los cambios de herramientas, pruebas y CI no aparecen aquí; quedan en el [regis
 
 Este archivo lo escribe [release-please](https://github.com/googleapis/release-please) desde los títulos de los PR, y cada versión queda como [release en GitHub](https://github.com/developer-implementos/pos-docs/releases). Para recibir un aviso por versión, usa *Watch → Custom → Releases* en el repositorio. No se edita a mano: cómo se escribe una buena entrada está en la [guía de versiones](tools/release/README.md).
 
+## [0.11.21](https://github.com/developer-implementos/pos-docs/compare/v0.11.20...v0.11.21) (2026-12-06)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-978] registrar las métricas con ui-metric-card en ADR-35 ([#214](https://github.com/developer-implementos/pos-docs/issues/214)) ([684c8ac](https://github.com/developer-implementos/pos-docs/commit/684c8ac558baa0196beea768533ca27e0d09da82))
+
 ## [0.11.20](https://github.com/developer-implementos/pos-docs/compare/v0.11.19...v0.11.20) (2026-12-05)
 
 
