@@ -182,6 +182,14 @@ Las unidades son issues independientes de POS Platform (`Phase: maintenance`), c
 
 **Lo que no cambia:** las tarjetas de métricas esperan que `ui-metric-card` pueda mostrar su detalle ([implementos-ui#27](https://github.com/developer-implementos/implementos-ui/issues/27)), y los importes siguen con el formato propio del producto: `ui-money` recibe un número y perdería la precisión decimal y la escala de cada moneda.
 
+## Decisión del 05-12-2026: métricas
+
+**Motivo.** implementos-ui `1.0.0-next.7` agrega a `ui-metric-card` un `detail` libre ([implementos-ui#27](https://github.com/developer-implementos/implementos-ui/issues/27)). Era la brecha parcial que dejaba las métricas fuera de la decisión anterior.
+
+**Lo que cambia:** las cuatro métricas del tablero de la consola usan `ui-metric-card`, con su icono y su línea de contexto en `detail`. El producto retira su tarjeta propia y la caja `pos-icon-card` de 32 px. Entran con [developer-implementos/pos-platform#1106](https://github.com/developer-implementos/pos-platform/pull/1106), que también fija la prerelease `1.0.0-next.7`.
+
+**Lo que no cambia:** los importes siguen con el formato propio del producto, por el motivo de la decisión anterior.
+
 ## Relación con otras decisiones
 
 - [ADR-30](workstation-session.md): su identidad visual cambia de PrimeNG con el preset de la empresa a la biblioteca de la empresa. Se actualiza al cerrar el plan.
