@@ -1,6 +1,6 @@
 # Monorepo POS Platform
 
-> **Alcance del código integrado en `main`:** **pos-platform** reúne los clientes Angular/PrimeNG para escritorio (Tauri) y móvil (Capacitor), las APIs NestJS/Fastify y sus workers. F01 incorpora un incremento operativo Chile de usuarios/permisos propios POS, provisión persistente y HTTPS, y el producto corre de una sola forma en local, CI, QA y producción ([ADR-25](decisions/single-operational-mode.md)). La consulta legacy acotada todavía no alimenta el espejo ni la UI. La documentación se publica en [POS Docs](https://github.com/developer-implementos/pos-docs); la aceptación de los entregables y las capacidades productivas no se deducen del inventario.
+> **Alcance del código integrado en `main`:** **pos-platform** reúne los clientes Angular para escritorio (Tauri) y móvil (Capacitor), las APIs NestJS/Fastify y sus workers. F01 incorpora un incremento operativo Chile de usuarios/permisos propios POS, provisión persistente y HTTPS, y el producto corre de una sola forma en local, CI, QA y producción ([ADR-25](decisions/single-operational-mode.md)). La consulta legacy acotada todavía no alimenta el espejo ni la UI. La documentación se publica en [POS Docs](https://github.com/developer-implementos/pos-docs); la aceptación de los entregables y las capacidades productivas no se deducen del inventario.
 
 POS Platform es la base de un producto corporativo para varios países. El monorepo reúne clientes de escritorio y móvil, backend de sucursal, backend de país y workers con ciclos de ejecución propios. El recorrido funcional actual cubre Chile; la estructura multipaís permite organizar la evolución sin afirmar que las reglas fiscales o integraciones de otros países estén implementadas.
 
@@ -45,7 +45,7 @@ libs/
     administration/             # Configuración y ámbito organizacional
   client-shell/                 # Composición Angular compartida; no es una aplicación desplegable
   features/                     # Funcionalidades de la interfaz
-    branch-operation/           # Login, caja y venta conectados con componentes PrimeNG
+    branch-operation/           # Login, caja y venta conectados con los componentes de implementos-ui
   shared/
     frontend/
       ui/                       # Preset, tokens y componentes de presentación
@@ -90,7 +90,7 @@ Las bibliotecas se consumen por entradas públicas `@pos-platform/<nombre>`; las
 
 ## Composición de los clientes
 
-`pos-desktop` y `pos-mobile` son aplicaciones completas: cada una incluye una shell nativa y su frontend Angular/PrimeNG. Tauri aloja el frontend de escritorio y Capacitor el móvil. Cada frontend tiene arranque y build propios; comparten código de interfaz. La [composición de las aplicaciones](decisions/native-clients.md#shell-nativa-y-frontend) muestra qué contiene cada shell. La ejecución nativa y homologación no se deducen de un build Angular.
+`pos-desktop` y `pos-mobile` son aplicaciones completas: cada una incluye una shell nativa y su frontend Angular. Tauri aloja el frontend de escritorio y Capacitor el móvil. Cada frontend tiene arranque y build propios; comparten código de interfaz. La [composición de las aplicaciones](decisions/native-clients.md#shell-nativa-y-frontend) muestra qué contiene cada shell. La ejecución nativa y homologación no se deducen de un build Angular.
 
 `libs/client-shell` comparte componente raíz, configuración, rutas, guards y marco de navegación Angular; `libs/features` mantiene las funcionalidades. Esta biblioteca de composición de interfaz se incluye en los bundles Angular, mientras que las shells nativas se configuran en sus respectivas aplicaciones. La composición del producto permanece fuera de la infraestructura genérica de `shared/frontend`.
 

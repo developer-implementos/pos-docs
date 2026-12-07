@@ -2,13 +2,13 @@
 
 Esta página es una síntesis editorial del repositorio del producto, mantenida en POS Docs. La evidencia de código se identifica en `apps/starlight/src/data/product-evidence.json`; la revisión de esta guía es independiente de esa revisión de POS Platform. Los comandos de desarrollo de esta página se ejecutan en un checkout del producto, salvo la sección de documentación técnica.
 
-Plataforma POS corporativa preparada para evolucionar a varios países: monorepo Nx con clientes de escritorio y móvil, backend de sucursal, backend de país y workers. El incremento operativo de Chile está integrado en `main`: conecta Angular, NestJS/Fastify y PostgreSQL real para administrar usuarios, roles y asignaciones propios de POS mediante HTTPS. Desde el [ADR-25](decisions/single-operational-mode.md) corre de una sola forma en local, CI, QA y producción: sin demo ni perfil de laboratorio, con las pruebas preparadas por las mismas puertas que QA. Conserva el lenguaje visual de **prime-showcase** (PrimeNG, Aura corporativo, Inter, tablas y navegación). La integración no implica aceptación de fase ni habilitación de una caja productiva.
+Plataforma POS corporativa preparada para evolucionar a varios países: monorepo Nx con clientes de escritorio y móvil, backend de sucursal, backend de país y workers. El incremento operativo de Chile está integrado en `main`: conecta Angular, NestJS/Fastify y PostgreSQL real para administrar usuarios, roles y asignaciones propios de POS mediante HTTPS. Desde el [ADR-25](decisions/single-operational-mode.md) corre de una sola forma en local, CI, QA y producción: sin demo ni perfil de laboratorio, con las pruebas preparadas por las mismas puertas que QA. Conserva el lenguaje visual de **prime-showcase** (Aura corporativo, Inter, tablas y navegación), dibujado con implementos-ui, la biblioteca de componentes de la empresa. La integración no implica aceptación de fase ni habilitación de una caja productiva.
 
 Producto y repositorio: [POS Platform](https://github.com/developer-implementos/pos-platform). Los aliases internos usan `@pos-platform/*`. La [guía del monorepo](monorepo.md) explica aplicaciones, propietarios de datos, estructura por contexto y configuración del workspace.
 
 ## Repositorio del producto
 
-Los clientes Angular con PrimeNG para escritorio (Tauri) y móvil (Capacitor) y la base del backend se mantienen en **pos-platform**. La guía Starlight, sus fuentes y diagramas pertenecen al repositorio editorial [POS Docs](https://github.com/developer-implementos/pos-docs).
+Los clientes Angular para escritorio (Tauri) y móvil (Capacitor) y la base del backend se mantienen en **pos-platform**. La guía Starlight, sus fuentes y diagramas pertenecen al repositorio editorial [POS Docs](https://github.com/developer-implementos/pos-docs).
 
 El [estado de implementación por aplicación](monorepo.md#estado-de-implementación) y la [propiedad de datos por contexto](monorepo.md#propiedad-de-datos-por-contexto) se mantienen en la guía del monorepo. Usa esas referencias para localizar la responsabilidad del cambio.
 
@@ -120,7 +120,7 @@ libs/
     administration/             # Configuración y ámbito organizacional
   client-shell/                 # Composición Angular compartida; no es una aplicación desplegable
   features/                     # Funcionalidades de la interfaz
-    branch-operation/           # Login, caja y venta conectados con componentes PrimeNG
+    branch-operation/           # Login, caja y venta conectados con los componentes de implementos-ui
   shared/
     frontend/
       ui/                       # Preset, tokens y componentes de presentación
@@ -152,7 +152,7 @@ Core es solo referencia de organización y convenciones; no es dependencia ni se
 
 El cliente `branch` utiliza cuentas y asignaciones propias de POS comprobadas por el servidor, entra con la llave del equipo activado y mantiene el token sólo en memoria. Al arrancar borra las claves `corporate-pos:demo:v1` y `corporate-pos:auth:v1`, que guardaban datos y sesiones simulados de la demo retirada.
 
-Los límites de importación se verifican con Nx/ESLint. Se usan Angular con detección de cambios OnPush y signals, TypeScript estricto, carga diferida por área y componentes PrimeNG. La tipografía y los iconos se sirven localmente. No se utilizan `patch-package`, dependencias privadas de fuentes, telemetría ni servicios del proyecto de referencia.
+Los límites de importación se verifican con Nx/ESLint. Se usan Angular con detección de cambios OnPush y signals, TypeScript estricto, carga diferida por área y los componentes de implementos-ui. La tipografía y los iconos se sirven localmente. No se utilizan `patch-package`, dependencias privadas de fuentes, telemetría ni servicios del proyecto de referencia.
 
 ## Validación
 

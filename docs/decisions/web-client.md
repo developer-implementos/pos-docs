@@ -2,7 +2,7 @@
 
 **Estado:** decisión del responsable del producto del 17-11-2026, en implementación en [TASK-403](https://github.com/developer-implementos/pos-platform/issues/403). Amplía el [ADR-14](native-clients.md), que sigue vigente para escritorio y móvil. No acredita homologación de navegadores, publicación en un servidor ni operación productiva.
 
-**Decisión:** POS Platform tiene un tercer cliente completo, `apps/pos-web`, que ejecuta el mismo frontend Angular/PrimeNG en un navegador, sin shell nativa. Cada navegador se aprovisiona y se registra como una instalación de canal `web`: no se presenta como escritorio ni como móvil. Usa las mismas pantallas, permisos y contratos que los otros dos clientes.
+**Decisión:** POS Platform tiene un tercer cliente completo, `apps/pos-web`, que ejecuta el mismo frontend Angular en un navegador, sin shell nativa. Cada navegador se aprovisiona y se registra como una instalación de canal `web`: no se presenta como escritorio ni como móvil. Usa las mismas pantallas, permisos y contratos que los otros dos clientes.
 
 ## Qué resuelve
 
