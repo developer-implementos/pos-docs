@@ -2,7 +2,7 @@
 
 Fecha de revisión: 3 de noviembre de 2026. Alcance: arquitectura de referencia para Chile, Perú y España; no certifica software, topología ni integraciones desplegadas.
 
-La [propuesta y sus decisiones](propuesta-arquitectura.md) gobiernan la recomendación. Estas vistas explican sus límites, procesos y responsabilidades. **`pos-desktop` y `pos-mobile` representan aplicaciones completas: shell nativa Tauri o Capacitor, respectivamente, con el frontend Angular/PrimeNG dentro**. La [vista de composición](decisions/native-clients.md#shell-nativa-y-frontend) separa shell nativa, frontend y biblioteca `libs/client-shell` de composición Angular. Las guías de [F01](phase-1-laboratory.md) y del [corte F02](phase-2-payments-documents.md) distinguen persistencia y protocolos implementados de proveedores, hardware e integración aún pendientes. El [estado del monorepo](monorepo.md#estado-de-implementación) delimita cada aplicación; el [catálogo de integraciones](catalogo-integraciones-actuales.md) conserva la evidencia del legado. Un diagrama de la arquitectura objetivo no acredita una topología productiva.
+La [propuesta y sus decisiones](propuesta-arquitectura.md) gobiernan la recomendación. Estas vistas explican sus límites, procesos y responsabilidades. **`pos-desktop` y `pos-mobile` representan aplicaciones completas: shell nativa Tauri o Capacitor, respectivamente, con el frontend Angular dentro**. La [vista de composición](decisions/native-clients.md#shell-nativa-y-frontend) separa shell nativa, frontend y biblioteca `libs/client-shell` de composición Angular. Las guías de [F01](phase-1-laboratory.md) y del [corte F02](phase-2-payments-documents.md) distinguen persistencia y protocolos implementados de proveedores, hardware e integración aún pendientes. El [estado del monorepo](monorepo.md#estado-de-implementación) delimita cada aplicación; el [catálogo de integraciones](catalogo-integraciones-actuales.md) conserva la evidencia del legado. Un diagrama de la arquitectura objetivo no acredita una topología productiva.
 
 ## Explorador general de arquitectura
 
@@ -70,8 +70,8 @@ Los ejemplos dentro de los nodos concretan su significado: **Transbank POS, Niub
 
 | Contenedor | Tecnología recomendada | Responsabilidad y autoridad |
 | --- | --- | --- |
-| `pos-desktop` | Shell nativa Tauri; frontend Angular/PrimeNG | Aplicación de escritorio completa: presentación y comandos del puesto, sin credenciales SQL ni otra base de ventas por defecto. |
-| `pos-mobile` | Shell nativa Capacitor; frontend Angular/PrimeNG | Aplicación móvil completa: operaciones habilitadas bajo la autoridad de sucursal. Empaquetar la UI no habilita autonomía sin LAN. |
+| `pos-desktop` | Shell nativa Tauri; frontend Angular con implementos-ui | Aplicación de escritorio completa: presentación y comandos del puesto, sin credenciales SQL ni otra base de ventas por defecto. |
+| `pos-mobile` | Shell nativa Capacitor; frontend Angular con implementos-ui | Aplicación móvil completa: operaciones habilitadas bajo la autoridad de sucursal. Empaquetar la UI no habilita autonomía sin LAN. |
 | `device-agent` | C#/.NET · Windows; adaptadores homologados por modelo | Aplicación autónoma propuesta, inicialmente instalada en el puesto Windows (F02/F05). Inicia HTTPS LAN hacia `branch-api`; dispositivos de red y acceso compartido de puestos/móvil se homologan después en F06. |
 | Diario técnico de periféricos | SQLite local, propiedad de `device-agent` | Recepción, hashes, intentos y evidencia pendiente; sin autoridad de ventas ni credenciales PostgreSQL. No equivale a confirmación física. |
 | `branch-api` | NestJS + Fastify / Node.js | Monolito modular, escritor de negocio de la tienda. Confirma operación, auditoría y outbox en una transacción. |

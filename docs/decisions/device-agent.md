@@ -12,8 +12,8 @@ El agente recibe trabajo de `branch-api`, conserva recepción e intentos, ejecut
 
 | Pieza | Tecnología y ubicación | Propiedad |
 | --- | --- | --- |
-| `pos-desktop` | Angular/PrimeNG dentro de Tauri; puesto | Presentación, solicitud y consulta del trabajo |
-| `pos-mobile` | Angular/PrimeNG dentro de Capacitor; Android/iOS | Acceso a periféricos compartidos previsto para F06, con destinos permitidos y aceptación propia |
+| `pos-desktop` | Angular con implementos-ui dentro de Tauri; puesto | Presentación, solicitud y consulta del trabajo |
+| `pos-mobile` | Angular con implementos-ui dentro de Capacitor; Android/iOS | Acceso a periféricos compartidos previsto para F06, con destinos permitidos y aceptación propia |
 | `branch-api` / `libs/backend/devices` | NestJS/Fastify; servidor de sucursal | Autorización, registro de dispositivos, asignación, trabajo y auditoría en PostgreSQL |
 | `device-agent` | C#/.NET; PC Windows de cada puesto en F02/F05 | Recepción durable, ejecución exclusiva, adaptadores locales y evidencia; estación compartida como perfil posterior en F06 |
 | Registro de trabajos del host | SQLite local, privado del agente | Identidades, hashes, intentos y resultados pendientes; separado de logs, sin tablas de ventas, precios o credenciales SQL de sucursal |

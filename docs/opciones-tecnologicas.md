@@ -1,6 +1,6 @@
 # Opciones tecnológicas del POS
 
-Selección tecnológica y condiciones de adopción de la [propuesta de arquitectura](propuesta-arquitectura.md). **El cliente de escritorio `pos-desktop`, con frontend Angular/PrimeNG alojado en la shell nativa Tauri, y el uso de Nx son decisiones de producto. NestJS/Fastify y PostgreSQL son las tecnologías utilizadas en F01; su habilitación operativa sigue sujeta a los gates de piloto.** Aceptar cliente y Nx no aprueba automáticamente backend, datos, topología, operación ni todos los dispositivos. Este documento no acredita implementación ni despliegue del producto POS objetivo.
+Selección tecnológica y condiciones de adopción de la [propuesta de arquitectura](propuesta-arquitectura.md). **El cliente de escritorio `pos-desktop`, con frontend Angular alojado en la shell nativa Tauri, y el uso de Nx son decisiones de producto. NestJS/Fastify y PostgreSQL son las tecnologías utilizadas en F01; su habilitación operativa sigue sujeta a los gates de piloto.** Aceptar cliente y Nx no aprueba automáticamente backend, datos, topología, operación ni todos los dispositivos. Este documento no acredita implementación ni despliegue del producto POS objetivo.
 
 **BullMQ con Redis exclusivo de trabajos es la decisión aceptada para país e integración ERP; implementación pendiente.** El [ADR-18](decisions/job-processing.md) delimita programación breve en `country-api` y ejecución, lotes y conciliación en `erp-worker`, con instancias separadas. PostgreSQL + outbox/inbox conserva autoridad y permite reconstruir jobs; HTTPS cruza los entornos. Redis de caché sigue siendo opcional y separado. La [guía de mensajería](investigacion-mensajeria-pos.md) explica los recorridos y la [revisión corporativa](revision-arquitectura-corporativa.md) conserva el contexto de mediación y retirada del legado.
 
@@ -16,7 +16,7 @@ La evaluación de **servicios de IA** está en [Propuestas de IA para el POS](se
 | --- | --- | --- | --- |
 | TEC-01 | NestJS con Fastify en lugar de Express | Backend recomendado de sucursal y país. Monolito modular en sucursal; workers supervisados según responsabilidad. | Aprobación técnica, compatibilidad, experiencia del equipo, recursos locales, versiones y alcance de migración. |
 | TEC-02 | Usar `nestjs-pino` y Sentry | Pino para logging estructurado; Sentry para errores y trazas, con política de captura, correlación y operación desconectada. | Retención, datos permitidos, alojamiento, presupuesto de telemetría y validación de integración. |
-| TEC-03 | Aplicación cliente de escritorio con shell nativa Tauri en lugar de navegador | Dirección de cliente aceptada: `pos-desktop`, con frontend Angular/PrimeNG alojado en Tauri, para puestos físicos de caja. Administración/reporting podrían continuar en navegador. | Homologación de periféricos, empaquetado, distribución y soporte Rust/WebView2; esta dirección no amplía el perfil offline. |
+| TEC-03 | Aplicación cliente de escritorio con shell nativa Tauri en lugar de navegador | Dirección de cliente aceptada: `pos-desktop`, con frontend Angular alojado en Tauri, para puestos físicos de caja. Administración/reporting podrían continuar en navegador. | Homologación de periféricos, empaquetado, distribución y soporte Rust/WebView2; esta dirección no amplía el perfil offline. |
 | TEC-04 | Usar Nx | Dirección indicada para organizar el producto, sus contratos y tareas de construcción/validación; se recomienda un monorepo POS con releases propios. | Alcance del repositorio, límites de proyectos, toolchains, CI, propiedad y estrategia de releases. |
 | TEC-05 | Quizás usar un monolito modular | Recomendado como punto de partida del núcleo transaccional; plataforma central y workers mantienen límites operativos propios. | Módulos, autoridad de datos, transacciones y criterios para separar procesos/servicios. |
 | TEC-06 | PostgreSQL o MongoDB para los datos del POS | Recomendar PostgreSQL de sucursal y PostgreSQL operativo por país; tablas relacionales más JSONB para datos variables acotados. MongoDB se conserva donde haya un caso vigente identificado, sin desplegarlo por defecto en tiendas. | Validación del modelo, carga, recuperación, aislamiento por país, versiones soportadas y transición de consumidores heredados. |
@@ -111,13 +111,13 @@ Sentry ofrece integración con Pino para capturar logs y, opcionalmente, errores
 - Medir antigüedad del backlog, pendientes fiscales, pagos inciertos, demora de confirmación ERP y cobertura de sucursales, además de errores HTTP.
 - Confirmar si Sentry puede alojarse como servicio externo o requiere otra modalidad según las restricciones del proyecto.
 
-Con el cliente `pos-desktop` previsto, Pino cubre el proceso Node/NestJS; el frontend Angular/PrimeNG y el proceso Rust de la shell nativa Tauri necesitan instrumentación propia y correlación entre procesos, cuya compatibilidad debe comprobarse.
+Con el cliente `pos-desktop` previsto, Pino cubre el proceso Node/NestJS; el frontend Angular y el proceso Rust de la shell nativa Tauri necesitan instrumentación propia y correlación entre procesos, cuya compatibilidad debe comprobarse.
 
 <span id="4-tauri-como-cliente-de-caja"></span>
 
 ## 4. Shell nativa de escritorio: Tauri
 
-La dirección aceptada para el cliente de escritorio `pos-desktop` es **frontend Angular/PrimeNG alojado en la shell nativa (host) Tauri**. Tauri aloja la interfaz HTML/CSS/JavaScript y aporta un proceso nativo Rust y WebView; en Windows emplea WebView2. La aplicación cliente completa incluye ese frontend y su host nativo. Las reglas de negocio permanecen en el backend de sucursal y módulos de dominio, sin obligación de portarlas a Rust. La aceptación de esta dirección no acredita compatibilidad de todos los SDK o periféricos. [Modelo de procesos](https://v2.tauri.app/concept/process-model/), [configuración del frontend](https://v2.tauri.app/start/frontend/).
+La dirección aceptada para el cliente de escritorio `pos-desktop` es **frontend Angular alojado en la shell nativa (host) Tauri**. Tauri aloja la interfaz HTML/CSS/JavaScript y aporta un proceso nativo Rust y WebView; en Windows emplea WebView2. La aplicación cliente completa incluye ese frontend y su host nativo. Las reglas de negocio permanecen en el backend de sucursal y módulos de dominio, sin obligación de portarlas a Rust. La aceptación de esta dirección no acredita compatibilidad de todos los SDK o periféricos. [Modelo de procesos](https://v2.tauri.app/concept/process-model/), [configuración del frontend](https://v2.tauri.app/start/frontend/).
 
 Se propone empaquetar los recursos necesarios de la interfaz para que pueda arrancar sin descargarlos de un servidor. Revisar navegación, rutas, configuración de endpoints, almacenamiento y autenticación. Angular 8 y las dependencias observadas requieren su propio plan de actualización aunque se empaqueten en Tauri.
 
@@ -131,7 +131,7 @@ Se propone empaquetar los recursos necesarios de la interfaz para que pueda arra
 ```mermaid
 flowchart LR
     subgraph Caja["Puesto de caja"]
-        UI["pos-desktop<br/>Frontend Angular/PrimeNG<br/>Shell nativa Tauri"]
+        UI["pos-desktop<br/>Frontend Angular<br/>Shell nativa Tauri"]
         Agent["device-agent<br/>C#/.NET · puesto Windows<br/>F02/F05 · adaptadores locales"]
         Journal[("SQLite técnico<br/>Recepción, intentos y evidencia")]
         Hardware["Impresora, Zebra o lector MICR"]
@@ -146,7 +146,7 @@ flowchart LR
         Worker -->|"PostgreSQL: entrega y activación de versiones"| DB
     end
     UI -->|"HTTPS LAN: solicitar operación y consultar estado"| API
-    Mobile["pos-mobile · F06<br/>Angular/PrimeNG + Capacitor"] -->|"HTTPS LAN: solicitar operación y consultar estado"| API
+    Mobile["pos-mobile · F06<br/>Angular + Capacitor"] -->|"HTTPS LAN: solicitar operación y consultar estado"| API
     Agent -->|"HTTPS LAN: obtener trabajos y reportar evidencia"| API
     Worker -->|"HTTPS: entrega, consulta y acuses"| Central["country-api<br/>Recepción y trabajo durable"]
     ERPWorker["erp-worker en la red autorizada del ERP<br/>Fachada, ACL y adaptadores"] -->|"HTTPS saliente: solicitar trabajo y reportar"| Central
@@ -176,7 +176,7 @@ El requisito de variantes por país/sucursal se desarrolla en [Extensibilidad de
 
 El producto y su monorepo se llaman **POS Platform**, con aliases `@pos-platform/*`. El [repositorio del producto](https://github.com/floxcristian/pos-platform) reúne el software operativo. Esta propuesta, sus evidencias, los diagramas y Starlight se mantienen en el repositorio editorial [POS Docs](https://github.com/developer-implementos/pos-docs). Cada revisión documental identifica el código que describe.
 
-**Estado de implementación:** la composición F01 en revisión conecta Angular/PrimeNG con NestJS/Fastify y PostgreSQL sobre una sucursal aprovisionada, en un solo modo de operación ([ADR-25](decisions/single-operational-mode.md)). Las shells nativas conservan límites propios; los workers aún no ejecutan integraciones. La [guía F01](phase-1-laboratory.md) es la referencia del recorrido disponible. Esta implementación no acredita producción, homologación fiscal ni integración ERP.
+**Estado de implementación:** la composición F01 en revisión conecta Angular con NestJS/Fastify y PostgreSQL sobre una sucursal aprovisionada, en un solo modo de operación ([ADR-25](decisions/single-operational-mode.md)). Las shells nativas conservan límites propios; los workers aún no ejecutan integraciones. La [guía F01](phase-1-laboratory.md) es la referencia del recorrido disponible. Esta implementación no acredita producción, homologación fiscal ni integración ERP.
 
 Monorepo define cómo se organiza el código. Nx aporta un grafo de proyectos y tareas, caché y ejecución de tareas afectadas por cambios. Esto no determina cuántos procesos, bases o despliegues existen en producción. Su caché de compilación tampoco es una caché de datos del POS ni una solución offline de negocio. [Tareas Nx](https://nx.dev/docs/features/run-tasks), [caché de tareas](https://nx.dev/docs/features/cache-task-results), [tareas afectadas](https://nx.dev/docs/features/ci-features/affected).
 
@@ -213,7 +213,7 @@ libs/
     administration/             # Configuración y ámbito organizacional
   client-shell/                 # Composición Angular compartida; no es una aplicación desplegable
   features/                     # Funcionalidades de la interfaz
-    branch-operation/           # Login, caja y venta conectados con componentes PrimeNG
+    branch-operation/           # Login, caja y venta conectados con los componentes de implementos-ui
   shared/
     frontend/
       ui/                       # Preset, tokens y componentes de presentación
@@ -286,7 +286,7 @@ El [mapa de repositorios](mapa-repositorios-y-conexiones.md), los [informes con 
 
 | Bloque arquitectónico | Proyecto o responsabilidad de código | Estado de la correspondencia |
 | --- | --- | --- |
-| Aplicaciones cliente | `pos-desktop` con shell nativa Tauri y `pos-mobile` con shell nativa Capacitor | Frontends Angular/PrimeNG con arranques propios y composición Angular compartida en `libs/client-shell`; verificación nativa independiente. |
+| Aplicaciones cliente | `pos-desktop` con shell nativa Tauri y `pos-mobile` con shell nativa Capacitor | Frontends Angular con arranques propios y composición Angular compartida en `libs/client-shell`; verificación nativa independiente. |
 | Backend de sucursal | `branch-api` + contextos backend | Un proceso compone varios módulos; no existe una app por tabla o módulo. |
 | Sincronizador de sucursal | `branch-sync-worker` + `sync` | El ciclo de vida del proceso es independiente de la ventana del cliente. |
 | API de país | `country-api` + contextos de sus casos de uso | Base PostgreSQL y sonda por ámbito; recepción comercial e integración pendientes. |
@@ -301,7 +301,7 @@ Las vistas [C4](c4-arquitectura-propuesta.md) representan responsabilidades y to
 
 Recorrido implementado en **F01**: confirmar una venta en efectivo con una versión de precios válida y una intención documental permitida. No emite un documento fiscal ni acredita operación productiva.
 
-1. El cliente autorizado (`pos-desktop` o `pos-mobile`) recoge la confirmación del operador y envía un comando identificado a `branch-api`. Su shell nativa, Tauri o Capacitor, aloja el frontend Angular/PrimeNG; el cliente no escribe SQL ni decide otro importe.
+1. El cliente autorizado (`pos-desktop` o `pos-mobile`) recoge la confirmación del operador y envía un comando identificado a `branch-api`. Su shell nativa, Tauri o Capacitor, aloja el frontend Angular; el cliente no escribe SQL ni decide otro importe.
 2. La entrada HTTP valida contrato e identidad. El caso de uso de `sales` comprueba ámbito, turno y condiciones comerciales mediante interfaces de los módulos propietarios.
 3. `pricing` aporta un resultado y una versión; `cash` controla su estado. El caso de uso coordina sus efectos locales por una unidad de trabajo: compartir una transacción no permite acceder libremente a tablas ajenas.
 4. Los adaptadores de persistencia escriben la venta, los cambios asociados, auditoría y outbox en **la misma transacción PostgreSQL**, utilizando la unidad de trabajo de [ADR-19](decisions/postgresql-unit-of-work.md). No se llama al ERP dentro de la transacción.
@@ -334,7 +334,7 @@ La adopción se concentra en el producto objetivo. No se propone copiar sin sele
 
 | Unidad | Responsabilidad y autoridad |
 | --- | --- |
-| Cliente `pos-desktop`: frontend Angular/PrimeNG y shell nativa Tauri | Presentación y capacidades nativas acotadas. No se convierte en autoridad de la venta por compartir código. |
+| Cliente `pos-desktop`: frontend Angular y shell nativa Tauri | Presentación y capacidades nativas acotadas. No se convierte en autoridad de la venta por compartir código. |
 | Backend de sucursal NestJS + Fastify | Ventas, caja, precios/ofertas, coordinación de pagos y operaciones fiscales/devoluciones habilitadas. Escritor compartido por las cajas, con PostgreSQL de sucursal, en el perfil WAN recomendado. |
 | Worker local | Entrega y recuperación de mensajes durables, con recursos acotados y supervisión independiente de la ventana. |
 | Plataforma del país | Recepción, consolidación, maestros y conciliación. Mantiene las autoridades por dato acordadas; la proyección central de una venta no crea otro editor de su historia. |

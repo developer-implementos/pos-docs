@@ -22,7 +22,7 @@ Meter la vista del país en el POS obligaría a cada equipo de tienda a hablar c
 
 ## Qué comparte con el POS
 
-- **Tema y componentes:** `@pos-platform/ui` (paleta de Implementos sobre PrimeNG, el encabezado de marca con el perfil y su menú, como en el POS, encabezados de página, métricas, etiquetas de estado, estados vacíos, selectores de fecha y formato de dinero).
+- **Tema y componentes:** `@pos-platform/ui` sobre implementos-ui (la biblioteca de componentes de la empresa, el encabezado de marca con el perfil y su menú, como en el POS, encabezados de página, métricas, etiquetas de estado, estados vacíos, selectores de fecha y formato de dinero).
 - **Menú lateral:** el mismo componente de navegación lateral que la app de la sucursal, con el enlace «Ir al contenido», el estado activo, la navegación por teclado y el comportamiento responsive de la sucursal. Cada aplicación declara sus secciones como datos y el menú oculta las entradas que los permisos de la sesión no abren; las rutas las rechazan igual. Sin sesión iniciada no hay menú. La consola tiene dos secciones: «País», con «Sucursales y cajas», «Maestro de cajas» y «Maestro de personas», y «Soporte», con «Accesos de soporte» (permiso `grant.request`) y «Equipos y errores» y «Diagnósticos» (permiso `diagnostics.read`).
 - **Contratos:** las librerías de contratos del backend, con los esquemas que validan cada respuesta.
 - **Estructura:** una aplicación delgada como `pos-web`, con su propio arranque y sus rutas. Las reglas de límites de módulos le impiden depender de las pantallas o del acceso a datos de la sucursal.

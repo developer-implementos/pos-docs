@@ -18,7 +18,7 @@ Hasta ahora, una persona que olvida su contraseña solo podía pedirle a un admi
 
 ## El control para mostrar la contraseña
 
-Todo campo de contraseña de los clientes usa el control de PrimeNG (`p-password` con `toggleMask`), como el login de prime-showcase:
+Todo campo de contraseña de los clientes usa `ui-password` de implementos-ui, la biblioteca de componentes de la empresa ([ADR-35](component-library.md)):
 
 - ingreso;
 - cambio obligatorio y cambio propio;
@@ -27,15 +27,17 @@ Todo campo de contraseña de los clientes usa el control de PrimeNG (`p-password
 - autorización de un supervisor;
 - recuperación.
 
-PrimeNG 21 dibuja ese control como un SVG que solo responde al clic: sin nombre, sin rol y fuera del orden de tabulación. Un passthrough global, la vía que las reglas de diseño del producto fijan para los controles internos de PrimeNG, lo vuelve un botón:
+El componente dibuja el control para mostrar lo escrito como un botón nativo:
 
-- con nombre («Mostrar contraseña» u «Ocultar contraseña»);
+- con nombre («Mostrar contraseña» u «Ocultar contraseña»), de los textos de la biblioteca;
 - que Tab alcanza y que Enter o Espacio activan;
-- con el tooltip compartido y `aria-controls` hacia su campo;
-- que conserva el foco cuando PrimeNG dibuja el otro icono;
-- con un objetivo de al menos 24 × 24 px.
+- con `aria-controls` hacia su campo;
+- que conserva el foco al cambiar de icono;
+- con el área táctil de la biblioteca.
 
-El medidor de fuerza de PrimeNG queda apagado: califica por composición (minúsculas, mayúsculas y dígitos), y [NIST SP 800-63B](https://pages.nist.gov/800-63-3/sp800-63b.html) pide no imponer reglas de composición. La política, de 12 a 256 caracteres, se muestra como texto junto al campo.
+Su tooltip lo agrega el producto mediante un pass-through mientras la biblioteca no lo dibuje ([implementos-ui#56](https://github.com/developer-implementos/implementos-ui/issues/56)).
+
+El medidor de fuerza del componente queda apagado (`feedback` en falso): califica por composición (minúsculas, mayúsculas y dígitos), y [NIST SP 800-63B](https://pages.nist.gov/800-63-3/sp800-63b.html) pide no imponer reglas de composición. La política, de 12 a 256 caracteres, se muestra como texto junto al campo.
 
 ## Correo del POS
 
@@ -189,7 +191,7 @@ Siguen la receta de recuperación de prime-showcase, con código en vez de enlac
 
 Cada pantalla lleva el foco a su título, para que un lector de pantalla anuncie dónde está la persona. El correo del ingreso viaja en el estado de la navegación, nunca en la dirección. La concesión vive solo en la memoria de la pantalla.
 
-El código se escribe en un solo campo numérico con `autocomplete="one-time-code"`, como el código de activación, y no con `p-inputotp`. En PrimeNG 21.1.10 sus 8 casillas no tienen nombre accesible, y su pegado corta un código precedido de un espacio.
+El código se escribe en un solo campo numérico con `autocomplete="one-time-code"`, como el código de activación, y no con el control de casillas del motor (`p-inputotp`): en la versión evaluada (PrimeNG 21.1.10) sus 8 casillas no tienen nombre accesible, y su pegado corta un código precedido de un espacio.
 
 ## Degradación honesta
 

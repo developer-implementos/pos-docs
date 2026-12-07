@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
-  "reviewedOn": "2026-12-05",
+  "reviewedOn": "2026-12-07",
   "repository": "https://github.com/developer-implementos/pos-docs",
-  "revision": "1497fe80b2642dbe5755acb15d5a042654d9ab00",
+  "revision": "eb64d17667e1d4c4e73a1b34a7e19100f1a5cdfb",
   "sourceStatus": "Fuentes documentales verificadas en la revisión indicada; F01 incluye administración POS y entregables técnicamente verificados. F02 incluye cobro combinado y protocolo de dispositivos técnicamente verificados, junto con persistencia fiscal y host .NET/SQLite; no habilita proveedores operativos ni drivers físicos. La aceptación manual y la habilitación productiva se mantienen separadas.",
   "roadmapStatus": "Propuesta de secuencia para acordar con producto, operaciones y desarrollo. Sin fechas comprometidas.",
   "inputs": [
     {
       "path": "docs/monorepo.md",
-      "sha256": "65f6e9c53472f5ac0cad675a07abca6918f45c77fa72daf5cc559a7835d00218"
+      "sha256": "8798c54442a214717032911ec8e49b9029d20fdf4ba581e6c95f6c27aab1ea84"
     },
     {
       "path": "docs/propuesta-arquitectura.md",
-      "sha256": "6bf892fdf13910bf8f63bd1b23405db356f33030f73e5041c920ed82da99fd77"
+      "sha256": "f263250fc2058bc2c0d52abf8afe32dab8a5de26f64bffbd7a4c1478466511d4"
     },
     {
       "path": "docs/implementation-plan.md",
-      "sha256": "403fe1d544ebd2294dce465cd46ca59713c8cc14c3c06a9be13c7e1e7e4bd551"
+      "sha256": "77c453838af8c776a3467a09b350f681f9b8bb36171b08c45dd8f8936ff41e7b"
     },
     {
       "path": "docs/validacion-y-decisiones.md",
@@ -36,7 +36,7 @@
     },
     {
       "path": "docs/c4-arquitectura-propuesta.md",
-      "sha256": "de3c17f256aaa3342f81fecee502df1cf710256ab92ee1011077958168712144"
+      "sha256": "0d29c91f4e05cd3c7fc0a7f336139a52131e5e1d5e76ddec661e145aef4849aa"
     },
     {
       "path": "docs/contracts/master-data-publication.md",
@@ -60,19 +60,19 @@
     },
     {
       "path": "docs/extensibilidad-proveedores-dispositivos.md",
-      "sha256": "151e6a76ade434b102d9c427c50fa28012dbd661deaccc75534ee61ac66ff7e7"
+      "sha256": "a8a4a5d983e3cb64fe3fb26802d79f4da4b579f3d30693d149ba7f3353456ca6"
     },
     {
       "path": "docs/decisions/native-clients.md",
-      "sha256": "9fe77810017049f54981d22be214871bc5d5d4debf72196f13f5008ea537e593"
+      "sha256": "9fe30078ca1fd25cd8e4c85cea743e3c3fa09c5af6075dbc77b83fc50a5aa850"
     },
     {
       "path": "apps/starlight/src/data/monorepo-catalog.json",
-      "sha256": "218d878283b22392a6ce6fb208aa1dc7a72794b455c4b165267c6c835e4c4e89"
+      "sha256": "834f6f2bb020b89f9782ef0b94466b53389240cbbbb32515fe76608c9d9b1406"
     },
     {
       "path": "docs/decisions/device-agent.md",
-      "sha256": "c83bf039d3d315f0a9d28dbdddd78180cfc0a21e10164363dc9678a254cb9261"
+      "sha256": "6f8af559d49afb038fa446f8ce27fda4708cd82b4e9af832ed15898783986c79"
     },
     {
       "path": "docs/decisions/job-processing.md",
