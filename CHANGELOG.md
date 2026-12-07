@@ -11,6 +11,13 @@ Los cambios de herramientas, pruebas y CI no aparecen aquí; quedan en el [regis
 
 Este archivo lo escribe [release-please](https://github.com/googleapis/release-please) desde los títulos de los PR, y cada versión queda como [release en GitHub](https://github.com/developer-implementos/pos-docs/releases). Para recibir un aviso por versión, usa *Watch → Custom → Releases* en el repositorio. No se edita a mano: cómo se escribe una buena entrada está en la [guía de versiones](tools/release/README.md).
 
+## [0.11.22](https://github.com/developer-implementos/pos-docs/compare/v0.11.21...v0.11.22) (2026-12-07)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-980] describir implementos-ui en lugar de PrimeNG en las páginas vigentes ([#217](https://github.com/developer-implementos/pos-docs/issues/217)) ([525f9cd](https://github.com/developer-implementos/pos-docs/commit/525f9cda1d6013f400d833bb36c5753e506da704))
+
 ## [0.11.21](https://github.com/developer-implementos/pos-docs/compare/v0.11.20...v0.11.21) (2026-12-06)
 
 
