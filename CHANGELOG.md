@@ -11,6 +11,14 @@ Los cambios de herramientas, pruebas y CI no aparecen aquí; quedan en el [regis
 
 Este archivo lo escribe [release-please](https://github.com/googleapis/release-please) desde los títulos de los PR, y cada versión queda como [release en GitHub](https://github.com/developer-implementos/pos-docs/releases). Para recibir un aviso por versión, usa *Watch → Custom → Releases* en el repositorio. No se edita a mano: cómo se escribe una buena entrada está en la [guía de versiones](tools/release/README.md).
 
+## [0.11.23](https://github.com/developer-implementos/pos-docs/compare/v0.11.22...v0.11.23) (2026-12-09)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-431] registrar la contracción de la lista del libro de precios en el ADR-26 ([#216](https://github.com/developer-implementos/pos-docs/issues/216)) ([0758c7e](https://github.com/developer-implementos/pos-docs/commit/0758c7edc66578976207c748d57a6b5d3b356c66))
+* **architecture:** [TASK-969] describir cómo Renovate lee los paquetes privados de la empresa ([#219](https://github.com/developer-implementos/pos-docs/issues/219)) ([2509029](https://github.com/developer-implementos/pos-docs/commit/2509029f0bdaec4c861018935e9713cca8b7e5f3))
+
 ## [0.11.22](https://github.com/developer-implementos/pos-docs/compare/v0.11.21...v0.11.22) (2026-12-07)
 
 
