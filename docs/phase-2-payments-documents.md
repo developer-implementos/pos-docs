@@ -444,6 +444,16 @@ Reglas provisionales, pendientes de Producto en [FOLLOWUP-035](/project/attentio
 
 **Límites.** Cubre sólo el recibo local no fiscal `sale-receipt.v1`: no hay plantilla DTE ni adaptador homologado, y el host sigue sin driver físico habilitado. Ningún recorrido Playwright cubre la sección. Los demás criterios de F02-10 siguen pendientes: caída después del spooler, falta de papel y caracteres especiales con una capacidad homologada, y plantilla desconocida o payload excesivo en el host. Cerrar la tarea no verifica F02-10.
 
+## Impuestos del recibo de venta
+
+**TASK-1190 · integrado en `main` mediante la [PR #1195](https://github.com/developer-implementos/pos-platform/pull/1195), revisión [`5d64769`](https://github.com/developer-implementos/pos-platform/commit/5d647697b02ed5e5c0caa35535e96fc48eb2c0a3).** El recibo local no fiscal imprime como máximo 10 impuestos, uno por cada par código-tasa distinto de la venta, y códigos de impuesto de hasta 20 caracteres, contados en puntos de código (`RECEIPT_DOCUMENT_LIMITS` de `devices-contracts`). Toda venta que el POS admite debe tener un recibo que se pueda armar.
+
+La regla se aplica donde nacen los impuestos de la venta. La cotización (`quoteCartV1`) y la autorización de descuento manual (`authorizeManualDiscountV1`) rechazan la cesta que excede esos límites antes de guardar nada: sin cotización vigente, la venta no se cobra ni se confirma hasta retirar esas líneas. Hoy el rechazo responde 409 `CAPABILITY_UNAVAILABLE` con su mensaje público, que no indica qué líneas retirar; un error específico queda pendiente en [TASK-1196](https://github.com/developer-implementos/pos-platform/issues/1196).
+
+La cantidad de pares depende de los productos de cada cesta, así que sólo la comprueba la cotización. El largo del código ya se conoce al publicar los precios: la [carga de la publicación comercial](contracts/master-data-publication.md#carga-desde-archivo-en-la-sucursal) lo valida con [TASK-1197](https://github.com/developer-implementos/pos-platform/issues/1197), en revisión.
+
+**Límites.** Una cotización guardada antes del despliegue de la regla puede confirmarse hasta que vence. Ninguna prueba HTTP ejercita todavía el rechazo en `authorizeManualDiscountV1`; lo cubren las pruebas del motor de precios. La [ficha del producto](https://github.com/developer-implementos/pos-platform/blob/5d647697b02ed5e5c0caa35535e96fc48eb2c0a3/odd/tasks/receipt-tax-limit.md) conserva las decisiones y la evidencia.
+
 ## Recorrido durable del host
 
 El diagrama describe el recorrido de un adaptador habilitado. El runtime actual detecta que no hay driver, registra un resultado conocido sin efecto y consulta el permiso al entregar esa evidencia; no invoca hardware ni finge recorrer la rama física.
