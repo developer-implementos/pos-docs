@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "reviewedOn": "2026-12-10",
   "repository": "https://github.com/developer-implementos/pos-docs",
-  "revision": "9304336874bd4df16637a5d30b95be1ba299a5a6",
+  "revision": "0a3731135e8965cbef9c04275ed4ba11625741bf",
   "sourceStatus": "Fuentes documentales verificadas en la revisión indicada; F01 incluye administración POS y entregables técnicamente verificados. F02 incluye cobro combinado y protocolo de dispositivos técnicamente verificados, junto con persistencia fiscal y host .NET/SQLite; no habilita proveedores operativos ni drivers físicos. La aceptación manual y la habilitación productiva se mantienen separadas.",
   "roadmapStatus": "Propuesta de secuencia para acordar con producto, operaciones y desarrollo. Sin fechas comprometidas.",
   "inputs": [
