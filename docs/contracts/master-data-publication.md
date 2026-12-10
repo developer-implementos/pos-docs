@@ -1,6 +1,6 @@
 # Publicación de maestros y versiones comerciales
 
-**Estado: propuesta de implementación — ADR-15.** Define el trabajo de [F03-02](/guide/roadmap/phase-03/#work-f03-02). No acredita un publicador operativo, una interfaz de SIGE/ERP ni reglas comerciales aprobadas. El dueño de cada dato debe confirmar su autoridad, cobertura y contrato de extracción antes de habilitarlo. La [carga desde archivo en la sucursal](#carga-desde-archivo-en-la-sucursal) de TASK-404 está en revisión y no reemplaza este circuito.
+**Estado: propuesta de implementación — ADR-15.** Define el trabajo de [F03-02](/guide/roadmap/phase-03/#work-f03-02). No acredita un publicador operativo, una interfaz de SIGE/ERP ni reglas comerciales aprobadas. El dueño de cada dato debe confirmar su autoridad, cobertura y contrato de extracción antes de habilitarlo. La [carga desde archivo en la sucursal](#carga-desde-archivo-en-la-sucursal) de TASK-404 está integrada en POS Platform y no reemplaza este circuito.
 
 ## Responsabilidades y ubicación
 
@@ -48,7 +48,7 @@ Estados de publicación: `requested → preparing → uploaded → validated →
 
 ## Carga desde archivo en la sucursal
 
-**Estado: en revisión, sin integrar.** [TASK-404](https://github.com/developer-implementos/pos-platform/issues/404) agrega a `branch-api` una puerta de carga propietaria, en la PR [pos-platform#417](https://github.com/developer-implementos/pos-platform/pull/417) (borrador, revisión [`bc06758`](https://github.com/developer-implementos/pos-platform/commit/bc06758274d95abae8f0f640c8904eff14f8b0cb)). No está en `main` ni desplegada en QA, y no tiene homologación ni aceptación comercial. Concreta en la sucursal tres operaciones de [F03-10](https://github.com/developer-implementos/pos-platform/issues/46): `StageCandidate`, `ValidateCandidate` y `ActivateCommercialVersion(expectedBaseVersion)`. La entrada es un archivo, no una publicación descargada de país.
+**Estado: integrado en POS Platform.** [TASK-404](https://github.com/developer-implementos/pos-platform/issues/404) incorporó la carga desde archivo mediante [pos-platform#417](https://github.com/developer-implementos/pos-platform/pull/417), revisión [`14b99696`](https://github.com/developer-implementos/pos-platform/commit/14b996967a159689f44d2d124bf15243760cad41). La integración no acredita despliegue en QA, homologación ni aceptación comercial. Concreta en la sucursal tres operaciones de [F03-10](https://github.com/developer-implementos/pos-platform/issues/46): `StageCandidate`, `ValidateCandidate` y `ActivateCommercialVersion(expectedBaseVersion)`. La entrada es un archivo, no una publicación descargada de país.
 
 ```text
 node database.js import-commercial --file <ruta absoluta>
