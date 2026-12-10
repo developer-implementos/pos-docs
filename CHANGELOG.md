@@ -11,6 +11,13 @@ Los cambios de herramientas, pruebas y CI no aparecen aquí; quedan en el [regis
 
 Este archivo lo escribe [release-please](https://github.com/googleapis/release-please) desde los títulos de los PR, y cada versión queda como [release en GitHub](https://github.com/developer-implementos/pos-docs/releases). Para recibir un aviso por versión, usa *Watch → Custom → Releases* en el repositorio. No se edita a mano: cómo se escribe una buena entrada está en la [guía de versiones](tools/release/README.md).
 
+## [0.11.24](https://github.com/developer-implementos/pos-docs/compare/v0.11.23...v0.11.24) (2026-12-10)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-1197] documentar los límites de impuestos del recibo y su carga ([#223](https://github.com/developer-implementos/pos-docs/issues/223)) ([2ccc239](https://github.com/developer-implementos/pos-docs/commit/2ccc2394aaca42c6eb9535bd50feb4521b60aae3))
+
 ## [0.11.23](https://github.com/developer-implementos/pos-docs/compare/v0.11.22...v0.11.23) (2026-12-09)
 
 
