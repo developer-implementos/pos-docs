@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "source": {
     "repository": "https://github.com/developer-implementos/pos-platform",
-    "revision": "cf0002372fcdd8a768f72c5e7248f8032f3b0dad",
+    "revision": "63d6ee7fef74c846d58df205389aa1fa4bfa4725",
     "path": "delivery/follow-ups.json",
-    "sha256": "5f8d1f40dca840e6a36e74433364e13116905aac39936acb6d9a5a4b908d0e9c"
+    "sha256": "ac5bb0c4bd69a6541ac85379704236d1d00e2c628be0e1f48b3d634403690f0e"
   },
   "content": {
     "schemaVersion": 1,
-    "reviewedOn": "2026-11-24",
+    "reviewedOn": "2026-12-09",
     "items": [
       {
         "id": "FOLLOWUP-001",
@@ -1273,9 +1273,9 @@
           "F05-08"
         ],
         "summary": "Decidir si un cambio de red de una sesión alerta o bloquea, y fijar la retención de la dirección registrada",
-        "impact": "Desde TASK-777 la auditoría de accesos y cada sesión conservan la dirección de red observada por branch-api, como señal complementaria del riesgo RK-1 (un token copiado sirve desde otro equipo hasta que vence). Ningún proceso la compara ni alerta: una diferencia entre el ingreso y la renovación sólo queda registrada. La retención provisional es la de la auditoría, 90 días (Q-135).",
+        "impact": "Desde TASK-777 la auditoría de accesos y cada sesión conservan la dirección de red observada por branch-api, como señal complementaria del riesgo RK-1 (un token copiado sirve desde otro equipo hasta que vence). Desde TASK-814 una solicitud autenticada que llega desde una dirección distinta de la última conocida (renovación, si no ingreso) se audita una vez por sesión y dirección, con la acción session.network-change y un aviso técnico sin dirección ni sesión; nunca bloquea, exige reautenticación ni cambia la respuesta, y se acota a 10 direcciones por sesión. Las direcciones se comparan completas: una red móvil o IPv6 con direcciones temporales produce entradas que no son abuso, y no se fija ninguna regla de prefijo. La retención provisional es la de la auditoría, 90 días (Q-135).",
         "impactScope": "review",
-        "nextAction": "Seguridad decide si un cambio de red entre ingreso, renovación y solicitudes debe alertar, exigir reautenticación o sólo registrarse, con qué tolerancia para redes móviles o compartidas, y responde Q-135 sobre retención y acceso a la dirección.",
+        "nextAction": "Seguridad decide si un cambio de red entre ingreso, renovación y solicitudes debe alertar, exigir reautenticación o sólo registrarse, con qué tolerancia para redes móviles, compartidas o IPv6 con direcciones temporales (comparar un prefijo, p. ej. /64, o la dirección completa como hoy), y responde Q-135 sobre retención y acceso a la dirección.",
         "requestedFrom": "Responsable de Seguridad de F05-08",
         "owner": null,
         "closureCriteria": "Decisión registrada sobre alertas o bloqueo por cambio de red, con su tolerancia, y respuesta de Q-135; si se decide alertar, una tarea que la implemente.",
@@ -1314,11 +1314,253 @@
           }
         ],
         "resolution": null
+      },
+      {
+        "id": "FOLLOWUP-041",
+        "kind": "decision",
+        "state": "open",
+        "workPackages": [
+          "F01-01",
+          "F01-07",
+          "F03-03",
+          "F03-06",
+          "F03-07",
+          "F04-03",
+          "F04-06",
+          "F04-10"
+        ],
+        "summary": "Confirmar con el negocio las reglas que los ADR-31, ADR-32 y ADR-33 dejan provisionales: cajas, equipos, continuidad del turno, soporte y consola",
+        "impact": "El responsable del producto aceptó los tres ADR como decisiones de arquitectura el 2026-11-24. Las reglas de negocio de Q-136 y Q-138 a Q-143 siguen abiertas, sin decisión registrada. El hecho de Q-137 (qué campo del legacy es el código del ERP) debe confirmarse antes de aplicar el maestro en QA: cambiar de campo después retiraría las cajas del maestro y crearía otras.",
+        "impactScope": "operational",
+        "nextAction": "TI e Integración ERP confirma Q-137 y decide Q-136. Llevar a Operaciones Q-138, Q-139 y Q-140, y a Seguridad Q-141, Q-142 y Q-143, con los consultados de cada una; registrar cada respuesta o decisión en su pregunta según delivery/README.md y trasladarla a su ficha.",
+        "requestedFrom": "TI e Integración ERP, Operaciones de tiendas y Seguridad TI",
+        "owner": null,
+        "closureCriteria": "Q-137 respondida con evidencia, y Q-136 y Q-138 a Q-143 decididas en business-questions.json y trasladadas a sus fichas.",
+        "reviewedOn": "2026-11-24",
+        "evidence": [
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/issues/782",
+            "label": "TASK-782: caja tomada por la persona, soporte y consola"
+          },
+          {
+            "url": "https://github.com/developer-implementos/pos-docs/pull/177",
+            "label": "POS Docs #177: ADR-31, ADR-32 y ADR-33"
+          }
+        ],
+        "resolution": null
+      },
+      {
+        "id": "FOLLOWUP-042",
+        "kind": "decision",
+        "state": "open",
+        "workPackages": [
+          "F03-01"
+        ],
+        "summary": "Decidir qué hace la aplicación de país ante un error que no es transitorio ni un rechazo de almacenamiento: detener todo el entorno o poner en cuarentena el trabajo que lo produce",
+        "impact": "Hoy un error así (por ejemplo, un permiso denegado, 42501) deshace la ronda completa sin registrar un intento, y el mismo lote se vuelve a reclamar en cada ronda: la aplicación del país queda detenida para todas las sucursales hasta corregir la causa, con un sync.apply.error por ronda. Es seguro, porque no aplica nada a medias ni pierde trabajo, pero un solo evento puede detener todo el entorno. Ponerlo en cuarentena aislaría el evento, a costa de marcar como fallido un trabajo cuya causa puede ser de la plataforma y no del evento. La revisión de la PR #695 lo dejó como observación no bloqueante (TASK-706); no se cambió el comportamiento.",
+        "impactScope": "operational",
+        "nextAction": "El responsable de la aplicación de país decide entre aceptar la detención de todo el entorno como comportamiento esperado o definir qué errores ponen en cuarentena el trabajo, con su código fijo y cómo se libera; la decisión se registra en la issue y, si cambia el comportamiento, en una tarea propia.",
+        "requestedFrom": "Responsable de la aplicación de país (F03-01)",
+        "owner": null,
+        "closureCriteria": "Decisión registrada en GitHub y, si es la cuarentena, implementada y probada en country-work-consumer con su código fijo.",
+        "reviewedOn": "2026-12-05",
+        "evidence": [
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/issues/706",
+            "label": "TASK-706: observaciones no bloqueantes de las revisiones del 2026-11-23"
+          },
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/pull/695",
+            "label": "PR #695: consumidor de trabajo del país (TASK-689)"
+          }
+        ],
+        "resolution": null
+      },
+      {
+        "id": "FOLLOWUP-043",
+        "kind": "decision",
+        "state": "open",
+        "workPackages": [
+          "F03-10"
+        ],
+        "summary": "Definir cómo se recupera una sucursal de una publicación comercial rechazada y cómo empieza a descargar una sucursal cargada con import-commercial",
+        "impact": "La descarga de la sucursal (TASK-1108) aplica la secuencia siguiente sólo si su versión base coincide con la versión activa. Tres casos no tienen salida en el contrato commercial-publication-distribution v1: tras rechazar una publicación (huella, versión o base que no coinciden) la sucursal no avanza hasta que el país publique otra cuya base sea la versión activa; el país no conoce la versión activa de cada sucursal y no puede elegir esa base; y una sucursal cargada con import-commercial no puede empezar, porque la secuencia 1 exige base nula. Mientras tanto la descarga se mantiene desactivada por defecto y la carga manual sigue siendo la puerta oficial.",
+        "impactScope": "technical",
+        "nextAction": "La decisión ya está implementada en main: la sucursal informa su versión activa al país y el país adopta esa versión como base cuando el ámbito no publicó nada o la sucursal rechazó la última publicación (TASK-1174, PR #1176), con pruebas de integración de adopción y recuperación. Falta registrarla en POS Docs (recorrido de F03-10) y comprobarla en QA con la primera publicación automática aplicada.",
+        "requestedFrom": "Arquitectura y responsable del producto",
+        "owner": null,
+        "closureCriteria": "Decisión registrada en POS Docs y contrato ampliado con una prueba que lleve a una sucursal rechazada y a una cargada con import-commercial hasta una versión publicada.",
+        "reviewedOn": "2026-12-09",
+        "evidence": [
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/pull/1112",
+            "label": "PR #1112: descarga comercial en la sucursal (TASK-1108)"
+          },
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/pull/1107",
+            "label": "PR #1107: distribución comercial del país (TASK-1091)"
+          },
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/pull/1176",
+            "label": "PR #1176: la sucursal informa su versión activa y el país adopta o recupera la base (TASK-1174)"
+          }
+        ],
+        "resolution": null
+      },
+      {
+        "id": "FOLLOWUP-044",
+        "kind": "decision",
+        "state": "open",
+        "workPackages": [
+          "F03-02"
+        ],
+        "summary": "Confirmar la cadencia, el alcance y la vigencia de la publicación comercial del país, y el mecanismo de ejecución elegido provisionalmente",
+        "impact": "TASK-1091 implementa la publicación comercial del país con un ciclo reclamado sobre PostgreSQL en lugar de BullMQ/Redis, desactivada por defecto. La cadencia, qué sucursales reciben cada publicación y cuánto tiempo vale quedaron como configuración sin valores de negocio, y el permiso master-revision.decide sigue provisional mientras Q-142 esté abierta (FOLLOWUP-041). Sin esas decisiones la distribución no puede habilitarse en QA ni en producción.",
+        "impactScope": "operational",
+        "nextAction": "Arquitectura confirma o reemplaza el ciclo sobre PostgreSQL en un ADR; Comercial fija cadencia, alcance y vigencia de las publicaciones; registrar ambas decisiones en la ficha de F03-02.",
+        "requestedFrom": "Arquitectura y Comercial",
+        "owner": null,
+        "closureCriteria": "ADR del mecanismo de ejecución publicado en POS Docs y valores de cadencia, alcance y vigencia decididos y trasladados a la ficha y a la configuración de QA.",
+        "reviewedOn": "2026-12-05",
+        "evidence": [
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/pull/1107",
+            "label": "PR #1107: distribución comercial del país (TASK-1091)"
+          }
+        ],
+        "resolution": null
+      },
+      {
+        "id": "FOLLOWUP-045",
+        "kind": "decision",
+        "state": "open",
+        "workPackages": [
+          "F05-02"
+        ],
+        "summary": "Decidir cómo se consultan, tras restaurar la sucursal, los pagos, documentos fiscales y trabajos que se despacharon después del respaldo",
+        "impact": "TASK-1121 prueba que restaurar no repite un efecto cuyo intento ya estaba registrado al respaldar: cobro en dispatching o uncertain, documento en dispatching o unknown, trabajo con permiso de ejecución. Pero si el respaldo es anterior a ese registro, la base vuelve con el pago en created, el documento en prepared o el trabajo en queued o received, y nada en ella indica que el efecto ocurrió después: un nuevo cobro, envío o permiso de ejecución lo repetiría. Cerrarlo exige un corte de restauración que obligue a consultar esos estados antes de despacharlos y un resultado de consulta «sin registro de la operación» que el puerto de pagos no define hoy (approved, declined o unknown). Mientras tanto, la restauración de una sucursal en servicio exige conciliar a mano los efectos abiertos al momento del respaldo; el criterio de F05-02 sigue sin cumplirse completo.",
+        "impactScope": "technical",
+        "nextAction": "Los responsables de pagos, fiscal y dispositivos acuerdan el corte de restauración (qué registra la restauración y qué estados bloquea), el estado y la transición de un pago, documento o trabajo anterior al corte, y el resultado de consulta sin registro en el puerto de pagos; la decisión se registra en la issue y se implementa en una tarea propia con pruebas RED/GREEN.",
+        "requestedFrom": "Responsables de pagos, fiscal y dispositivos (F05-02)",
+        "owner": null,
+        "closureCriteria": "Decisión registrada en GitHub e implementada: tras restaurar, ningún pago, documento o trabajo abierto al momento del respaldo puede despacharse sin una consulta o conciliación previa, con pruebas de integración sobre una restauración real.",
+        "reviewedOn": "2026-12-05",
+        "evidence": [
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/issues/1121",
+            "label": "TASK-1121: restaurar un respaldo anterior al acuse no repite efectos ya despachados"
+          }
+        ],
+        "resolution": null
+      },
+      {
+        "id": "FOLLOWUP-046",
+        "kind": "decision",
+        "state": "open",
+        "workPackages": [
+          "F05-07"
+        ],
+        "summary": "Aprobar el presupuesto de latencia de la venta y el volumen representativo de catálogo y publicación comercial contra los que se evalúan las mediciones de carga de F05-07",
+        "impact": "La ficha de F05-07 exige que la venta «conserve presupuesto de latencia» con trabajo en segundo plano y que «negocio aporte volúmenes y objetivo aceptable», pero ningún objetivo ni volumen está aprobado: los escenarios de tools/load declaran sus objetivos «pendiente de aprobación de negocio» y usan catálogos sintéticos. Las mediciones (línea base, exportación, telemetría caída, reconexión y carga comercial de TASK-1129) informan percentiles y comparaciones con un control de la misma corrida, pero no pueden acreditar el criterio de aceptación sin un objetivo, y el volumen sintético de una publicación comercial puede no representar la de una sucursal real.",
+        "impactScope": "technical",
+        "nextAction": "Negocio aprueba objetivos de latencia (por ejemplo p95/p99 de la confirmación de venta) y volúmenes representativos de catálogo, clientes y publicación comercial; la aprobación se registra con su responsable en la issue de F05-07 y se declara en objectives de los escenarios de tools/load.",
+        "requestedFrom": "Negocio, responsable del piloto (F05)",
+        "owner": null,
+        "closureCriteria": "Objetivos y volúmenes aprobados por una persona identificada, registrados en la issue #66 y declarados con su aprobación en los manifiestos de carga.",
+        "reviewedOn": "2026-12-06",
+        "evidence": [
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/issues/66",
+            "label": "F05-07: capacidad, rendimiento y pruebas de degradación"
+          },
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/issues/1129",
+            "label": "TASK-1129: venta durante una carga comercial completa"
+          }
+        ],
+        "resolution": null
+      },
+      {
+        "id": "FOLLOWUP-047",
+        "kind": "decision",
+        "state": "open",
+        "workPackages": [
+          "F05-02"
+        ],
+        "summary": "Decidir cómo se retira al controlador anterior del host de periféricos cuando otro equipo lo reemplaza con la misma copia del diario",
+        "impact": "Ningún mecanismo retira al controlador anterior de device-agent entre equipos. Dos hosts con la misma copia del diario, la misma instalación, época y credencial alcanzan ambos branch-api: el permiso de ejecución de un solo uso impide que un mismo trabajo se ejecute dos veces, pero el primero que pide un trabajo nuevo lo ejecuta. La inscripción rechaza cambiar la época de una instalación (DEVICE_ENROLLMENT_CONFLICT) y no existe un comando que deshabilite un controlador ni revoque su credencial. Mientras no se decida, el procedimiento exige detener el host anterior y retirarle la credencial antes de arrancar el reemplazo, y el criterio de F05-02 «El escritor anterior vuelve después de un failover: no admite escrituras ni controla el mismo dispositivo» sigue abierto para el host. La evidencia es de TASK-1142, todavía en revisión y sin integrar en main.",
+        "impactScope": "technical",
+        "nextAction": "Los responsables de dispositivos y de identidad de equipos deciden cómo se retira al controlador anterior, por ejemplo con una época nueva o con una instalación nueva y la revocación de la credencial anterior; la decisión se registra en la issue de F05-02 y se implementa en una tarea propia con pruebas RED/GREEN.",
+        "requestedFrom": "Responsables de dispositivos e identidad de equipos (F05-02)",
+        "owner": null,
+        "closureCriteria": "Decisión registrada en GitHub e implementada: tras reemplazar un host, el controlador anterior no obtiene permisos de ejecución ni controla el mismo dispositivo aunque conserve su copia del diario, con pruebas de integración que lo demuestren.",
+        "reviewedOn": "2026-12-07",
+        "evidence": [
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/issues/1142",
+            "label": "TASK-1142: respaldo y restauración del diario del host de periféricos (en revisión)"
+          },
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/issues/61",
+            "label": "F05-02: respaldo, restauración y continuidad"
+          }
+        ],
+        "resolution": null
+      },
+      {
+        "id": "FOLLOWUP-048",
+        "kind": "decision",
+        "state": "open",
+        "workPackages": [
+          "F04-07"
+        ],
+        "summary": "Decidir si la publicación comercial rechaza los nombres de regla de promoción que el motor de precios reserva para sus propias decisiones",
+        "impact": "El esquema de la publicación comercial admite como identificador de una regla de promoción cualquier texto alfanumérico con guiones, incluidos quantity-tier y manual-authorization, que el motor de precios usa como identificadores de sus propias decisiones. Una publicación que use esos nombres produciría decisiones de cotización que no se distinguen de las del motor, y la consulta de ofertas no podría enlazarlas con su oferta. La colisión existe en main; la hizo visible TASK-1141 al nombrar esos identificadores reservados, todavía en revisión.",
+        "impactScope": "technical",
+        "nextAction": "Comercial y el responsable de precios deciden si el esquema de la publicación rechaza los nombres reservados por el motor o si el motor los cambia por un espacio de nombres propio; la decisión se registra en la issue de F04-07 y se implementa con una prueba que rechace o distinga una regla con un nombre reservado.",
+        "requestedFrom": "Comercial y responsable de precios (F04-07)",
+        "owner": null,
+        "closureCriteria": "Decisión registrada en GitHub e implementada: una regla de promoción publicada nunca comparte identificador con una decisión propia del motor, con una prueba que lo demuestre.",
+        "reviewedOn": "2026-12-07",
+        "evidence": [
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/issues/1141",
+            "label": "TASK-1141: enlazar la explicación del cálculo con la consulta de ofertas (en revisión)"
+          },
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/issues/55",
+            "label": "F04-07: maestros y ofertas con autoridad declarada"
+          }
+        ],
+        "resolution": null
+      },
+      {
+        "id": "FOLLOWUP-049",
+        "kind": "investigation",
+        "state": "open",
+        "workPackages": [
+          "F03-02"
+        ],
+        "summary": "Sacar del event loop de erp-worker el procesamiento del artefacto de la publicación comercial",
+        "impact": "La preparación automática publica en el mismo proceso que el calendario y la carga de maestros. En QA, mientras la publicación procesaba un artefacto de alrededor de 1 GB, una conexión del calendario a la base del país se cortó en el saludo TLS y el calendario registró DATABASE_UNAVAILABLE una vez; se recuperó en el reintento siguiente. Con sucursales reales o varias sucursales, un bloqueo más largo podría vencer plazos de conexión o de renovación de la toma de otros procesos del worker.",
+        "impactScope": "technical",
+        "nextAction": "Medir cuánto bloquea el event loop la validación y el troceado del artefacto en la publicación, y si supera los plazos de conexión moverlo a un worker thread o a un proceso propio, con una prueba que mida la latencia del event loop durante una publicación de tamaño real.",
+        "requestedFrom": "Desarrollo de plataforma (erp-worker)",
+        "owner": null,
+        "closureCriteria": "Una publicación del tamaño de una sucursal real no corta conexiones ni demora las renovaciones de otros procesos del worker, comprobado con una medición registrada en la issue.",
+        "reviewedOn": "2026-12-09",
+        "evidence": [
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/issues/1174",
+            "label": "TASK-1174: preparación automática de la publicación comercial"
+          }
+        ],
+        "resolution": null
       }
     ]
   },
   "issues": {
-    "observedAt": "2026-11-24T20:57:48.225Z",
+    "observedAt": "2026-12-11T15:30:03.522Z",
     "repository": "https://github.com/developer-implementos/pos-platform",
     "entries": [
       {
@@ -1330,7 +1572,7 @@
           "status:validation"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:25:15Z"
+        "updatedAt": "2026-12-01T19:57:48Z"
       },
       {
         "code": "F01-02",
@@ -1341,7 +1583,7 @@
           "status:validation"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:25:19Z"
+        "updatedAt": "2026-12-01T19:57:53Z"
       },
       {
         "code": "F01-03",
@@ -1352,7 +1594,7 @@
           "status:validation"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:25:24Z"
+        "updatedAt": "2026-12-01T19:57:57Z"
       },
       {
         "code": "F01-04",
@@ -1363,7 +1605,7 @@
           "status:validation"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:25:28Z"
+        "updatedAt": "2026-12-01T19:58:02Z"
       },
       {
         "code": "F01-05",
@@ -1383,7 +1625,7 @@
           "status:validation"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:25:37Z"
+        "updatedAt": "2026-12-01T19:58:09Z"
       },
       {
         "code": "F01-07",
@@ -1394,7 +1636,7 @@
           "status:validation"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:25:42Z"
+        "updatedAt": "2026-12-01T19:58:14Z"
       },
       {
         "code": "F01-08",
@@ -1405,7 +1647,7 @@
           "status:validation"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:25:46Z"
+        "updatedAt": "2026-12-01T19:58:18Z"
       },
       {
         "code": "F01-09",
@@ -1416,7 +1658,7 @@
           "status:validation"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:25:51Z"
+        "updatedAt": "2026-12-01T19:58:23Z"
       },
       {
         "code": "F01-10",
@@ -1427,7 +1669,7 @@
           "status:validation"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:25:56Z"
+        "updatedAt": "2026-12-01T19:58:29Z"
       },
       {
         "code": "F01-11",
@@ -1449,7 +1691,7 @@
           "status:validation"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:26:05Z"
+        "updatedAt": "2026-12-01T19:58:40Z"
       },
       {
         "code": "F01-13",
@@ -1460,7 +1702,7 @@
           "status:validation"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:26:10Z"
+        "updatedAt": "2026-12-01T19:58:45Z"
       },
       {
         "code": "F02-01",
@@ -1471,7 +1713,7 @@
           "status:in-progress"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:26:15Z"
+        "updatedAt": "2026-12-01T19:58:50Z"
       },
       {
         "code": "F02-02",
@@ -1493,7 +1735,7 @@
           "status:in-progress"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:26:24Z"
+        "updatedAt": "2026-12-01T19:58:56Z"
       },
       {
         "code": "F02-04",
@@ -1504,7 +1746,7 @@
           "status:in-progress"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:26:29Z"
+        "updatedAt": "2026-12-07T17:52:37Z"
       },
       {
         "code": "F02-05",
@@ -1515,7 +1757,7 @@
           "status:validation"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:26:33Z"
+        "updatedAt": "2026-12-01T19:59:05Z"
       },
       {
         "code": "F02-06",
@@ -1526,7 +1768,7 @@
           "status:in-progress"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:26:38Z"
+        "updatedAt": "2026-12-01T19:59:09Z"
       },
       {
         "code": "F02-07",
@@ -1537,7 +1779,7 @@
           "status:in-progress"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:26:42Z"
+        "updatedAt": "2026-12-01T19:59:14Z"
       },
       {
         "code": "F02-08",
@@ -1559,7 +1801,7 @@
           "status:validation"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:26:51Z"
+        "updatedAt": "2026-12-01T19:59:20Z"
       },
       {
         "code": "F02-10",
@@ -1570,7 +1812,7 @@
           "status:in-progress"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T20:43:57Z"
+        "updatedAt": "2026-12-01T19:59:25Z"
       },
       {
         "code": "F02-11",
@@ -1592,7 +1834,7 @@
           "status:in-progress"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:27:04Z"
+        "updatedAt": "2026-12-01T19:59:31Z"
       },
       {
         "code": "F02-13",
@@ -1603,7 +1845,7 @@
         "assignees": [
           "floxcristian"
         ],
-        "updatedAt": "2026-11-13T18:27:09Z"
+        "updatedAt": "2026-12-01T19:59:36Z"
       },
       {
         "code": "F02-14",
@@ -1614,7 +1856,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:27:13Z"
+        "updatedAt": "2026-12-01T19:59:40Z"
       },
       {
         "code": "F03-01",
@@ -1625,7 +1867,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-11T13:23:27Z"
+        "updatedAt": "2026-12-01T19:59:45Z"
       },
       {
         "code": "F03-02",
@@ -1636,7 +1878,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:27:18Z"
+        "updatedAt": "2026-12-07T17:53:01Z"
       },
       {
         "code": "F03-03",
@@ -1680,7 +1922,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-03T04:50:15Z"
+        "updatedAt": "2026-12-01T19:59:57Z"
       },
       {
         "code": "F03-07",
@@ -1713,7 +1955,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:27:35Z"
+        "updatedAt": "2026-12-01T20:00:07Z"
       },
       {
         "code": "F03-10",
@@ -1724,7 +1966,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:27:40Z"
+        "updatedAt": "2026-12-07T17:53:26Z"
       },
       {
         "code": "F03-11",
@@ -1735,7 +1977,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-20T17:32:29Z"
+        "updatedAt": "2026-12-01T20:00:16Z"
       },
       {
         "code": "F03-12",
@@ -1746,7 +1988,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-12T04:08:17Z"
+        "updatedAt": "2026-12-07T17:53:33Z"
       },
       {
         "code": "F04-01",
@@ -1779,7 +2021,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:27:54Z"
+        "updatedAt": "2026-12-06T00:10:03Z"
       },
       {
         "code": "F04-04",
@@ -1790,7 +2032,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-03T04:51:08Z"
+        "updatedAt": "2026-12-07T17:53:44Z"
       },
       {
         "code": "F04-05",
@@ -1801,7 +2043,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-12T04:08:37Z"
+        "updatedAt": "2026-12-01T20:00:38Z"
       },
       {
         "code": "F04-06",
@@ -1812,7 +2054,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-13T18:27:58Z"
+        "updatedAt": "2026-12-01T20:00:43Z"
       },
       {
         "code": "F04-07",
@@ -1856,7 +2098,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-20T22:44:37Z"
+        "updatedAt": "2026-12-01T20:00:53Z"
       },
       {
         "code": "F04-11",
@@ -1889,7 +2131,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-21T02:21:21Z"
+        "updatedAt": "2026-12-01T20:01:02Z"
       },
       {
         "code": "F05-03",
@@ -1933,7 +2175,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-12T04:09:16Z"
+        "updatedAt": "2026-12-07T17:54:14Z"
       },
       {
         "code": "F05-07",
@@ -1944,7 +2186,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-20T21:51:04Z"
+        "updatedAt": "2026-12-01T20:01:16Z"
       },
       {
         "code": "F05-08",
@@ -1955,7 +2197,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-03T04:52:26Z"
+        "updatedAt": "2026-12-07T17:54:21Z"
       },
       {
         "code": "F05-09",
@@ -1966,7 +2208,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-19T02:18:27Z"
+        "updatedAt": "2026-12-01T20:01:31Z"
       },
       {
         "code": "F05-10",
@@ -1988,7 +2230,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-20T19:39:59Z"
+        "updatedAt": "2026-12-01T20:01:38Z"
       },
       {
         "code": "F05-12",
@@ -1999,7 +2241,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-11-21T00:16:58Z"
+        "updatedAt": "2026-12-01T20:01:42Z"
       },
       {
         "code": "F06-01",
