@@ -11,6 +11,13 @@ Los cambios de herramientas, pruebas y CI no aparecen aquí; quedan en el [regis
 
 Este archivo lo escribe [release-please](https://github.com/googleapis/release-please) desde los títulos de los PR, y cada versión queda como [release en GitHub](https://github.com/developer-implementos/pos-docs/releases). Para recibir un aviso por versión, usa *Watch → Custom → Releases* en el repositorio. No se edita a mano: cómo se escribe una buena entrada está en la [guía de versiones](tools/release/README.md).
 
+## [0.11.26](https://github.com/developer-implementos/pos-docs/compare/v0.11.25...v0.11.26) (2026-12-11)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-965] registrar el menú lateral de la sucursal y su botón «Menú» ([#205](https://github.com/developer-implementos/pos-docs/issues/205)) ([e2e2d6a](https://github.com/developer-implementos/pos-docs/commit/e2e2d6ae6b046b5327538ff6df50f9dec448cc76))
+
 ## [0.11.25](https://github.com/developer-implementos/pos-docs/compare/v0.11.24...v0.11.25) (2026-12-11)
 
 
