@@ -35,7 +35,8 @@ La caja vive en la capa `components` de la hoja global, para que las utilidades 
 - Al expandir la navegación, las barras se acortan y aparece el chevron. `vector-effect="non-scaling-stroke"` conserva el grosor y los extremos durante el cambio de longitud.
 - La transición de 180 ms afecta solo transformaciones y opacidad, se invierte sin colas ni temporizadores y se desactiva con `prefers-reduced-motion: reduce`.
 - El SVG usa `currentColor` y es decorativo; el botón conserva su etiqueta, tooltip, `aria-expanded` y área de 44 × 44 px.
-- El componente recibe el estado real del menú (`sidebarCollapsed`) y no administra navegación ni persistencia. El menú móvil reutiliza las barras y conserva el cierre nativo de su panel.
+- El componente recibe el estado real del menú (`expanded`, que deriva de `SideNavState`) y no administra navegación ni persistencia.
+- Lo usa el botón «Menú» del encabezado, que va después del logo en la sucursal y en la consola de operaciones y muestra el texto a la derecha del icono; bajo 375 px queda solo el icono ([TASK-965](https://github.com/developer-implementos/pos-platform/issues/965), [TASK-1003](https://github.com/developer-implementos/pos-platform/issues/1003)). El mismo botón oculta el menú en escritorio y lo abre sobre la pantalla hasta 800 px.
 
 ## Licencia
 
