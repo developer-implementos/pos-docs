@@ -11,6 +11,22 @@ Los cambios de herramientas, pruebas y CI no aparecen aquí; quedan en el [regis
 
 Este archivo lo escribe [release-please](https://github.com/googleapis/release-please) desde los títulos de los PR, y cada versión queda como [release en GitHub](https://github.com/developer-implementos/pos-docs/releases). Para recibir un aviso por versión, usa *Watch → Custom → Releases* en el repositorio. No se edita a mano: cómo se escribe una buena entrada está en la [guía de versiones](tools/release/README.md).
 
+## [0.11.28](https://github.com/developer-implementos/pos-docs/compare/v0.11.27...v0.11.28) (2026-12-11)
+
+
+### Contenido actualizado
+
+* **follow-up:** FOLLOWUP-047 actualizado (impacto): Decidir cómo se retira al controlador anterior del host de periféricos cuando otro equipo lo reemplaza con la misma copia del diario ([836a6a6](https://github.com/developer-implementos/pos-docs/commit/836a6a6e0d38ac312e3bed26f5609235b2ccf97e))
+* **follow-up:** FOLLOWUP-048 actualizado (impacto): Decidir si la publicación comercial rechaza los nombres de regla de promoción que el motor de precios reserva para sus propias decisiones ([836a6a6](https://github.com/developer-implementos/pos-docs/commit/836a6a6e0d38ac312e3bed26f5609235b2ccf97e))
+* **follow-up:** FOLLOWUP-049 actualizado (próxima acción): Sacar del event loop de erp-worker el procesamiento del artefacto de la publicación comercial ([836a6a6](https://github.com/developer-implementos/pos-docs/commit/836a6a6e0d38ac312e3bed26f5609235b2ccf97e))
+* **progress:** F02-10 actualizado (resumen): Contrato de recibo no fiscal existente, payload/hash y distinción spool/efecto implementados ([836a6a6](https://github.com/developer-implementos/pos-docs/commit/836a6a6e0d38ac312e3bed26f5609235b2ccf97e))
+* **progress:** F03-02 actualizado (resumen): En curso: erp-worker crea, con un bucle reclamado en PostgreSQL, una solicitud de publicación por sucursal e intervalo, única aunque dos réplicas dispare… ([836a6a6](https://github.com/developer-implementos/pos-docs/commit/836a6a6e0d38ac312e3bed26f5609235b2ccf97e))
+* **progress:** F03-10 actualizado (resumen): La sucursal carga desde archivo una publicación comercial completa con database.js import-commercial: staging, validación de esquema, hash, sucursal, cob… ([836a6a6](https://github.com/developer-implementos/pos-docs/commit/836a6a6e0d38ac312e3bed26f5609235b2ccf97e))
+* **progress:** F04-07 actualizado (resumen): En curso: listActiveOffersV1 y la pantalla «Ofertas vigentes» de la caja muestran, sólo en lectura, las ofertas de la versión comercial activada con su a… ([836a6a6](https://github.com/developer-implementos/pos-docs/commit/836a6a6e0d38ac312e3bed26f5609235b2ccf97e))
+* **progress:** F05-02 actualizado (resumen): database.js backup respalda la base de sucursal con pg_dump sobre una instantánea REPEATABLE READ y un manifiesto con SHA-256, ámbito, migraciones y fila… ([836a6a6](https://github.com/developer-implementos/pos-docs/commit/836a6a6e0d38ac312e3bed26f5609235b2ccf97e))
+* **progress:** F05-12 actualizado (resumen): El recorrido del cajero se completa sólo con teclado, desde la apertura del turno hasta el comprobante, con foco visible, diálogos que devuelven el foco… ([836a6a6](https://github.com/developer-implementos/pos-docs/commit/836a6a6e0d38ac312e3bed26f5609235b2ccf97e))
+* **project:** [TASK-361] importar el corte bd7d2c6 de avance y seguimientos ([836a6a6](https://github.com/developer-implementos/pos-docs/commit/836a6a6e0d38ac312e3bed26f5609235b2ccf97e))
+
 ## [0.11.27](https://github.com/developer-implementos/pos-docs/compare/v0.11.26...v0.11.27) (2026-12-11)
 
 
