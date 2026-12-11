@@ -4,7 +4,7 @@
 
 ## Decisión
 
-POS Platform tiene dos **aplicaciones cliente completas**: `apps/pos-desktop` para el puesto de escritorio y `apps/pos-mobile` para Android e iOS. Cada una reúne una **shell nativa** y el **frontend Angular/PrimeNG** que se ejecuta dentro de ella. Tauri proporciona la shell nativa de escritorio; Capacitor, la móvil. Cada aplicación posee su arranque Angular, configuración nativa y build.
+POS Platform tiene dos **aplicaciones cliente completas**: `apps/pos-desktop` para el puesto de escritorio y `apps/pos-mobile` para Android e iOS. Cada una reúne una **shell nativa** y el **frontend Angular** que se ejecuta dentro de ella. Tauri proporciona la shell nativa de escritorio; Capacitor, la móvil. Cada aplicación posee su arranque Angular, configuración nativa y build.
 
 ## Shell nativa y frontend
 
@@ -12,19 +12,19 @@ POS Platform tiene dos **aplicaciones cliente completas**: `apps/pos-desktop` pa
 | --- | --- | --- |
 | Aplicación cliente completa | Componer y entregar la shell nativa con su frontend. | `apps/pos-desktop` o `apps/pos-mobile`. |
 | Shell nativa (host) | Alojar el frontend en un WebView y controlar el ciclo de vida, permisos e integración con el sistema operativo. | Tauri en escritorio; Capacitor en móvil. |
-| Frontend Angular/PrimeNG | Presentar pantallas, navegación y estado de interfaz; consumir contratos de API y capacidades autorizadas. | Bundle Angular de cada aplicación, construido a partir de código compartido. |
+| Frontend Angular con implementos-ui | Presentar pantallas, navegación y estado de interfaz; consumir contratos de API y capacidades autorizadas. | Bundle Angular de cada aplicación, construido a partir de código compartido. |
 | Composición de interfaz Angular | Reunir componente raíz, configuración, rutas, guards y marco de navegación. | `libs/client-shell`, biblioteca incluida en ambos bundles Angular. |
 
 ```mermaid
 flowchart TB
     subgraph Desktop["pos-desktop · aplicación completa"]
         subgraph Tauri["Shell nativa · Tauri"]
-            DesktopUI["Frontend Angular + PrimeNG"]
+            DesktopUI["Frontend Angular + implementos-ui"]
         end
     end
     subgraph Mobile["pos-mobile · aplicación completa"]
         subgraph Capacitor["Shell nativa · Capacitor"]
-            MobileUI["Frontend Angular + PrimeNG"]
+            MobileUI["Frontend Angular + implementos-ui"]
         end
     end
 ```

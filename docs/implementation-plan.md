@@ -22,8 +22,8 @@ El corte F02 contiene siete aplicaciones y añade `device-agent` con persistenci
 
 | Aplicación | Base disponible | Capacidad que requiere implementación y aceptación |
 | --- | --- | --- |
-| `pos-desktop` | Angular/PrimeNG, perfiles conectados y dos ejecutables Windows Tauri con política embebida comprobada en F01-04 | Homologación nativa, periféricos y distribución en sus fases |
-| `pos-mobile` | Angular/PrimeNG, Capacitor y perfiles explícitos; APK Android y política embebida comprobados | Dispositivos, operación instalada y entrega de cada plataforma en sus fases correspondientes |
+| `pos-desktop` | Angular, perfiles conectados y dos ejecutables Windows Tauri con política embebida comprobada en F01-04 | Homologación nativa, periféricos y distribución en sus fases |
+| `pos-mobile` | Angular, Capacitor y perfiles explícitos; APK Android y política embebida comprobados | Dispositivos, operación instalada y entrega de cada plataforma en sus fases correspondientes |
 | `branch-api` | NestJS/Fastify, OpenAPI JSON y F01 en PostgreSQL: acceso, configuración, caja, catálogo, clientes, cotización y venta recuperable | Aceptación funcional y controles productivos; recorridos posteriores según roadmap |
 | `branch-sync-worker` | Composición técnica de un proceso independiente | Entrega y recepción durables, reintentos y recuperación con los datos reales de sucursal |
 | `country-api` | Composición técnica, persistencia y sonda PostgreSQL por ámbito | Recepción durable, consolidación y contratos de trabajo/resultados; BullMQ + Redis de trabajos de país para disparos y solicitudes breves, con calendario e identidad durables |

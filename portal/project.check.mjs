@@ -94,7 +94,11 @@ try {
     ['/project/attention/?state=open', followUp.items.filter(action => action.state === 'open').length],
   ];
   for (const [href, expected] of metrics) {
-    await page.locator(`.project-kpis a[href="${href}"]`).click();
+    // The click resolves before the detail page loads: count only once it has, when its filter script already ran.
+    await Promise.all([
+      page.waitForURL(url => `${url.pathname}${url.search}` === href, {waitUntil: 'load'}),
+      page.locator(`.project-kpis a[href="${href}"]`).click(),
+    ]);
     assert.equal(await count(), expected, `Indicator opens its filtered detail: ${href}`);
     await page.goBack({waitUntil: 'networkidle'});
   }

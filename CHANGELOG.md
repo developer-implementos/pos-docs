@@ -11,6 +11,65 @@ Los cambios de herramientas, pruebas y CI no aparecen aquí; quedan en el [regis
 
 Este archivo lo escribe [release-please](https://github.com/googleapis/release-please) desde los títulos de los PR, y cada versión queda como [release en GitHub](https://github.com/developer-implementos/pos-docs/releases). Para recibir un aviso por versión, usa *Watch → Custom → Releases* en el repositorio. No se edita a mano: cómo se escribe una buena entrada está en la [guía de versiones](tools/release/README.md).
 
+## [0.11.24](https://github.com/developer-implementos/pos-docs/compare/v0.11.23...v0.11.24) (2026-12-10)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-1197] documentar los límites de impuestos del recibo y su carga ([#223](https://github.com/developer-implementos/pos-docs/issues/223)) ([2ccc239](https://github.com/developer-implementos/pos-docs/commit/2ccc2394aaca42c6eb9535bd50feb4521b60aae3))
+
+## [0.11.23](https://github.com/developer-implementos/pos-docs/compare/v0.11.22...v0.11.23) (2026-12-09)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-431] registrar la contracción de la lista del libro de precios en el ADR-26 ([#216](https://github.com/developer-implementos/pos-docs/issues/216)) ([0758c7e](https://github.com/developer-implementos/pos-docs/commit/0758c7edc66578976207c748d57a6b5d3b356c66))
+* **architecture:** [TASK-969] describir cómo Renovate lee los paquetes privados de la empresa ([#219](https://github.com/developer-implementos/pos-docs/issues/219)) ([2509029](https://github.com/developer-implementos/pos-docs/commit/2509029f0bdaec4c861018935e9713cca8b7e5f3))
+
+## [0.11.22](https://github.com/developer-implementos/pos-docs/compare/v0.11.21...v0.11.22) (2026-12-07)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-980] describir implementos-ui en lugar de PrimeNG en las páginas vigentes ([#217](https://github.com/developer-implementos/pos-docs/issues/217)) ([525f9cd](https://github.com/developer-implementos/pos-docs/commit/525f9cda1d6013f400d833bb36c5753e506da704))
+
+## [0.11.21](https://github.com/developer-implementos/pos-docs/compare/v0.11.20...v0.11.21) (2026-12-06)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-978] registrar las métricas con ui-metric-card en ADR-35 ([#214](https://github.com/developer-implementos/pos-docs/issues/214)) ([684c8ac](https://github.com/developer-implementos/pos-docs/commit/684c8ac558baa0196beea768533ca27e0d09da82))
+
+## [0.11.20](https://github.com/developer-implementos/pos-docs/compare/v0.11.19...v0.11.20) (2026-12-05)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-978] registrar las cabeceras y los estados vacíos de implementos-ui ([#212](https://github.com/developer-implementos/pos-docs/issues/212)) ([52ddfdd](https://github.com/developer-implementos/pos-docs/commit/52ddfdd8135a5462d1d53d31d2b132203171c2d0))
+
+## [0.11.19](https://github.com/developer-implementos/pos-docs/compare/v0.11.18...v0.11.19) (2026-12-04)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-989] registrar Font Awesome Sharp desde el paquete privado de iconos ([#207](https://github.com/developer-implementos/pos-docs/issues/207)) ([0894898](https://github.com/developer-implementos/pos-docs/commit/0894898aad689f04940783c6e714675cbc99a293))
+
+## [0.11.18](https://github.com/developer-implementos/pos-docs/compare/v0.11.17...v0.11.18) (2026-12-03)
+
+
+### Contenido actualizado
+
+* **decisions:** [TASK-1045] la cuenta del equipo de QA reemplaza al rol de solo lectura de jefatura ([#208](https://github.com/developer-implementos/pos-docs/issues/208)) ([fa0a609](https://github.com/developer-implementos/pos-docs/commit/fa0a609a084a0e4f6f4a566c7f428b24ac99f45f))
+
+## [0.11.17](https://github.com/developer-implementos/pos-docs/compare/v0.11.16...v0.11.17) (2026-12-02)
+
+
+### Contenido actualizado
+
+* **architecture:** [TASK-960] registrar en el ADR-33 el menú lateral compartido con la sucursal y los maestros ([#201](https://github.com/developer-implementos/pos-docs/issues/201)) ([780dca0](https://github.com/developer-implementos/pos-docs/commit/780dca00905890ca27abc69c68b7eeb34f100f86))
+* **architecture:** [TASK-968] proponer el ADR-35 de implementos-ui como biblioteca de componentes ([#202](https://github.com/developer-implementos/pos-docs/issues/202)) ([ab9be2d](https://github.com/developer-implementos/pos-docs/commit/ab9be2da92ea00b2a3044a71151bd27153ec5966))
+* **monorepo:** [TASK-969] explicar el acceso a los paquetes privados de la empresa ([#206](https://github.com/developer-implementos/pos-docs/issues/206)) ([99372a4](https://github.com/developer-implementos/pos-docs/commit/99372a4422a19d3af81553ebb115da4faf183120))
+
 ## [0.11.16](https://github.com/developer-implementos/pos-docs/compare/v0.11.15...v0.11.16) (2026-12-02)
 
 

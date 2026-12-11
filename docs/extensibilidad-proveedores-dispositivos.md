@@ -166,7 +166,7 @@ Estas reglas amplían los controles descritos en la [propuesta](propuesta-arquit
 
 ## 7. Seguridad, catálogo y entrega a la flota
 
-Los frontends Angular/PrimeNG de `pos-desktop` y `pos-mobile`, alojados en Tauri/Capacitor, solicitan operaciones a `branch-api` y no reciben secretos de proveedor ni credenciales del agente. `device-agent` (C#/.NET Windows) obtiene trabajos autorizados y reporta evidencia directamente por HTTPS LAN. Verifica identidad, integridad, ámbito, capacidad y vigencia; conserva SQLite técnico y serializa acceso por equipo físico. [ADR-17: contrato del agente](decisions/device-agent.md).
+Los frontends Angular de `pos-desktop` y `pos-mobile`, alojados en Tauri/Capacitor, solicitan operaciones a `branch-api` y no reciben secretos de proveedor ni credenciales del agente. `device-agent` (C#/.NET Windows) obtiene trabajos autorizados y reporta evidencia directamente por HTTPS LAN. Verifica identidad, integridad, ámbito, capacidad y vigencia; conserva SQLite técnico y serializa acceso por equipo físico. [ADR-17: contrato del agente](decisions/device-agent.md).
 
 En la evolución F06, si puestos o móviles comparten un periférico homologado, una única instancia de `device-agent` controla el equipo físico y sus capacidades mutuamente excluyentes. La asignación incluye `physicalDeviceId`; varias colas Windows pueden pertenecer a un mismo mecanismo. El cambio de dueño exige resolver intentos y excluir al anterior; un lease vencido no prueba que dejó de ejecutar.
 

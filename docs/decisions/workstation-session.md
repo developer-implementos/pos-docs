@@ -119,7 +119,7 @@ El cliente bloquea el puesto:
 - a pedido, con «Bloquear pantalla»;
 - cuando el servidor responde 401 a cualquier operación.
 
-La capa es opaca y queda sobre todo lo demás, también sobre los diálogos y avisos de PrimeNG, que viven en `body`. Lo que queda debajo se marca `inert`: no lo alcanzan el teclado ni los lectores de pantalla. La capa muestra el nombre de la persona y el motivo, pide su contraseña y ofrece «Desbloquear» y «Cambiar de usuario».
+La capa es opaca y queda sobre todo lo demás, también sobre los diálogos y avisos de la biblioteca de componentes, que viven en `body`. Lo que queda debajo se marca `inert`: no lo alcanzan el teclado ni los lectores de pantalla. La capa muestra el nombre de la persona y el motivo, pide su contraseña y ofrece «Desbloquear» y «Cambiar de usuario».
 
 Desbloquear es un ingreso completo, con el mismo login y el mismo bloqueo por intentos: el correo de la sesión, que el cliente conserva en memoria, la contraseña y la prueba de posesión.
 
@@ -236,28 +236,28 @@ De izquierda a derecha:
 - **Ambiente.** El sello de compilación del cliente, `client-build.json`, se genera al empaquetar y puede traer una etiqueta, por ejemplo «QA». El cliente la muestra tal cual, con el color de advertencia del preset y en todos los anchos; sin etiqueta no muestra nada. El cliente no tiene lógica por ambiente.
 - **Estado por excepción.** El encabezado no muestra la conexión ni la vigencia de la sesión mientras todo funciona; muestra un único aviso cuando algo requiere a la persona ([TASK-959](https://github.com/developer-implementos/pos-platform/issues/959)). Reemplaza el indicador permanente «Sucursal conectada · Comprobada a las HH:MM» de [TASK-457](https://github.com/developer-implementos/pos-platform/issues/457) y el texto «Sesión hasta 18:30» de TASK-778.
   - **Por qué.** El estado sano ocupaba el espacio más valioso de la pantalla para decir que nada pasaba. La sonda comprueba cada 2 min sin tráfico, así que «Comprobada a las» casi siempre parecía vieja. El plazo cercano de la sesión es la inactividad, no el tope de 8 h, y la hora del tope no decía el día: «05:48» de una sesión abierta en la tarde es de mañana.
-  - **El aviso.** Es la etiqueta del preset (`p-tag`), con su propio icono y un texto corto, legible sobre el fondo de marca. Por prioridad: «Sin red en este equipo» o «Sucursal no disponible» mientras dura la pérdida; «Bloqueo en m:ss» durante el aviso de inactividad; «Sesión termina en N min» desde 15 min antes del tope y «Sesión termina en m:ss» durante su aviso. Nunca muestra dos a la vez: sin la sucursal tampoco se renueva la sesión, y el aviso global dice qué significa.
+  - **El aviso.** Es una insignia de la biblioteca de componentes (`ui-badge`), con su propio icono y un texto corto, legible sobre el fondo de marca. Por prioridad: «Sin red en este equipo» o «Sucursal no disponible» mientras dura la pérdida; «Bloqueo en m:ss» durante el aviso de inactividad; «Sesión termina en N min» desde 15 min antes del tope y «Sesión termina en m:ss» durante su aviso. Nunca muestra dos a la vez: sin la sucursal tampoco se renueva la sesión, y el aviso global dice qué significa.
   - **Accesibilidad.** El aviso no es un control ni una región viva: anuncian el aviso global de conexión, el diálogo de vencimiento y la región que avisa el tope a los 15 y 5 min. El icono y el texto nombran la causa, así que el color no es la única señal. Bajo 640 px queda el icono, con el texto como nombre accesible. Mientras se muestra, el turno y después el texto del perfil le ceden el ancho.
   - **El detalle, a demanda.** El menú del perfil dice la conexión, con su última comprobación o desde cuándo falta, y cuándo termina la sesión con su día: «Termina hoy a las 18:30», «Termina mañana a las 05:48».
 - **Turno.** Muestra «Turno abierto desde HH:MM» o «Sin turno abierto», solo a quien puede ver la caja.
 - **Perfil.** Muestra un avatar tonal de 32 px, con radio de 8 px y las iniciales, el nombre y, debajo, el rol y la caja. Lleva 12 px de separación horizontal y 2 px entre líneas, según las reglas de diseño de `AGENTS.md`. Por debajo de 800 px queda solo el avatar, en un botón de 44 × 44 px.
   - Su etiqueta accesible nombra a la persona, su rol, la sucursal y la caja, también en móvil, y no muestra tooltip.
   - Abre un menú con ese contexto y las entradas «Mi cuenta», «Ayuda», «Acerca de este equipo» y «Bloquear pantalla»; tras un separador, la última es «Cerrar sesión» ([TASK-937](https://github.com/developer-implementos/pos-platform/issues/937)).
-- **Encabezado compartido.** El logo, los espacios de cada cliente y el perfil con su menú son el componente `pos-brand-header` de `@pos-platform/ui`. La [consola de operaciones](operations-console.md) usa el mismo encabezado ([TASK-937](https://github.com/developer-implementos/pos-platform/issues/937)).
-- **Identidad visual.** Fondo de marca con el patrón de prime-showcase, Inter e iconos Phosphor Bold de 24 px en botones de 44 px. Los tokens y el foco son los del preset de la empresa (TASK-963): un contorno sólido de 3 px pegado al control.
+- **Encabezado compartido.** El logo, los espacios de cada cliente y el perfil con su menú son el componente `pos-brand-header` de `@pos-platform/ui`. La [consola de operaciones](operations-console.md) usa el mismo encabezado ([TASK-937](https://github.com/developer-implementos/pos-platform/issues/937)). Lo dibuja `ui-app-header` de implementos-ui: la banda de marca, el logo y los 64 px del backoffice de la empresa ([TASK-1178](https://github.com/developer-implementos/pos-platform/issues/1178)).
+- **Identidad visual.** Fondo de marca con el patrón de prime-showcase, Inter e iconos Font Awesome Pro Sharp en cajas de 24 px dentro de botones de 44 px ([iconografía](../iconography.md)). Componentes, tokens y foco son los de implementos-ui, la biblioteca de componentes de la empresa ([ADR-35](component-library.md)): un contorno sólido de 3 px pegado al control.
 
 ### Menú lateral
 
-[TASK-965](https://github.com/developer-implementos/pos-platform/issues/965) devuelve a la sucursal lo que tenía la app maquetada de referencia, retirado con la demo en TASK-406. Rutas, permisos, entradas y nombres de la navegación no cambian.
+[TASK-965](https://github.com/developer-implementos/pos-platform/issues/965) devuelve a la sucursal lo que tenía la app maquetada de referencia, retirado con la demo en TASK-406. Rutas, permisos, entradas y nombres de la navegación no cambian. El menú es el componente lateral que la sucursal comparte con la consola de operaciones ([TASK-960](https://github.com/developer-implementos/pos-platform/issues/960)).
 
-- **Botón «Menú».** Va inmediatamente después del logo y usa el [control animado de la guía de iconografía](../iconography.md#control-animado-del-menú). Tiene `aria-expanded` y `aria-controls`. Bajo 375 px queda solo el icono, en un botón de 44 × 44 px con tooltip.
+- **Botón «Menú».** Va inmediatamente después del logo y usa el [control animado de la guía de iconografía](../iconography.md#control-animado-del-menú). Es un botón tonal con la cápsula oscura de la banda, la misma del perfil. Tiene `aria-expanded` y `aria-controls`. Bajo 375 px queda solo el icono, en un botón de 44 × 44 px con tooltip.
   - En escritorio oculta y muestra el menú, y la pantalla gana el ancho.
   - Hasta 800 px el menú se abre sobre la pantalla con un fondo. Se cierra con Escape, que devuelve el foco a «Menú», con el fondo o al elegir una entrada.
-- **Entradas.** Cada una lleva su icono compacto `pos-icon`.
+- **Entradas.** Cada una lleva su icono de Font Awesome Pro Sharp ([iconografía](../iconography.md)).
 - **Arriba**, la sucursal, la caja y el estado de la conexión. Sin caja elegida dice «Sin caja elegida».
 - **Abajo**, la versión: la revisión corta del sello de compilación, la misma de «Acerca de este equipo». El paquete no tiene otro número de versión, así que no se inventa uno.
 - **Estado.** `SideNavState` de `@pos-platform/ui` guarda si el menú está oculto o abierto sobre la pantalla. Lo provee el cliente que compone el encabezado y el menú, y no guarda nada en el equipo.
-- **Consola de operaciones.** No provee ese estado, así que no muestra «Menú» y conserva en el teléfono su fila horizontal de enlaces ([ADR-33](operations-console.md)).
+- **Consola de operaciones.** También provee ese estado, así que muestra el mismo botón «Menú» y el mismo comportamiento ([TASK-1003](https://github.com/developer-implementos/pos-platform/issues/1003), [ADR-33](operations-console.md)).
 
 ### «Mi cuenta»
 

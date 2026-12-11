@@ -1,6 +1,6 @@
 # Monorepo POS Platform
 
-> **Alcance del código integrado en `main`:** **pos-platform** reúne los clientes Angular/PrimeNG para escritorio (Tauri) y móvil (Capacitor), las APIs NestJS/Fastify y sus workers. F01 incorpora un incremento operativo Chile de usuarios/permisos propios POS, provisión persistente y HTTPS, y el producto corre de una sola forma en local, CI, QA y producción ([ADR-25](decisions/single-operational-mode.md)). La consulta legacy acotada todavía no alimenta el espejo ni la UI. La documentación se publica en [POS Docs](https://github.com/developer-implementos/pos-docs); la aceptación de los entregables y las capacidades productivas no se deducen del inventario.
+> **Alcance del código integrado en `main`:** **pos-platform** reúne los clientes Angular para escritorio (Tauri) y móvil (Capacitor), las APIs NestJS/Fastify y sus workers. F01 incorpora un incremento operativo Chile de usuarios/permisos propios POS, provisión persistente y HTTPS, y el producto corre de una sola forma en local, CI, QA y producción ([ADR-25](decisions/single-operational-mode.md)). La consulta legacy acotada todavía no alimenta el espejo ni la UI. La documentación se publica en [POS Docs](https://github.com/developer-implementos/pos-docs); la aceptación de los entregables y las capacidades productivas no se deducen del inventario.
 
 POS Platform es la base de un producto corporativo para varios países. El monorepo reúne clientes de escritorio y móvil, backend de sucursal, backend de país y workers con ciclos de ejecución propios. El recorrido funcional actual cubre Chile; la estructura multipaís permite organizar la evolución sin afirmar que las reglas fiscales o integraciones de otros países estén implementadas.
 
@@ -45,7 +45,7 @@ libs/
     administration/             # Configuración y ámbito organizacional
   client-shell/                 # Composición Angular compartida; no es una aplicación desplegable
   features/                     # Funcionalidades de la interfaz
-    branch-operation/           # Login, caja y venta conectados con componentes PrimeNG
+    branch-operation/           # Login, caja y venta conectados con los componentes de implementos-ui
   shared/
     frontend/
       ui/                       # Preset, tokens y componentes de presentación
@@ -90,7 +90,7 @@ Las bibliotecas se consumen por entradas públicas `@pos-platform/<nombre>`; las
 
 ## Composición de los clientes
 
-`pos-desktop` y `pos-mobile` son aplicaciones completas: cada una incluye una shell nativa y su frontend Angular/PrimeNG. Tauri aloja el frontend de escritorio y Capacitor el móvil. Cada frontend tiene arranque y build propios; comparten código de interfaz. La [composición de las aplicaciones](decisions/native-clients.md#shell-nativa-y-frontend) muestra qué contiene cada shell. La ejecución nativa y homologación no se deducen de un build Angular.
+`pos-desktop` y `pos-mobile` son aplicaciones completas: cada una incluye una shell nativa y su frontend Angular. Tauri aloja el frontend de escritorio y Capacitor el móvil. Cada frontend tiene arranque y build propios; comparten código de interfaz. La [composición de las aplicaciones](decisions/native-clients.md#shell-nativa-y-frontend) muestra qué contiene cada shell. La ejecución nativa y homologación no se deducen de un build Angular.
 
 `libs/client-shell` comparte componente raíz, configuración, rutas, guards y marco de navegación Angular; `libs/features` mantiene las funcionalidades. Esta biblioteca de composición de interfaz se incluye en los bundles Angular, mientras que las shells nativas se configuran en sus respectivas aplicaciones. La composición del producto permanece fuera de la infraestructura genérica de `shared/frontend`.
 
@@ -166,6 +166,15 @@ Tres invariantes sostienen esa elección y conviene conocerlas antes de cambiar 
 - **El linker permanece aislado**, que es el valor por defecto de pnpm. Un paquete sólo resuelve lo que declara, así que una dependencia no declarada falla en la máquina de quien la introduce en vez de sobrevivir hasta producción. Hoistear volvería a ocultarlas: una resolución fallida se corrige declarando el paquete.
 - **Los proyectos nativos generados por Capacitor no se versionan.** `capacitor.settings.gradle`, `app/capacitor.build.gradle` y `CapApp-SPM/Package.swift` incrustan la ruta del store con el hash de peer dependencies, es decir el grafo de una máquina concreta. El grafo Nx los regenera antes de compilar, porque los targets `compile`, `run` y `open` de cada plataforma dependen de su `sync`.
 - **Los scripts de instalación de dependencias están denegados por defecto.** `pnpm-workspace.yaml` lista en `onlyBuiltDependencies` únicamente los paquetes que producen un binding nativo o un binario de plataforma que el build necesita; añadir una entrada es una decisión de cadena de suministro. La analítica de instalación queda fuera deliberadamente.
+
+### Paquetes privados de la empresa
+
+Los paquetes `@developer-implementos/*`, la biblioteca de componentes del [ADR-35](decisions/component-library.md), se publican en GitHub Packages, de forma privada. El `.npmrc` del producto envía solo ese scope a ese registro, con el token de la variable `GITHUB_PACKAGES_TOKEN`; el resto de las dependencias sigue en el registro público. El token nunca se versiona.
+
+- **En un equipo de desarrollo**, se usa la cuenta de GitHub de quien instala, con permiso de lectura de paquetes: `gh auth refresh -h github.com -s read:packages`. Después se define la variable en el usuario: `setx GITHUB_PACKAGES_TOKEN (gh auth token)` en PowerShell, o `export GITHUB_PACKAGES_TOKEN="$(gh auth token)"` en el perfil de la shell. Hay que abrir una terminal nueva para que la tome. `pnpm run doctor` indica si falta, y bloquea el anillo portable cuando el manifiesto ya depende del scope.
+- **En la CI**, cada paso que instala recibe el `GITHUB_TOKEN` de su job, con `packages: read`, y ningún otro paso lo ve. Cada paquete concede lectura al repositorio en «Manage Actions access»: no hay secretos de larga vida que rotar. Una guarda de `tools/ci-workflow.test.mjs` falla si una instalación no recibe el token o si otro paso lo recibe.
+- **En las actualizaciones de dependencias**, Renovate corre en el fleet de la empresa con un workflow propio del producto, no con el servicio alojado, que no puede leer el registro privado. Cada corrida pide un token de corta duración a la GitHub App de Renovate, limitado al repositorio, y entrega el `GITHUB_TOKEN` del job, con `packages: read`, solo para el registro del scope. Una segunda App, de solo lectura e instalada únicamente en devops-platform, le permite consultar los digests de sus acciones reutilizables. Los paquetes de implementos-ui llegan juntos en una sola PR, siguiendo su canal `latest`; sus versiones mayores llegan con la de Angular. La guía de operación está en [`tools/runner/README.md`](https://github.com/developer-implementos/pos-platform/blob/main/tools/runner/README.md) del producto.
+- **Sin el token**, pnpm muestra el aviso «Failed to replace env in config» e instala igual las dependencias públicas. Si el manifiesto ya depende del scope privado, la instalación falla con «No authorization header was set».
 
 Dos diferencias operativas respecto de npm afectan a cualquier comando que se documente aquí: pnpm **reenvía** el separador `--` al script en vez de consumirlo, por lo que los argumentos se pasan sin él; y pnpm no viene con Node, de modo que un entorno limpio debe habilitarlo antes de invocarlo.
 

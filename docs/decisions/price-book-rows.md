@@ -51,7 +51,14 @@ Bajo el bloqueo de los lectores solo quedan la comprobación de la versión base
 
 ## Migración y convivencia
 
-Las migraciones solo agregan tablas, índices y triggers. La activación sigue escribiendo la lista de precios en el libro, para que la versión anterior del producto lo lea tras una reversión. Una decisión posterior la retira cuando ninguna reversión la necesite.
+Las migraciones solo agregan tablas, índices y triggers. La activación sigue escribiendo la lista de precios en el libro, para que la versión anterior del producto lo lea tras una reversión.
+
+La lista del libro (`pricing.price_book.prices`) se retiró en dos pasos de contracción, integrados en `main` del producto el 07-12-2026:
+
+1. [pos-platform#1135](https://github.com/developer-implementos/pos-platform/pull/1135) ([`187b739d`](https://github.com/developer-implementos/pos-platform/commit/187b739d)), migración `920_price_book_prices_retired`: la activación guarda la lista como nula y la columna la admite. No se reescribe ningún libro y nadie lee la lista. El código posterior a esta decisión y anterior a la migración 920 solo escribe la columna, así que sigue funcionando con los libros nuevos; el anterior a esta decisión no puede cotizarlos.
+2. [pos-platform#1139](https://github.com/developer-implementos/pos-platform/pull/1139) ([`03ff44d0`](https://github.com/developer-implementos/pos-platform/commit/03ff44d0)), migración `921_price_book_prices_dropped`: elimina la columna. En la misma transacción archiva antes, tal como estaba guardada, la lista de cada libro sin filas de precio en `pricing.price_book_retired_list`. Un libro activado antes de esta decisión no tiene filas, y esa lista es el único registro de sus precios. El archivo es inmutable, solo lo lee su propietario y sale únicamente junto con su libro completo. Solo se borran copias redundantes: los demás libros tienen sus precios en filas o no tenían lista.
+
+Reponer solo el binario anterior después de migrar no es una reversión válida en ningún paso, porque la readiness exige el manifiesto exacto de migraciones; ningún binario anterior a la 920 arranca sobre una base migrada a la 921.
 
 No hay relleno retroactivo: una versión activada antes de la migración no tiene sus verificaciones y no habilita la cotización hasta cargar una publicación nueva. Además, la huella de la cotización cambia de formato, así que una cotización o autorización de descuento abierta durante el despliegue se vuelve a cotizar.
 

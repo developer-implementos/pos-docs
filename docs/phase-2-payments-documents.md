@@ -197,7 +197,7 @@ node dist/apps/branch-api/database.js provision-transfer-receiver --file "<ruta 
 
 El documento de activación declara `activationId`, `branchId`, `approvedBy`, permisos explícitos para el rol administrador y los puestos afectados. Cada puesto incluye `expectedConfigurationVersion`, capacidades y **todas** sus instalaciones activas con ID, época y capacidades del cliente. El servidor aplica control de versión, comprueba el administrador habilitado, publica una revisión inmutable y revoca las sesiones afectadas. Los roles ordinarios no reciben permisos adicionales por activar el puesto.
 
-Las capacidades adicionales soportadas son `shift.open`, `sale.cash`, `payment.plan` y `payment.transfer.manual`, con sus dependencias. Activarlas no crea maestros ni precios. Los puertos de consulta de catálogo/precios verifican una publicación comercial completa y coherente en el ámbito, moneda y versión requeridos; una fuente ausente conserva `SOURCE_UNAVAILABLE`. La importación autorizada desde archivo está [en revisión](/guide/architecture/master-data-publication/#carga-desde-archivo-en-la-sucursal) en TASK-404, sin integrar, y el extractor del legacy (TASK-405) mantiene su alcance pendiente; las semillas de las pruebas no se cargan en una sucursal operativa.
+Las capacidades adicionales soportadas son `shift.open`, `sale.cash`, `payment.plan` y `payment.transfer.manual`, con sus dependencias. Activarlas no crea maestros ni precios. Los puertos de consulta de catálogo/precios verifican una publicación comercial completa y coherente en el ámbito, moneda y versión requeridos; una fuente ausente conserva `SOURCE_UNAVAILABLE`. La [importación autorizada desde archivo](/guide/architecture/master-data-publication/#carga-desde-archivo-en-la-sucursal) se integró en TASK-404; las semillas de las pruebas no se cargan en una sucursal operativa.
 
 La cuenta declara `receiverAccountId`, `accountRef`, `bankRef`, `currency`, `scale`, `referenceNamespace` y `referenceScope: "branch-exclusive"`. La provisión exige `exclusiveBranchAcknowledged: true` y usa `requiresIndependentVerifier: true` por defecto. Los JSON se entregan desde archivos externos, sin secretos bancarios en el repositorio; el proceso HTTP no recibe la credencial SQL propietaria.
 
@@ -444,6 +444,16 @@ Reglas provisionales, pendientes de Producto en [FOLLOWUP-035](/project/attentio
 
 **Límites.** Cubre sólo el recibo local no fiscal `sale-receipt.v1`: no hay plantilla DTE ni adaptador homologado, y el host sigue sin driver físico habilitado. Ningún recorrido Playwright cubre la sección. Los demás criterios de F02-10 siguen pendientes: caída después del spooler, falta de papel y caracteres especiales con una capacidad homologada, y plantilla desconocida o payload excesivo en el host. Cerrar la tarea no verifica F02-10.
 
+## Impuestos del recibo de venta
+
+**TASK-1190 · integrado en `main` mediante la [PR #1195](https://github.com/developer-implementos/pos-platform/pull/1195), revisión [`5d64769`](https://github.com/developer-implementos/pos-platform/commit/5d647697b02ed5e5c0caa35535e96fc48eb2c0a3).** El recibo local no fiscal imprime como máximo 10 impuestos, uno por cada par código-tasa distinto de la venta, y códigos de impuesto de hasta 20 caracteres, contados en puntos de código (`RECEIPT_DOCUMENT_LIMITS` de `devices-contracts`). Toda venta que el POS admite debe tener un recibo que se pueda armar.
+
+La regla se aplica donde nacen los impuestos de la venta. La cotización (`quoteCartV1`) y la autorización de descuento manual (`authorizeManualDiscountV1`) rechazan la cesta que excede esos límites antes de guardar nada: sin cotización vigente, la venta no se cobra ni se confirma hasta retirar esas líneas. En la revisión integrada de TASK-1190, el rechazo responde 409 `CAPABILITY_UNAVAILABLE`. Desde la [PR #1207 de TASK-1196](https://github.com/developer-implementos/pos-platform/pull/1207), integrada en [`295e646`](https://github.com/developer-implementos/pos-platform/commit/295e64628ebe7dd54843fbc33c0b56c27941bd58), ambos comandos responden 409 `RECEIPT_TAXES_EXCEEDED`: el mensaje indica cuándo retirar productos y cuándo solicitar que se corrija el código de impuesto antes de volver a cotizar. Hace falta actualizar también el cliente para ver ese mensaje; al enviar diagnósticos a un país que consume el contrato v1, la sucursal conserva el código en su registro local y lo transmite como `HTTP_ERROR`.
+
+La cantidad de pares depende de los productos de cada cesta, así que se comprueba al cotizar y al autorizar un descuento manual, no al importar la lista de precios. El largo del código ya se conoce al publicar los precios: la [carga de la publicación comercial](contracts/master-data-publication.md#carga-desde-archivo-en-la-sucursal) lo valida desde la [PR #1200 de TASK-1197](https://github.com/developer-implementos/pos-platform/pull/1200).
+
+**Límites.** Una cotización guardada antes del despliegue de la regla puede confirmarse hasta que vence. Las pruebas HTTP de TASK-1196 admiten diez pares, incluido un código de 20 caracteres, y rechazan once pares sin guardar la cotización ni la autorización de descuento. Un código de 21 caracteres ya no puede entrar en una lista nueva; para los libros históricos, la prueba del motor de precios comprueba el rechazo también al aplicar un descuento. La [ficha del producto](https://github.com/developer-implementos/pos-platform/blob/5d647697b02ed5e5c0caa35535e96fc48eb2c0a3/odd/tasks/receipt-tax-limit.md) conserva las decisiones y la evidencia.
+
 ## Recorrido durable del host
 
 El diagrama describe el recorrido de un adaptador habilitado. El runtime actual detecta que no hay driver, registra un resultado conocido sin efecto y consulta el permiso al entregar esa evidencia; no invoca hardware ni finge recorrer la rama física.
@@ -477,7 +487,7 @@ sequenceDiagram
     A->>S: Registrar acuse sin borrar identidad
 ```
 
-El agente consulta trabajos por HTTPS saliente con espera acotada entre ciclos. No abre un servidor HTTP local ni recibe desde Angular rutas, comandos shell o una dirección de impresora arbitraria. El backend construye el payload del recibo existente y valida el ámbito del operador; el host valida contrato, hash, dispositivo, instalación y época de control. El payload actual resume identificadores e importes de un comprobante local: no es una representación fiscal ni la plantilla completa de impresión de F02-10.
+El agente consulta trabajos por HTTPS saliente con espera acotada entre ciclos. No abre un servidor HTTP local ni recibe desde Angular rutas, comandos shell o una dirección de impresora arbitraria. El backend construye el payload del recibo existente y valida el ámbito del operador; el host valida contrato, hash, dispositivo, instalación y época de control. El trabajo lleva el detalle de un comprobante local no fiscal. La [PR de TASK-720](https://github.com/developer-implementos/pos-platform/pull/1150) amplió el contrato para admitir hasta 200 productos sin truncar el detalle; esto no acredita una impresión en un dispositivo real.
 
 La recepción durable no permite ejecutar indefinidamente. El host vuelve a consultar el acuse al recuperar un trabajo y usa la hora del servidor para calcular el presupuesto restante, descontando el tiempo completo de ida y vuelta con un reloj monotónico. Revalida ese presupuesto después de adquirir la exclusión del dispositivo y antes del efecto.
 
@@ -490,7 +500,7 @@ Los esquemas públicos TypeScript están en `libs/backend/devices/contracts`; C#
 | Intercambio | Contenido y significado |
 | --- | --- |
 | Trabajo | `jobId`, sucursal, puesto, instalación controladora, época, dispositivo, capacidad, creación y vencimiento |
-| Payload | `payloadJson` y SHA-256 de sus bytes UTF-8 exactos; máximo 16 KiB. Plantilla `sale-receipt.v1`, documento, indicador de copia y hasta 40 líneas de 120 escalares Unicode; no admite caracteres de control |
+| Payload | `payloadJson` y SHA-256 de sus bytes UTF-8 exactos. La plantilla sigue siendo `sale-receipt.v1`; la versión del trabajo determina los topes: v1, 40 líneas y 16 KiB; v2, 200 líneas y 64 KiB; v3, 800 líneas y 64 KiB. Cada línea admite hasta 120 escalares Unicode, sin caracteres de control |
 | Recepción | `received`, `expired` o `resolved`, junto con la hora del servidor. Conserva identidad; no confirma papel ni cobro |
 | Permiso | `authorized`, `uncertain`, `resolved` o `expired`, con el intento autoritativo. Una respuesta ambigua no habilita hardware |
 | Resultado | `resultId`, `jobId`, `attemptId`, época, hash, estado, motivo, hora observada y evidencia cuando corresponda |
