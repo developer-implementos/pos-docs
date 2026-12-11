@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "source": {
     "repository": "https://github.com/developer-implementos/pos-platform",
-    "revision": "63d6ee7fef74c846d58df205389aa1fa4bfa4725",
+    "revision": "bd7d2c64ed6f9a2be8b2f8e25e4c9c3a956fc011",
     "path": "delivery/follow-ups.json",
-    "sha256": "ac5bb0c4bd69a6541ac85379704236d1d00e2c628be0e1f48b3d634403690f0e"
+    "sha256": "cb98491371db5a5b2bcfc551097a8dd8aa4e706c58baecfdec61643363a35a20"
   },
   "content": {
     "schemaVersion": 1,
-    "reviewedOn": "2026-12-09",
+    "reviewedOn": "2026-12-11",
     "items": [
       {
         "id": "FOLLOWUP-001",
@@ -1488,17 +1488,17 @@
           "F05-02"
         ],
         "summary": "Decidir cómo se retira al controlador anterior del host de periféricos cuando otro equipo lo reemplaza con la misma copia del diario",
-        "impact": "Ningún mecanismo retira al controlador anterior de device-agent entre equipos. Dos hosts con la misma copia del diario, la misma instalación, época y credencial alcanzan ambos branch-api: el permiso de ejecución de un solo uso impide que un mismo trabajo se ejecute dos veces, pero el primero que pide un trabajo nuevo lo ejecuta. La inscripción rechaza cambiar la época de una instalación (DEVICE_ENROLLMENT_CONFLICT) y no existe un comando que deshabilite un controlador ni revoque su credencial. Mientras no se decida, el procedimiento exige detener el host anterior y retirarle la credencial antes de arrancar el reemplazo, y el criterio de F05-02 «El escritor anterior vuelve después de un failover: no admite escrituras ni controla el mismo dispositivo» sigue abierto para el host. La evidencia es de TASK-1142, todavía en revisión y sin integrar en main.",
+        "impact": "Ningún mecanismo retira al controlador anterior de device-agent entre equipos. Dos hosts con la misma copia del diario, la misma instalación, época y credencial alcanzan ambos branch-api: el permiso de ejecución de un solo uso impide que un mismo trabajo se ejecute dos veces, pero el primero que pide un trabajo nuevo lo ejecuta. La inscripción rechaza cambiar la época de una instalación (DEVICE_ENROLLMENT_CONFLICT) y no existe un comando que deshabilite un controlador ni revoque su credencial. Mientras no se decida, el procedimiento exige detener el host anterior y retirarle la credencial antes de arrancar el reemplazo, y el criterio de F05-02 «El escritor anterior vuelve después de un failover: no admite escrituras ni controla el mismo dispositivo» sigue abierto para el host. TASK-1142 (fd32c1a, PR #1149) lo deja comprobado: con la misma copia del diario, cada host ejecuta un trabajo distinto.",
         "impactScope": "technical",
         "nextAction": "Los responsables de dispositivos y de identidad de equipos deciden cómo se retira al controlador anterior, por ejemplo con una época nueva o con una instalación nueva y la revocación de la credencial anterior; la decisión se registra en la issue de F05-02 y se implementa en una tarea propia con pruebas RED/GREEN.",
         "requestedFrom": "Responsables de dispositivos e identidad de equipos (F05-02)",
         "owner": null,
         "closureCriteria": "Decisión registrada en GitHub e implementada: tras reemplazar un host, el controlador anterior no obtiene permisos de ejecución ni controla el mismo dispositivo aunque conserve su copia del diario, con pruebas de integración que lo demuestren.",
-        "reviewedOn": "2026-12-07",
+        "reviewedOn": "2026-12-11",
         "evidence": [
           {
             "url": "https://github.com/developer-implementos/pos-platform/issues/1142",
-            "label": "TASK-1142: respaldo y restauración del diario del host de periféricos (en revisión)"
+            "label": "TASK-1142: respaldo y restauración del diario del host de periféricos (PR #1149)"
           },
           {
             "url": "https://github.com/developer-implementos/pos-platform/issues/61",
@@ -1515,17 +1515,17 @@
           "F04-07"
         ],
         "summary": "Decidir si la publicación comercial rechaza los nombres de regla de promoción que el motor de precios reserva para sus propias decisiones",
-        "impact": "El esquema de la publicación comercial admite como identificador de una regla de promoción cualquier texto alfanumérico con guiones, incluidos quantity-tier y manual-authorization, que el motor de precios usa como identificadores de sus propias decisiones. Una publicación que use esos nombres produciría decisiones de cotización que no se distinguen de las del motor, y la consulta de ofertas no podría enlazarlas con su oferta. La colisión existe en main; la hizo visible TASK-1141 al nombrar esos identificadores reservados, todavía en revisión.",
+        "impact": "El esquema de la publicación comercial admite como identificador de una regla de promoción cualquier texto alfanumérico con guiones, incluidos quantity-tier y manual-authorization, que el motor de precios usa como identificadores de sus propias decisiones. Una publicación que use esos nombres produciría decisiones de cotización que no se distinguen de las del motor, y la consulta de ofertas no podría enlazarlas con su oferta. La colisión existe en main; la hizo visible TASK-1141 (3345ff7, PR #1146) al nombrar esos identificadores reservados.",
         "impactScope": "technical",
         "nextAction": "Comercial y el responsable de precios deciden si el esquema de la publicación rechaza los nombres reservados por el motor o si el motor los cambia por un espacio de nombres propio; la decisión se registra en la issue de F04-07 y se implementa con una prueba que rechace o distinga una regla con un nombre reservado.",
         "requestedFrom": "Comercial y responsable de precios (F04-07)",
         "owner": null,
         "closureCriteria": "Decisión registrada en GitHub e implementada: una regla de promoción publicada nunca comparte identificador con una decisión propia del motor, con una prueba que lo demuestre.",
-        "reviewedOn": "2026-12-07",
+        "reviewedOn": "2026-12-11",
         "evidence": [
           {
             "url": "https://github.com/developer-implementos/pos-platform/issues/1141",
-            "label": "TASK-1141: enlazar la explicación del cálculo con la consulta de ofertas (en revisión)"
+            "label": "TASK-1141: enlazar la explicación del cálculo con la consulta de ofertas (PR #1146)"
           },
           {
             "url": "https://github.com/developer-implementos/pos-platform/issues/55",
@@ -1544,7 +1544,7 @@
         "summary": "Sacar del event loop de erp-worker el procesamiento del artefacto de la publicación comercial",
         "impact": "La preparación automática publica en el mismo proceso que el calendario y la carga de maestros. En QA, mientras la publicación procesaba un artefacto de alrededor de 1 GB, una conexión del calendario a la base del país se cortó en el saludo TLS y el calendario registró DATABASE_UNAVAILABLE una vez; se recuperó en el reintento siguiente. Con sucursales reales o varias sucursales, un bloqueo más largo podría vencer plazos de conexión o de renovación de la toma de otros procesos del worker.",
         "impactScope": "technical",
-        "nextAction": "Medir cuánto bloquea el event loop la validación y el troceado del artefacto en la publicación, y si supera los plazos de conexión moverlo a un worker thread o a un proceso propio, con una prueba que mida la latencia del event loop durante una publicación de tamaño real.",
+        "nextAction": "Medir en QA, con la publicación de la sucursal real, la demora del event loop de erp-worker y las conexiones de sus otros bucles, ahora que la extracción, la validación del candidato y el troceado ya no lo bloquean (en local, demora máxima de a lo más 62 ms al publicar y 107 ms al extraer, contra 9,7 s y 15,5 s antes; detalle en odd/tasks/commercial-publication-off-event-loop.md), y registrar la medición en la issue.",
         "requestedFrom": "Desarrollo de plataforma (erp-worker)",
         "owner": null,
         "closureCriteria": "Una publicación del tamaño de una sucursal real no corta conexiones ni demora las renovaciones de otros procesos del worker, comprobado con una medición registrada en la issue.",
@@ -1560,7 +1560,7 @@
     ]
   },
   "issues": {
-    "observedAt": "2026-12-11T15:30:03.522Z",
+    "observedAt": "2026-12-11T21:28:43.896Z",
     "repository": "https://github.com/developer-implementos/pos-platform",
     "entries": [
       {
