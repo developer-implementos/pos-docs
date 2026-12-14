@@ -255,7 +255,9 @@ De izquierda a derecha:
   - Hasta 800 px el menú se abre sobre la pantalla con un fondo. Se cierra con Escape, que devuelve el foco a «Menú», con el fondo o al elegir una entrada.
 - **Entradas.** Cada una lleva su icono de Font Awesome Pro Sharp ([iconografía](../iconography.md)).
 - **Arriba**, la sucursal, la caja y el estado de la conexión. Sin caja elegida dice «Sin caja elegida».
-- **Abajo**, la versión: la revisión corta del sello de compilación, la misma de «Acerca de este equipo». El paquete no tiene otro número de versión, así que no se inventa uno.
+- **Abajo**, la versión del producto que trae el sello de compilación ([TASK-1310](https://github.com/developer-implementos/pos-platform/issues/1310)): `0.2.0` en un release y `0.2.1-dev · 0123456`, con la revisión corta, en cualquier otro build, para que nunca parezca el release. Sin versión en el sello muestra la revisión corta, y sin sello, «Sin sello»: no se inventa un número.
+  - **Una sola fuente.** La versión es la de `package.json` en la raíz de POS Platform, que sólo sube release-please en su PR de versión; esa PR la integra una persona cuando el responsable decide publicar.
+  - **Reproducible.** La versión de un build depende sólo de su commit: el que subió la versión es el release; cualquier otro lleva la pseudo-versión de Go modules, `X.Y.(Z+1)-0.<fecha UTC del commit>-<12 caracteres del SHA>`, que se ordena después del release y antes del siguiente.
 - **Estado.** `SideNavState` de `@pos-platform/ui` guarda si el menú está oculto o abierto sobre la pantalla. Lo provee el cliente que compone el encabezado y el menú, y no guarda nada en el equipo.
 - **Consola de operaciones.** También provee ese estado, así que muestra el mismo botón «Menú» y el mismo comportamiento ([TASK-1003](https://github.com/developer-implementos/pos-platform/issues/1003), [ADR-33](operations-console.md)).
 
@@ -272,7 +274,7 @@ Es la ruta `/account`, con el título «Mi cuenta · POS Platform», y se abre d
 
 - Son diálogos, no rutas: abrirlos no saca a la persona de la venta. «Ayuda» está siempre en el mismo lugar, el perfil, y también en el login (WCAG 2.2, 3.2.6).
 - «Ayuda» trae una guía breve del puesto (bloqueo, vencimiento, cuenta bloqueada, contraseña olvidada y sin conexión) y el contacto de soporte del sello de compilación. Sin contacto configurado, indica pedir ayuda a quien administra la sucursal.
-- «Acerca de este equipo» muestra la revisión del cliente, el canal, la caja, la instalación (un identificador que no es secreto), la versión de la API y la sucursal. «Copiar datos para soporte» copia esos datos, sin nombre, correo ni credenciales.
+- «Acerca de este equipo» muestra la versión del producto, la revisión del cliente, el canal, la caja, la instalación (un identificador que no es secreto), la versión de la API y la sucursal. «Copiar datos para soporte» copia esos datos, sin nombre, correo ni credenciales.
 - Sin sesión, la caja y la sucursal son las que el equipo leyó con su [perfil](#perfil-del-equipo). Si todavía no leyó ninguna sucursal, indica «Se informa al iniciar sesión».
 - La bienvenida muestra «Equipo activado para {caja}.» y, debajo, «Sucursal {nombre}.» cuando la sucursal tiene nombre visible. Un equipo sin activar muestra ese segundo texto bajo el aviso de activación.
 
