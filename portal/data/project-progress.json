@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "source": {
     "repository": "https://github.com/developer-implementos/pos-platform",
-    "revision": "bd7d2c64ed6f9a2be8b2f8e25e4c9c3a956fc011",
+    "revision": "25198c80130122d7715edca6fdfe972f800ab746",
     "path": "delivery/progress.json",
-    "sha256": "3389d65b7a6ef7c02c52846974c4f16a3e9580c227fa9a847810323aad512f7e"
+    "sha256": "1a07abecb22e00199f2623cf864e25267b8e14b9a9bce13455cf0ae6d131830a"
   },
   "content": {
     "schemaVersion": 2,
-    "reviewedOn": "2026-12-11",
+    "reviewedOn": "2026-12-15",
     "productRevision": "source",
     "scope": {
       "repository": "https://github.com/developer-implementos/pos-docs",
@@ -18,11 +18,11 @@
     },
     "summary": "Quince entregables están técnicamente verificados: doce de F01 y los pagos combinados, el protocolo de dispositivos y la recuperación de cobros de F02. El cliente recupera ventas y registra revisiones durables sin duplicar efectos. Efectivo y transferencia manual están conectados; tarjeta y fiscalidad conservan sus pendientes de proveedor operativo. La aceptación humana y la habilitación productiva se registran por separado.",
     "criteria": {
-      "met": 217,
+      "met": 239,
       "total": 594,
       "phases": {
         "F01": {
-          "met": 93,
+          "met": 104,
           "total": 110
         },
         "F02": {
@@ -30,15 +30,15 @@
           "total": 118
         },
         "F03": {
-          "met": 30,
+          "met": 32,
           "total": 97
         },
         "F04": {
-          "met": 19,
+          "met": 26,
           "total": 100
         },
         "F05": {
-          "met": 12,
+          "met": 14,
           "total": 97
         },
         "F06": {
@@ -515,7 +515,7 @@
       {
         "id": "F01-06",
         "criteria": {
-          "met": 8,
+          "met": 9,
           "total": 9
         },
         "apps": [
@@ -523,7 +523,7 @@
           "country-api"
         ],
         "status": "verified",
-        "summary": "Revalidada persistencia PostgreSQL: migraciones concurrentes, actualización 070 a 100, datos históricos, permisos mínimos, readiness y recuperación. Revisión manual de Arquitectura/Plataforma separada; HA/PITR corresponden a F05.",
+        "summary": "Revalidada persistencia PostgreSQL: migraciones concurrentes, actualización 070 a 100, datos históricos, permisos mínimos, readiness y recuperación. Revisión manual de Arquitectura/Plataforma separada; HA/PITR corresponden a F05. La caída de PostgreSQL deja la readiness en 503 sin nombrar host ni causa, rechaza la venta como DATABASE_UNAVAILABLE sin efectos que aparezcan al recuperarse (TASK-1088, 902a410, PR #1101), y ninguna línea de registro de esa caída contiene la contraseña ni la URL de conexión, el token de sesión ni las contraseñas del personal (TASK-1238, 39aeb70, PR #1247).",
         "acceptance": null,
         "verification": {
           "revision": "8b4a776f277743868013ad91315f0c0754837cad",
@@ -697,7 +697,7 @@
       {
         "id": "F01-11",
         "criteria": {
-          "met": 0,
+          "met": 10,
           "total": 12
         },
         "apps": [
@@ -706,7 +706,7 @@
           "erp-worker"
         ],
         "status": "blocked",
-        "summary": "Conector Mountain y consultas de catálogo implementados y probados con HTTPS local controlado. Pendiente validar instancia autorizada, VPN/DNS/TLS, permisos efectivos y resultados reales. Los espejos completos corresponden a F03.",
+        "summary": "Conector Mountain y consultas de catálogo implementados y probados con HTTPS local controlado. La búsqueda por nombre, SKU, código, familia y marca pagina sin omitir ni repetir y responde VERSION_CONFLICT si la publicación cambia entre páginas; cada código resuelve su unidad; maestro ausente, baja y stock sin observar se distinguen en el contrato y en la caja, que muestra la bodega, la hora de observación y la fuente y nunca presenta la falta de dato como cero; una venta confirmada no cambia el stock consultivo y conserva la instantánea del producto vendido (TASK-1284, bb1be7e, PR #1299). Pendiente validar instancia autorizada, VPN/DNS/TLS, permisos efectivos y resultados reales (FOLLOWUP-001, FOLLOWUP-012). Los espejos completos corresponden a F03.",
         "acceptance": null,
         "verification": null
       },
@@ -1134,7 +1134,7 @@
           "country-api"
         ],
         "status": "in_progress",
-        "summary": "branch-sync-worker entrega al país los eventos confirmados del outbox con DeliverEvents v1, con identidad, versión, ámbito y hash estables, en orden por agregado (un hueco detiene sólo su agregado), con reintentos con backoff y jitter, sin purgar al recibir el ACK (TASK-621, 6a082cb, PR #629); los rechazos permanentes quedan en cuarentena durable (TASK-673, 151684e, PR #690). country-api autentica el lote con una credencial provisional por sucursal, cerrada por defecto, valida lote y evento, guarda cada evento nuevo en sync.country_inbox con su trabajo durable en una transacción y responde por evento tras el COMMIT: duplicate sólo con el mismo eventId y hash, conflict ante un ID reutilizado con otro hash, de modo que un lote parcialmente inválido confirma los válidos (TASK-636, 2f0cc55, PR #645; TASK-696, ab44071, PR #700). apply.js aplica ese trabajo a la proyección idempotente en una transacción posterior, con reintentos y cuarentena (TASK-689, 1c5a579, PR #695). La consulta de estado distingue recibido, aplicado y resultado ERP, y el inbox conserva el origen (TASK-758, 03e0b1d, PR #768). Pendientes: autenticar la instalación con la identidad de workload de F03-06 en lugar de la credencial por sucursal; confirmar la proyección en la transacción del inbox, como exige la ficha, o enmendarla mediante una decisión de arquitectura; el recorrido verificado entre procesos reales con ACK perdido y reinicio del worker (TASK-1078, sin integrar); y el acuerdo de Integración sobre efecto local por evento, retención y cadencia de lotes.",
+        "summary": "branch-sync-worker entrega al país los eventos confirmados del outbox con DeliverEvents v1, con identidad, versión, ámbito y hash estables, en orden por agregado (un hueco detiene sólo su agregado), con reintentos con backoff y jitter, sin purgar al recibir el ACK (TASK-621, 6a082cb, PR #629); los rechazos permanentes quedan en cuarentena durable (TASK-673, 151684e, PR #690). country-api autentica el lote con una credencial provisional por sucursal, cerrada por defecto, valida lote y evento, guarda cada evento nuevo en sync.country_inbox con su trabajo durable en una transacción y responde por evento tras el COMMIT: duplicate sólo con el mismo eventId y hash, conflict ante un ID reutilizado con otro hash, de modo que un lote parcialmente inválido confirma los válidos (TASK-636, 2f0cc55, PR #645; TASK-696, ab44071, PR #700). apply.js aplica ese trabajo a la proyección idempotente en una transacción posterior, con reintentos y cuarentena (TASK-689, 1c5a579, PR #695). La consulta de estado distingue recibido, aplicado y resultado ERP, y el inbox conserva el origen (TASK-758, 03e0b1d, PR #768). Con branch-api, branch-sync-worker y country-api como procesos reales, un ACK perdido después del COMMIT del país y el reinicio del worker no duplican la entrega (TASK-1078, 24a22d1, PR #1081). Pendientes: autenticar la instalación con la identidad de workload de F03-06 en lugar de la credencial por sucursal; confirmar la proyección en la transacción del inbox, como exige la ficha, o enmendarla mediante una decisión de arquitectura; y el acuerdo de Integración sobre efecto local por evento, retención y cadencia de lotes.",
         "acceptance": null,
         "verification": null
       },
@@ -1151,7 +1151,7 @@
           "branch-api"
         ],
         "status": "in_progress",
-        "summary": "En curso: erp-worker crea, con un bucle reclamado en PostgreSQL, una solicitud de publicación por sucursal e intervalo, única aunque dos réplicas disparen el mismo intervalo; sólo el claim vigente, cercado por época y plazo medidos por la base, puede finalizar, y uno vencido no publica ni rechaza. legacy-extract.js commercial-publish valida la candidata con los inspectores del importador, guarda porciones con su SHA-256 y sella sólo una candidata completa con su cadena de versiones y vigencia: una carga incompleta, un hash inválido o una referencia faltante no se publica. country-api sirve a la sucursal el manifest inmutable, las porciones y los acuses por su ruta de workload, y la solicitud manual de la consola, auditada, pasa por las mismas comprobaciones (TASK-1091, 6f4d1a7, PR #1107). erp-worker prepara ahora solo cada publicación: toma el pedido del calendario, extrae del legacy con la base que el país reconcilia con la versión activa que informa la sucursal y publica bajo su toma; la extracción tiene plazo, se libera al detenerse, cede el event loop entre porciones y no entrega el pedido de un ámbito cuya base se desconoce (TASK-1174: 96b00da, PR #1176; 4499886, PR #1180; 05682ef, PR #1182; 1d35067, PR #1199). Sin comprobar todavía en QA. Pendientes: el disparador BullMQ que pide la ficha, sustituido de forma provisional por el bucle en PostgreSQL (FOLLOWUP-044); la validación de bajas antes de publicar; la separación entre el worker de maestros y el de finanzas; la retención de las porciones de versiones que nadie referencia; y la cadencia, el alcance y la vigencia que decide Comercial (FOLLOWUP-044).",
+        "summary": "En curso: erp-worker crea, con un bucle reclamado en PostgreSQL, una solicitud de publicación por sucursal e intervalo, única aunque dos réplicas disparen el mismo intervalo; sólo el claim vigente, cercado por época y plazo medidos por la base, puede finalizar. legacy-extract.js commercial-publish valida la candidata con los inspectores del importador, guarda porciones con su SHA-256 y sella sólo una candidata completa: una carga incompleta, un hash inválido o una referencia faltante no se publica. country-api sirve el manifest inmutable, las porciones y los acuses por su ruta de workload, y la solicitud manual de la consola, auditada, pasa por las mismas comprobaciones (TASK-1091, 6f4d1a7, PR #1107). erp-worker prepara solo cada publicación: toma el pedido del calendario, extrae del legacy con la base que el país reconcilia con la versión activa de la sucursal y publica bajo su toma, con plazo, liberación al detenerse y sin bloquear el event loop (TASK-1174: 96b00da, PR #1176; 4499886, PR #1180; 05682ef, PR #1182; 1d35067, PR #1199). database.js cleanup-commercial-publications, sólo habilitada y con una ventana configurada, borra en el país las candidatas nunca publicadas y las porciones de las publicaciones reemplazadas que la sucursal ya resolvió, y conserva la última de cada alcance, la versión activa, lo que una descarga en curso puede pedir y lo retenido legalmente (TASK-1371, 91189a8, PR #1379). Sin comprobar todavía en QA. Pendientes: el disparador BullMQ que pide la ficha, sustituido de forma provisional por el bucle en PostgreSQL (FOLLOWUP-044); la validación de bajas antes de publicar; la separación entre el worker de maestros y el de finanzas; la ventana aprobada de la purga y la descarga de una sucursal restaurada desde un respaldo anterior a ella (TASK-1376); y la cadencia, el alcance y la vigencia que decide Comercial (FOLLOWUP-044).",
         "acceptance": null,
         "verification": null
       },
@@ -1239,7 +1239,7 @@
       {
         "id": "F03-08",
         "criteria": {
-          "met": 0,
+          "met": 2,
           "total": 8
         },
         "apps": [
@@ -1247,8 +1247,8 @@
           "branch-api",
           "branch-sync-worker"
         ],
-        "status": "not_started",
-        "summary": "Pendiente de implementación y verificación técnica: Antes de admitir cada operación, branch-api verifica que datos, permisos, reloj, material fiscal y medio permiten ejecutarla bajo el perfil de continuidad vigente.",
+        "status": "in_progress",
+        "summary": "En curso: con branch-api caída, el cliente anuncia la caída, no envía el comando y recupera la conexión sola (TASK-457, bcd94e4, PR #470); con la base de la sucursal caída, el cobro no sale y el navegador sólo conserva la referencia pendiente del diario, sin cliente, líneas ni productos, en ningún almacenamiento (TASK-1249, b8cc3ad, PR #1259). Un pago incierto con el proveedor caído durante su consulta no admite cobrar la misma venta por otro medio ni cancelar o finalizar hasta conciliarlo, y después la venta termina con un único cobro (TASK-1249). Pendientes: la matriz de capacidades por operación, país y dependencia; evaluar grant, política, precio, material fiscal, persistencia y reloj antes de comprometer dinero; los motivos específicos de bloqueo; restablecer la admisión al reconectar; la WAN caída con LAN sana; y el bloqueo por precio, grant o material vencidos o reloj no verificable.",
         "acceptance": null,
         "verification": null
       },
@@ -1354,7 +1354,7 @@
       {
         "id": "F04-03",
         "criteria": {
-          "met": 4,
+          "met": 7,
           "total": 11
         },
         "apps": [
@@ -1362,7 +1362,7 @@
           "branch-api"
         ],
         "status": "in_progress",
-        "summary": "getShiftSummaryV1 resume el turno con cobros por medio separados en aceptado, pendiente y excluido; closeShiftV1 cierra a ciegas con expectedVersion, registra cada declaración como conteo inmutable, exige motivo ante diferencia, deja pending-approval sobre la tolerancia, rechaza ventas y movimientos después del corte y repite el primer resultado con el mismo commandId (TASK-496, 255f5e5, PR #508). Un supervisor distinto aprueba o rechaza una sola vez y la caja no abre otro turno hasta un cierre que cuadra o aprobado (TASK-556, e64de48, PR #557); las aprobaciones vencen, el recálculo del corte cerrado usa las mismas versiones y la venta concurrente al cierre queda antes o se rechaza (TASK-739, aa66fc9, PR #749), y un cierre con cobros de resultado desconocido pasa a decisión de supervisor (TASK-872, d465106, PR #902). Ingresos y retiros se registran con motivo, responsable, referencia y reversa, entran al corte y el cliente los muestra (TASK-709, 35eeb5c, PR #721). Un operador tiene un solo turno abierto, un supervisor cierra un turno ajeno con motivo y testigo, el traspaso está deshabilitado por defecto y el conteo por denominación exige la suma exacta (TASK-761, ee2b226, PR #775); abrir toma la tenencia de la caja (TASK-794, 2af90ea). La API entrega a custodia el efectivo de un cierre decidido, con acuse del receptor y depósito confirmado o fallido, y mantiene obligación y responsable hasta la confirmación (TASK-811, 9357316, PR #818). Las políticas son provisionales (FOLLOWUP-030, Q-56, Q-115, Q-116, Q-126). Pendientes: pantallas de custodia, depósito, cierre ajeno y traspaso (TASK-1072, sin integrar); cierre parcial y traslado del turno; el medio pendiente externo dentro del arqueo; la intención de integración del cierre; y el vuelto convertido en anticipo (F04-02).",
+        "summary": "getShiftSummaryV1 separa los cobros por medio en aceptado, pendiente y excluido; closeShiftV1 cierra a ciegas con expectedVersion, registra cada declaración como conteo inmutable, exige motivo ante diferencia, deja pending-approval sobre la tolerancia, rechaza ventas y movimientos después del corte y repite el primer resultado con el mismo commandId (TASK-496, 255f5e5, PR #508). Un supervisor distinto aprueba o rechaza una sola vez y la caja no abre otro turno hasta un cierre que cuadra o aprobado (TASK-556, e64de48, PR #557); las aprobaciones vencen y la venta concurrente al cierre queda antes o se rechaza (TASK-739, aa66fc9, PR #749), y un cierre con cobros de resultado desconocido pasa a decisión de supervisor (TASK-872, d465106, PR #902). Ingresos y retiros llevan motivo, responsable, referencia y reversa y entran al corte (TASK-709, 35eeb5c, PR #721). Un operador tiene un solo turno abierto, un supervisor cierra un turno ajeno con motivo y testigo y el conteo por denominación exige la suma exacta (TASK-761, ee2b226, PR #775); abrir toma la tenencia de la caja (TASK-794, 2af90ea). El efectivo de un cierre decidido se entrega a custodia con acuse y depósito confirmado o fallido, y la obligación sigue con su responsable hasta confirmarse, también desde «Mi caja» y «Custodia de efectivo» (TASK-811, 9357316, PR #818; TASK-1072, 3a7a9dc, PR #1084). Cada cierre y la decisión de un cierre pendiente escriben en la misma transacción el evento ShiftClosed del outbox, con identificadores técnicos y totales de efectivo; el país lo guarda una vez en su inbox, todavía sin consumidor de negocio, y el resumen, la conciliación y la exportación no escriben (TASK-1358, 907deb0, PR #1369). Las políticas son provisionales (FOLLOWUP-030, Q-56, Q-115, Q-116, Q-126). Pendientes: cierre parcial y traslado del turno; el medio pendiente externo dentro del arqueo; y el vuelto convertido en anticipo (F04-02).",
         "acceptance": null,
         "verification": null
       },
@@ -1386,7 +1386,7 @@
       {
         "id": "F04-05",
         "criteria": {
-          "met": 4,
+          "met": 5,
           "total": 8
         },
         "apps": [
@@ -1395,7 +1395,7 @@
           "country-api"
         ],
         "status": "in_progress",
-        "summary": "listShiftSalesV1 lista con sale.read y paginación keyset las ventas que el solicitante confirmó en su turno, caja e instalación, y cada fila abre su comprobante interno (TASK-497, b395a7b, PR #507). exportShiftSalesCsvV1 exporta en CSV las ventas del turno por páginas, cancelable, con límites de filas, bytes, tiempo y concurrencia validados al arrancar, revalidación de la sesión por página, neutralización de fórmulas y auditoría; nunca entrega un archivo truncado como completo (TASK-545, d921e1e, PR #553). «Mi caja» monta «Ventas del turno» junto al resumen y al cierre del turno (TASK-556, e64de48, PR #557), y la exportación se midió bajo carga junto con confirmaciones de venta (TASK-676, c6e2445, PR #691). En escritorio el CSV usa la descarga del WebView sin prueba en Tauri. La lista y el CSV aceptan un corte y declaran asOf, cutoff y coverage, y un conjunto de referencia sintético cuadra lista, CSV, resumen por medio y cierre explicando cada exclusión (TASK-735, a7787a1, PR #752). Pendientes: definiciones aprobadas de indicadores (Q-28 provisional), proyecciones reconstruibles, reportes de cobranzas y devoluciones, filtros y exportaciones con caducidad y contrato de salida analítica.",
+        "summary": "listShiftSalesV1 lista con sale.read y paginación keyset las ventas que el solicitante confirmó en su turno, caja e instalación, y cada fila abre su comprobante interno (TASK-497, b395a7b, PR #507). exportShiftSalesCsvV1 exporta en CSV las ventas del turno por páginas, cancelable, con límites de filas, bytes, tiempo y concurrencia validados al arrancar, revalidación de la sesión por página, neutralización de fórmulas y auditoría; nunca entrega un archivo truncado como completo (TASK-545, d921e1e, PR #553). «Mi caja» monta «Ventas del turno» junto al resumen y al cierre del turno (TASK-556, e64de48, PR #557), y la exportación se midió bajo carga junto con confirmaciones de venta (TASK-676, c6e2445, PR #691). En escritorio el CSV usa la descarga del WebView sin prueba en Tauri. La lista y el CSV aceptan un corte y declaran asOf, cutoff y coverage, y un conjunto de referencia sintético cuadra lista, CSV, resumen por medio y cierre explicando cada exclusión (TASK-735, a7787a1, PR #752). La lista y el CSV filtran por tipo de documento, forma de pago y rango de confirmación dentro del mismo corte, y la exportación caduca con la sesión y queda auditada como rechazada (TASK-1241, d01f07f, PR #1270). Si vence el plazo propio de la exportación antes del primer byte responde 503 DATABASE_UNAVAILABLE en vez de 500 (TASK-1316, 8d96056, PR #1321), y la sesión que la revalidación corta a mitad de la exportación se audita una sola vez con su código (TASK-1326, 7bd3a33, PR #1363). Pendientes: definiciones aprobadas de indicadores (Q-28 provisional), proyecciones reconstruibles, reportes de cobranzas y devoluciones y contrato de salida analítica.",
         "acceptance": null,
         "verification": null
       },
@@ -1418,7 +1418,7 @@
       {
         "id": "F04-07",
         "criteria": {
-          "met": 0,
+          "met": 3,
           "total": 8
         },
         "apps": [
@@ -1428,7 +1428,7 @@
           "erp-worker"
         ],
         "status": "in_progress",
-        "summary": "En curso: listActiveOffersV1 y la pantalla «Ofertas vigentes» de la caja muestran, sólo en lectura, las ofertas de la versión comercial activada con su alcance, vigencia, condiciones y fuente (versión, publicación y activación); una candidata o una publicación no activada no cambia la consulta, sin catalog.read responde FORBIDDEN auditado y el código de un cupón nunca viaja (TASK-1096, bd62e2d, PR #1102). La regla de promoción del carrito enlaza con su oferta y la consulta nombra hasta 20 productos de una oferta acotada con include=product-names (TASK-1141, 3345ff7, PR #1146). Pendientes: el inventario de maestros y campos con el dueño de cada atributo (Q-40); comandos o solicitudes al sistema dueño con estados solicitado, aceptado, rechazado, publicado y aplicado; la validación de vigencias, aprobaciones y conflictos de un cambio comercial; un recorrido de navegador que siga ese enlace desde una venta real; el conflicto ante un cambio concurrente en el ERP; y la decisión sobre los nombres de regla reservados por el motor de precios (FOLLOWUP-048).",
+        "summary": "En curso: listActiveOffersV1 y la pantalla «Ofertas vigentes» de la caja muestran, sólo en lectura, las ofertas de la versión comercial activada con su alcance, vigencia, condiciones y fuente (versión, publicación y activación); una candidata o una publicación no activada no cambia la consulta, sin catalog.read responde FORBIDDEN auditado y el código de un cupón nunca viaja (TASK-1096, bd62e2d, PR #1102). La regla de promoción del carrito enlaza con su oferta y la consulta nombra hasta 20 productos de una oferta acotada con include=product-names (TASK-1141, 3345ff7, PR #1146). getCommercialPublicationStatusV1 y un aviso en «Ofertas vigentes» muestran la publicación descargada en curso o fallida, con su código, mientras la versión anterior sigue activa (TASK-1279, 73c19d6, PR #1293). Un recorrido de navegador contra branch-api por HTTPS sigue con el teclado, desde una venta real con cupón, el enlace de la regla hasta su oferta y comprueba la explicación, la versión comercial que cotizó la venta y la ausencia de controles de escritura (TASK-1335, 8c623ba, PR #1343). Una prueba de branch-api contrasta las rutas registradas con OpenAPI y clasifica cada operación de escritura, con las categorías de impuestos, medios de pago, sucursal y precios vacías; un cajero sin facultad recibe FORBIDDEN auditado y conserva la consulta (TASK-1336, 64e0be9, PR #1344). Pendientes: el inventario de maestros y campos con el dueño de cada atributo (Q-40); comandos o solicitudes al sistema dueño con estados solicitado, aceptado, rechazado, publicado y aplicado; la validación de vigencias, aprobaciones y conflictos de un cambio comercial; el conflicto ante un cambio concurrente en el ERP; y la decisión sobre los nombres de regla reservados por el motor de precios (FOLLOWUP-048).",
         "acceptance": null,
         "verification": null
       },
@@ -1479,7 +1479,7 @@
           "erp-worker"
         ],
         "status": "in_progress",
-        "summary": "El panel «Pendientes de la sucursal» de Seguimiento de operaciones cuenta, con las lecturas y permisos existentes, transferencias y vouchers por verificar o conciliar, pagos inciertos o por conciliar, efectos sin resolver y expedientes abiertos; muestra «50+» sin estimar totales, omite los conteos sin permiso y recupera por separado un conteo fallido (TASK-498, 73a519e, PR #503). listOpenOperationCasesV1 pagina los expedientes abiertos del ámbito de la sesión sin revelar identidad, hora ni cantidad de los ocultos (TASK-521, 4e2e82a, PR #526). requestOperationalActionV1 solicita sobre un expediente abierto la consulta o conciliación del dueño, idempotente por commandId y con expectedVersion: un segundo operador recibe VERSION_CONFLICT sin doble efecto, una respuesta desconocida queda requested y se retoma sin volver a cobrar, y las denegaciones de otra sucursal quedan auditadas; la consola caída no detiene la venta ni el outbox (TASK-736, 9587db6, PR #755). La consola muestra, sin conectarse a la base de cada sucursal, la salud de la sincronización de las sucursales de su ámbito: el atraso informado con su frescura, el trabajo del país por flujo, el rezago de cada maestro y la última señal de los puestos; un reporte ausente o vencido no se lee como cero pendientes (TASK-1074, 3a99975, PR #1095). Pendientes: inventario de acciones del concentrador legacy y su correspondencia; vistas por pago, documento y ERP; solicitudes de reintento, liberación de cuarentena y resolución con aprobación según el contexto dueño; y un permiso propio para la lectura de salud, hoy board.read de forma provisional (Q-142).",
+        "summary": "El panel «Pendientes de la sucursal» cuenta transferencias, vouchers, pagos inciertos, efectos sin resolver y expedientes abiertos con los permisos existentes (TASK-498, 73a519e, PR #503), y listOpenOperationCasesV1 pagina los expedientes del ámbito sin revelar los ocultos (TASK-521, 4e2e82a, PR #526). requestOperationalActionV1 pide la consulta o conciliación del dueño, idempotente y con expectedVersion: un segundo operador recibe VERSION_CONFLICT sin doble efecto, una respuesta desconocida se retoma sin volver a cobrar y la consola caída no detiene la venta ni el outbox (TASK-736, 9587db6, PR #755). La consola del país muestra la salud de la sincronización de su ámbito, sin leer como cero un reporte ausente (TASK-1074, 3a99975, PR #1095); muestra además el backlog por tipo de evento, incluidos los cierres de turno, y las alertas de la sucursal avisan la cuarentena y lo retenido detrás de ella (TASK-1362, f26d614, PR #1386; TASK-1385, 873e12f, PR #1401). Los rechazos definitivos de los comandos del dueño, caja, catálogo, dispositivos, precios, ventas, pagos y fiscalidad se auditan una sola vez con su código y una regla compartida (TASK-1262, 819cd3b, PR #1305; TASK-1294, e43e92c, PR #1349; TASK-1326, 7bd3a33, PR #1363; TASK-1372, f4789a3, PR #1374). La consola del país audita sus acciones administrativas y tiene runbooks de su caída y de la acción de resultado incierto (TASK-1277, 3fa1da3, PR #1306, parcial). releaseOutboxQuarantineV1 libera de a uno, con motivo, expectedVersion y auditoría, una venta en cuarentena si el país acepta su versión de contrato (TASK-1334, c153eb7, PR #1359). Pendientes: inventario de acciones del concentrador legacy; vistas por pago, documento y ERP; reintento y resolución con aprobación según el dueño, la lista de la cuarentena en la consola y la liberación de un cierre de turno (TASK-1397); el lector oficial de la auditoría del país (TASK-1277); y un permiso propio para la lectura de salud, hoy board.read (Q-142).",
         "acceptance": null,
         "verification": null
       },
@@ -1578,7 +1578,7 @@
       {
         "id": "F05-05",
         "criteria": {
-          "met": 0,
+          "met": 1,
           "total": 8
         },
         "apps": [
@@ -1590,7 +1590,7 @@
           "device-agent"
         ],
         "status": "in_progress",
-        "summary": "En curso: certificados vencidos, todavía no válidos, de otro host o de una CA no confiable bloquean la conexión en los bordes branch-sync-worker → country-api y PostgreSQL verify-full sin enviar credenciales, y DATABASE_UNAVAILABLE conserva el código de verificación; con PostgreSQL caído, branch-api pasa la readiness a 503, rechaza la venta sin escribir y la ejecuta una sola vez al volver la base (TASK-1088, 902a410, PR #1101). El host .NET de dispositivos corta el handshake ante un certificado inválido con un código fijo y conserva el trabajo durable (TASK-1103, f39992c, PR #1105). Pendientes: provisión automatizada del entorno con versiones y recursos registrados; Redis de trabajos separados con su política; DNS, rutas, firewalls y autenticación de workload que impidan alcanzar PostgreSQL, Redis y endpoints administrativos desde clientes o redes no autorizadas; secretos por referencia con rotación probada; y un estado operativo verificable con disco lleno y Redis sin capacidad.",
+        "summary": "En curso: con PostgreSQL caído, branch-api pasa la readiness a 503, rechaza la venta sin escribir y la ejecuta una sola vez al volver la base (TASK-1088, 902a410, PR #1101). Cada borde TLS del producto (escucha HTTPS de las API, sucursal → país, PostgreSQL verify-full y heredado, fuentes de erp-worker, SMTP, Sentry y el host .NET de dispositivos) rechaza certificados vencidos, todavía no válidos, de otro host o de una CA no confiable sin enviar credenciales ni caer a texto plano (TASK-1088, 902a410, PR #1101; TASK-1103, f39992c, PR #1105; TASK-1332, 1791d18, PR #1340), y ningún proceso arranca con un DSN de Sentry http hacia otro equipo (TASK-1341, ea75db9, PR #1360). Con trabajo pendiente, rotar la credencial de entrega de la sucursal, el certificado y la CA del país, las contraseñas de ejecución, el login de erp-worker, el certificado del listener de branch-api y las cuentas de la consola del país no pierde ni duplica eventos y no borra filas (TASK-1248, 8bc6b0f, PR #1263; TASK-1331, 27c11e2, PR #1339), y database.js rotate-role-password es la puerta oficial de la rotación de contraseñas (TASK-1283, 892c52c, PR #1302). Con el disco lleno, la API responde 503 DATABASE_UNAVAILABLE sin efectos y expone las escrituras rechazadas para las alertas (TASK-1280, 19b40d6, PR #1301). Pendientes: provisión automatizada del entorno con versiones y recursos registrados; decidir si Redis sigue en la arquitectura del piloto, porque el producto no lo usa y sus criterios lo exigen (FOLLOWUP-050); DNS, rutas, firewalls y autenticación de workload que impidan alcanzar PostgreSQL y endpoints administrativos desde clientes o redes no autorizadas; y secretos por referencia.",
         "acceptance": null,
         "verification": null
       },
@@ -1609,7 +1609,7 @@
           "device-agent"
         ],
         "status": "in_progress",
-        "summary": "Se detectan fallos y degradación del recorrido mediante métricas y alertas accionables con responsables y objetivos medidos. TASK-148 (95ccc5e, b66a31a, 6d9194b y d55bad7) dejó el relay de fallos de clientes y el presupuesto de errores de Sentry como base técnica; no define SLI, alertas, responsables ni objetivos. getSyncBacklogV1 resume, sin identificadores ni payload, el outbox pendiente de la sucursal: cantidad, el más antiguo, los que reintentan, los entregados en 24 h y tramos fijos de antigüedad, en total y por tipo de evento, sin cambiar la readiness (TASK-622, 5b0d95f, PR #626). Canarios sintéticos buscados en el stream Pino real y en los envelopes de Sentry, y en el host .NET, no se filtran (TASK-764, 5466e5e, PR #771). Con un colector que no responde, ninguna venta medida se perdió, y cada envío a Sentry tiene un plazo de 5 s que recupera la telemetría (TASK-763, 718e402, PR #804). branch-api evalúa cuatro reglas de alerta versionadas (base no disponible, atraso vencido, entregas al país que fallan y cobros de resultado incierto), cada una con severidad, ventana, runbook y propietario configurable; su resolución informa duración e impacto, y la regla financiera sigue abierta tras recuperarse el proveedor hasta que el cobro se concilia. Los umbrales no están aprobados (TASK-1082, 50fc832, PR #1093). Pendientes: SLI y objetivos acordados; umbrales aprobados, enrutamiento a un canal y propietarios asignados; dashboards y alertas de disco, reloj, certificados y respaldos; alertas en country-api y los workers; y métricas del recorrido.",
+        "summary": "TASK-148 (95ccc5e, b66a31a, 6d9194b y d55bad7) dejó el relay de fallos de clientes y el presupuesto de errores de Sentry como base técnica. getSyncBacklogV1 resume sin payload el outbox pendiente por antigüedad y tipo (TASK-622, 5b0d95f, PR #626). Canarios sintéticos no se filtran (TASK-764, 5466e5e, PR #771) y un colector caído no pierde ventas (TASK-763, 718e402, PR #804). branch-api alerta por base no disponible, atraso vencido, entregas al país que fallan y cobros de resultado incierto, con severidad, ventana, runbook y propietario configurable, y la regla financiera sigue abierta hasta conciliar el cobro (TASK-1082, 50fc832, PR #1093). branch-api, country-api y erp-worker alertan por certificado por vencer, reloj desfasado, poco disco (TASK-1282, 357261e, PR #1308) y escrituras rechazadas por almacenamiento (TASK-1318, f41c7a9, PR #1329), y branch-sync-worker por entrega al país, descarga comercial, certificado del país, reloj, disco y escrituras rechazadas (TASK-1381, c4a463d, PR #1391); las reglas del backlog cuentan todos los tipos de evento y avisan la cuarentena y lo retenido detrás de ella (TASK-1362, f26d614, PR #1386; TASK-1385, 873e12f, PR #1401). Una venta y los eventos de estado de caja se siguen por su correlationId hasta el país (TASK-1281, ff6871f, PR #1309; TASK-1382, da2aa44, PR #1388). Una transacción abortada se cancela en el servidor (TASK-1267, 9d199f1, PR #1300; TASK-1295, c61c92d, PR #1328), los lazos de erp-worker registran la clase de la falla de la base (TASK-1342, a059dd0, PR #1368) y Sentry exige TLS fuera del equipo y no usa un proxy del entorno (TASK-1341, ea75db9, PR #1360; TASK-1361, 95a5e0a, PR #1375). Los umbrales no están aprobados. Pendientes: SLI y objetivos acordados; umbrales aprobados, canal y propietarios asignados; paneles y alertas de respaldos; métricas de cardinalidad acotada en un backend autorizado y separar diagnóstico, auditoría y métricas de negocio; y la decisión sobre Redis (FOLLOWUP-050).",
         "acceptance": null,
         "verification": null
       },
@@ -1628,7 +1628,7 @@
           "device-agent"
         ],
         "status": "in_progress",
-        "summary": "tools/load mide branch-api con escenarios reproducibles por semilla, preparados sólo por las puertas oficiales, e informa percentiles, errores, recursos y esperas de PostgreSQL con N cajas; la línea base es de hardware de desarrollo y no constituye capacidad del piloto (TASK-515, 72c1e5d, PR #519). La venta en efectivo, tarjeta, transferencia y fiscal se admite antes de cualquier escritura y, al agotar la capacidad, responde 429 CAPACITY_EXHAUSTED sin persistir nada; en las corridas medidas nada se informó confirmado sin persistir (TASK-523, 148999a, PR #525; TASK-763, 718e402, PR #773 y #804). Con exportaciones CSV en curso todas las ventas se confirmaron y la memoria no creció; con 4 cajas el p95 pasó de 160 a 472 ms (tools/load/reports/2026-11-23-branch-api-export-b98ba9f.md; TASK-676, c6e2445, PR #691). Con 6000 ventas acumuladas con el país caído, la confirmación mientras la sucursal drena su atraso no se distingue del ruido del anfitrión, y todo lo confirmado se persistió y entregó (tools/load/reports/2026-12-05-branch-api-sync-reconnect-d5b9d70.md; TASK-1077, d3830dc, PR #1092); lo mismo durante la activación de publicaciones comerciales completas (tools/load/reports/2026-12-06-branch-api-commercial-import-ecad858.md; TASK-1129, b02fe88, PR #1130). Los límites son provisionales y ninguna medición acredita el presupuesto de latencia, que no está aprobado (FOLLOWUP-046). Pendientes: perfil de carga, presupuesto de latencia y volúmenes aprobados por negocio; medición con el espejo comercial descargado del país; ensayos de proveedor lento, disco bajo y Redis perdido; soak con retención y rotación; y capacidad documentada por hardware y topología.",
+        "summary": "tools/load mide branch-api con escenarios reproducibles por semilla, preparados por las puertas oficiales; la línea base es de hardware de desarrollo y no constituye capacidad del piloto (TASK-515, 72c1e5d, PR #519). Al agotar la capacidad, la venta responde 429 CAPACITY_EXHAUSTED antes de escribir y nada se informó confirmado sin persistir (TASK-523, 148999a, PR #525; TASK-763, 718e402, PR #773 y #804). Las ventas se confirmaron con exportaciones CSV en curso (TASK-676, c6e2445, PR #691), mientras la sucursal drena 6000 ventas acumuladas (TASK-1077, d3830dc, PR #1092) y durante la activación de publicaciones comerciales (TASK-1129, b02fe88, PR #1130). Un soak de 90 minutos acota memoria y registro, pero authorization_audit, command_receipt, el outbox entregado y operator_session crecían sin purga (tools/load/reports/2026-12-13-branch-api-soak-3426ed9.md; TASK-1273, 46f5805, PR #1290); branch-api purga ahora por una ventana habilitada la auditoría, el outbox entregado y las sesiones, no los recibos de comando (TASK-1291, 8a72430, PR #1357, parcial). tools/load ensaya el host de dispositivos lento o que pierde resultados, sin volver a autorizar uno desconocido, y el disco bajo con su alerta (tools/load/reports/2026-12-15-branch-api-slow-provider-009a907.md y tools/load/reports/2026-12-15-branch-api-low-disk-009a907.md; TASK-1392, 946cbb6, PR #1395, parcial); no cubre un proveedor de pagos o fiscal, que la API no compone, ni el disco lleno. Los límites son provisionales y ninguna medición acredita el presupuesto de latencia, sin aprobar (FOLLOWUP-046). Pendientes: perfil de carga, presupuesto de latencia y volúmenes aprobados por negocio; medición con el espejo comercial descargado del país; ensayos con un proveedor de pagos o fiscal lento y con el disco lleno; la decisión sobre Redis (FOLLOWUP-050); purgar los recibos de comando (TASK-1319) y repetir el soak con las purgas activas; y capacidad documentada por hardware y topología.",
         "acceptance": null,
         "verification": null
       },
@@ -1655,7 +1655,7 @@
       {
         "id": "F05-09",
         "criteria": {
-          "met": 2,
+          "met": 3,
           "total": 8
         },
         "apps": [
@@ -1668,7 +1668,7 @@
           "device-agent"
         ],
         "status": "in_progress",
-        "summary": "Datos personales, auditoría, documentos y evidencias técnicas tienen propiedad, retención y acceso aprobados y mecanismos comprobables. database.js retention-plan simula, en una transacción de sólo lectura y con sólo conteos, la purga por categoría (outbox de sincronización, pagos con tarjeta, documentos fiscales y trabajos de dispositivo) con sus motivos de retención; una ventana sin configurar queda retenida por policy-not-approved y nunca borra (TASK-623, 7e5dc5f, PR #627). La auditoría de una acción sensible se reconstruye por su lector y el rol de ejecución no puede modificarla (TASK-743, f11f86b, PR #747). database.js place-legal-hold y release-legal-hold registran retenciones con autoridad, razón y vencimiento, inmutables para todo rol; retention-plan las antepone a cualquier otro motivo y vuelve a la ventana configurada al vencer, y cleanup-commercial-versions y su guarda en la base las respetan (TASK-1076, cb0aef5, PR #1087). Pendientes: políticas aprobadas de propiedad, retención y acceso; purgas y archivado de las demás categorías, incluidas las purgas del mantenimiento programado, que hoy no admiten legal hold; solicitudes de acceso, corrección y supresión; exportación restringida y saneamiento de diagnóstico.",
+        "summary": "retention-plan simula en sólo lectura la purga por categoría y sus motivos; una ventana sin configurar queda retenida por policy-not-approved y nunca borra (TASK-623, 7e5dc5f, PR #627). La auditoría de una acción sensible se reconstruye por su lector y el rol de ejecución no puede modificarla (TASK-743, f11f86b, PR #747), y sus códigos de reason_code están en una tabla que una prueba contrasta con el código (TASK-1373, 112ff5f, PR #1380). place-legal-hold y release-legal-hold registran retenciones inmutables con autoridad, razón y vencimiento, que retention-plan y las purgas anteponen y que al vencer devuelven a la ventana configurada (TASK-1076, cb0aef5, PR #1087; TASK-1239, e586fb0, PR #1261; TASK-1257, ac56f29, PR #1272), leídas una vez por sentencia (TASK-1258, bde35f1, PR #1307). branch-api purga por una ventana habilitada la auditoría de autorización, las sesiones terminadas y el outbox entregado, con mínimos técnicos y guardas en la base que dejan fuera lo no entregado o en cuarentena (TASK-1291, 8a72430, PR #1357, parcial). Una base restaurada queda con los mismos privilegios de funciones que una migrada (TASK-1384, 37ce108, PR #1394). Canarios sensibles de otro ámbito no aparecen en el diagnóstico, el CSV ni el soporte de branch-api (TASK-1240, 475826a, PR #1254), en la decisión de acceso, el envío del worker y las lecturas de soporte, estaciones y salud del país (TASK-1278, e5ab959, PR #1292), ni en el arranque run del worker, el transporte HTTPS de informes de estación y de acceso, las demás lecturas de la consola, un evento de alerta y los sobres de Sentry de country-api (TASK-1330, ae69538, PR #1347). Pendientes: políticas aprobadas de propiedad, retención y acceso; archivado y comprobación de reconstruibilidad; solicitudes de acceso, corrección y supresión; la purga de los recibos de comando (TASK-1319); y, para los canarios, el CSV de Tauri y datos para la distribución de personas y las solicitudes comerciales, que hoy sólo prueban el ámbito.",
         "acceptance": null,
         "verification": null
       },
@@ -1722,7 +1722,7 @@
           "device-agent"
         ],
         "status": "in_progress",
-        "summary": "El recorrido del cajero se completa sólo con teclado, desde la apertura del turno hasta el comprobante, con foco visible, diálogos que devuelven el foco y axe sin violaciones serious ni critical en nueve pasos, y la venta ofrece atajos F2, F4, F8 y F9 con aria-keyshortcuts y leyenda visible (TASK-514, 781e0f8, PR #520). La venta, los pagos, el cierre de lote y el registro de operaciones muestran los importes en formato monetario local desde el string del contrato, sin redondear (TASK-591, 7e1e1ef; TASK-603, 1a26320; TASK-607, 93e7091). La venta, la cesta y el cobro en efectivo hasta la venta confirmada se recorren a 1280×720 con zoom 200 % y a 320 px sin desplazamiento horizontal, acciones ocultas ni errores superpuestos, y axe sin violaciones serias ni críticas (TASK-615, b37c45f, PR #619). El comprobante y el seguimiento comunican el resultado real de la impresión y su recuperación autorizada sin repetir el pago (TASK-766, d9f1677, PR #770). Las pantallas de «Mi caja» (ventas del turno, ingresos y retiros, cierre ciego con la decisión del supervisor y custodia del efectivo) se recorren sólo con teclado y a 1280×720 con zoom 200 % y a 320 px con las mismas comprobaciones (TASK-1117, bb73ef0, PR #1127), y también la administración de sucursal y «Ofertas vigentes» (TASK-1140, f690473 y bcd6543). «Actualizar» conserva el foco mientras relee en las pantallas operativas y Ventas del turno conserva sus filas (TASK-1163, 1197064; TASK-1165, f974adf; TASK-1168, 94385d3). Verificado en Chromium, sin prueba en Tauri/WebView2. Pendientes: matriz acordada de pantallas, escalado, lector de pantalla y periféricos; teclado y zoom en la devolución; comunicación de fallos de lector; y sesiones con usuarios representativos y revisión humana.",
+        "summary": "El recorrido del cajero se completa sólo con teclado, desde la apertura del turno hasta el comprobante, con foco visible, diálogos que devuelven el foco y axe sin violaciones serious ni critical en nueve pasos, y la venta ofrece atajos F2, F4, F8 y F9 con aria-keyshortcuts y leyenda visible (TASK-514, 781e0f8, PR #520). La venta, los pagos, el cierre de lote y el registro de operaciones muestran los importes en formato monetario local desde el string del contrato, sin redondear (TASK-591, 7e1e1ef; TASK-603, 1a26320; TASK-607, 93e7091). La venta, la cesta y el cobro en efectivo hasta la venta confirmada se recorren a 1280×720 con zoom 200 % y a 320 px sin desplazamiento horizontal, acciones ocultas ni errores superpuestos, y axe sin violaciones serias ni críticas (TASK-615, b37c45f, PR #619). El comprobante y el seguimiento comunican el resultado real de la impresión y su recuperación autorizada sin repetir el pago (TASK-766, d9f1677, PR #770). Las pantallas de «Mi caja» (ventas del turno, ingresos y retiros, cierre ciego con la decisión del supervisor y custodia del efectivo) se recorren sólo con teclado y a 1280×720 con zoom 200 % y a 320 px con las mismas comprobaciones (TASK-1117, bb73ef0, PR #1127), y también la administración de sucursal y «Ofertas vigentes» (TASK-1140, f690473 y bcd6543). «Actualizar» conserva el foco mientras relee en las pantallas operativas y Ventas del turno conserva sus filas (TASK-1163, 1197064; TASK-1165, f974adf; TASK-1168, 94385d3). Las pantallas de recuperación de pagos (lista de operaciones, detalle del pago, recuperación comercial, revisión operativa y compensación) se recorren con teclado y zoom, y sus botones de lectura conservan el foco (TASK-1383, 884dffb, PR #1390). Verificado en Chromium, sin prueba en Tauri/WebView2. Pendientes: matriz acordada de pantallas, escalado, lector de pantalla y periféricos; teclado y zoom en la devolución; comunicación de fallos de lector; y sesiones con usuarios representativos y revisión humana.",
         "acceptance": null,
         "verification": null
       },
