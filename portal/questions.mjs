@@ -35,17 +35,28 @@ const auditRef = /^[CPRSH]-\d{2,}$/;
 const segment = /^(?!\.{1,2}$)[\w.@-]+$/;
 const official = host => officialHosts.some(domain => host === domain || host.endsWith(`.${domain}`));
 /*
- * Content schema 4 of the registry, the one POS Platform publishes: the catalog of roles that decide or
- * are consulted, the deciding and consulted roles of each question, and the questions merged into another.
+ * Content schemas of the registry. Schema 4 is the one POS Platform publishes: the catalog of roles that
+ * decide or are consulted, the deciding and consulted roles of each question, and the questions merged
+ * into another. Schema 5 (TASK-1438) adds the identifiers of the business decision register, the business
+ * tier and the country. Both are read until POS Platform publishes schema 5; then schema 4 is retired.
  */
-const schemaVersion = 4;
+const schemaVersions = [4, 5];
 const contentFields = ['schemaVersion', 'reviewedOn', 'audit', 'roles', 'items', 'merged'];
 const itemFields = ['id', 'topic', 'question', 'kind', 'state', 'currentAnswer', 'answerSources', 'auditRefs', 'parityRefs', 'sources', 'decider', 'consulted', 'owner', 'followUp', 'workPackages', 'priority', 'reviewedOn', 'recommendation', 'decision'];
 const roleFields = ['key', 'name', 'responsibility'];
 const mergedFields = ['id', 'question', 'into', 'mergedOn', 'reason'];
 // Same rule as tools/check-business-questions.mjs: a stable lowercase key, such as `tesoreria` or `ti-erp`.
 const roleKey = /^[a-z][a-z\d]*(?:-[a-z\d]+)*$/;
-const questionId = /^Q-[0-9]{2,}$/;
+// The prefixes of each schema, in the order in which the registry lists its questions.
+const prefixes = { 4: ['Q'], 5: ['Q', 'N', 'PE', 'ES', 'PP'] };
+/** The identifiers of schema 5, which include those of schema 4; a business rule links any of them. */
+export const questionId = new RegExp(`^(?:${prefixes[5].join('|')})-[0-9]{2,}$`);
+// How soon the business needs the question: 1 is key to the business, 2 the operation of the register and
+// 3 technical; null when nobody has set it. It is not the P1 to P3 priority of the delivery.
+const businessTiers = [1, 2, 3, null];
+// The registry of origin does not separate Chile from what is common to every country.
+const countries = ['cl_common', 'pe', 'es'];
+const schema5Fields = ['businessTier', 'country'];
 const recommendationFields = ['answer', 'scope', 'default', 'rationale', 'basis', 'references', 'sources', 'agent', 'proposedOn'];
 const decisionFields = ['answer', 'decidedBy', 'decidedOn', 'source', 'outcome'];
 
@@ -148,6 +159,25 @@ export function csvIds(content, label) {
   return new Set(ids);
 }
 
+/** The prefix and the number of a question, such as `PP` and 112. */
+function identifierParts(id) {
+  const separator = id.indexOf('-');
+  return [id.slice(0, separator), Number(id.slice(separator + 1))];
+}
+
+/** Order of the registry: by prefix, as schema 5 lists them, and then by number. */
+export function compareQuestionIds(a, b) {
+  const [prefixA, numberA] = identifierParts(a);
+  const [prefixB, numberB] = identifierParts(b);
+  return prefixes[5].indexOf(prefixA) - prefixes[5].indexOf(prefixB) || numberA - numberB;
+}
+
+/** An identifier with a prefix of the schema that the registry declares. */
+function validateIdentifier(id, schemaVersion, label) {
+  const allowed = prefixes[schemaVersion];
+  assert.ok(typeof id === 'string' && questionId.test(id) && allowed.includes(identifierParts(id)[0]), `${label}: expected ${new Intl.ListFormat('en', { type: 'disjunction' }).format(allowed.map(prefix => `${prefix}-NN`))}`);
+}
+
 /** Same serialization rule as the other reviewed product registries, independent of JSON whitespace. */
 export function questionsContentHash(content) {
   return createHash('sha256').update(JSON.stringify(content), 'utf8').digest('hex');
@@ -241,15 +271,17 @@ function validateDecision(item) {
 }
 
 /**
- * The rules of POS Platform's validator (tools/check-business-questions.mjs) for schema 4, with the
- * same messages. The import passes the product context: backlog packages, follow-ups, audit registers
+ * The rules of POS Platform's validator (tools/check-business-questions.mjs) for schemas 4 and 5, with
+ * the same messages. The import passes the product context: backlog packages, follow-ups, audit registers
  * and versioned files at the imported revision. The published snapshot is checked again without that
  * context, against the POS Docs roadmap.
  */
 export function validateQuestionsContent(content, { workPackageIds, workPackageSource = 'the POS Docs roadmap', followUpIds = null, sourceExists = null, readAudit = null }) {
   assert.ok(content && typeof content === 'object' && !Array.isArray(content), 'questions: expected object');
   // The version first, so that importing a cut of an older schema says so instead of listing its fields.
-  assert.equal(content.schemaVersion, schemaVersion, `questions: unsupported schema version; expected ${schemaVersion}`);
+  assert.ok(schemaVersions.includes(content.schemaVersion), `questions: unsupported schema version; expected ${schemaVersions.join(' or ')}`);
+  const { schemaVersion } = content;
+  const fields = schemaVersion === 5 ? [...itemFields, ...schema5Fields] : itemFields;
   object(content, contentFields, 'questions');
   date(content.reviewedOn, 'questions.reviewedOn');
   const roles = validateRoles(content.roles);
@@ -260,12 +292,12 @@ export function validateQuestionsContent(content, { workPackageIds, workPackageS
   assert.ok(Array.isArray(content.items), 'questions.items: expected array');
   let previous = null;
   for (const [index, item] of content.items.entries()) {
-    object(item, itemFields, `questions.items[${index}]`);
-    assert.ok(typeof item.id === 'string' && questionId.test(item.id), `questions.items[${index}].id: expected Q-NN`);
+    object(item, fields, `questions.items[${index}]`);
+    validateIdentifier(item.id, schemaVersion, `questions.items[${index}].id`);
     const { id } = item;
     if (previous) {
       assert.notEqual(id, previous.id, `${id}: duplicate question ID`);
-      assert.ok(Number(id.slice(2)) > Number(previous.id.slice(2)), `${id}: out of order after ${previous.id}`);
+      assert.ok(compareQuestionIds(id, previous.id) > 0, `${id}: out of order after ${previous.id}`);
     }
     previous = item;
     for (const key of ['topic', 'question', 'currentAnswer', 'decider']) text(item[key], `${id}.${key}`);
@@ -276,6 +308,10 @@ export function validateQuestionsContent(content, { workPackageIds, workPackageS
       assert.ok(answerSources.has(source), `${id}.answerSources: unsupported source ${source}; expected ${[...answerSources].join(', ')}`);
     }
     assert.ok(priorities.includes(item.priority), `${id}.priority: expected P1, P2 or P3`);
+    if (schemaVersion === 5) {
+      assert.ok(businessTiers.includes(item.businessTier), `${id}.businessTier: expected 1, 2, 3 or null`);
+      assert.ok(countries.includes(item.country), `${id}.country: expected cl_common, pe or es`);
+    }
     assert.ok(Array.isArray(item.workPackages) && item.workPackages.length > 0, `${id}.workPackages: expected nonempty package list`);
     for (const pkg of list(item.workPackages, `${id}.workPackages`)) assert.ok(packages.has(pkg), `${id}.workPackages: unknown package ${pkg} in ${workPackageSource}`);
     assert.ok(item.followUp === null || (typeof item.followUp === 'string' && /^FOLLOWUP-\d{3}$/.test(item.followUp) && (!followUps || followUps.has(item.followUp))), `${id}.followUp: expected null or a follow-up in delivery/follow-ups.json`);
@@ -305,7 +341,7 @@ export function validateQuestionsContent(content, { workPackageIds, workPackageS
   return content;
 }
 
-/** The closed catalog of roles of schema 4; returns its keys. */
+/** The closed catalog of roles; returns its keys. */
 function validateRoles(roles) {
   assert.ok(Array.isArray(roles) && roles.length > 0, 'questions.roles: expected nonempty list');
   const keys = new Set();
@@ -324,7 +360,7 @@ function validateRoles(roles) {
   return keys;
 }
 
-/** In schema 4 the deciding role and the roles consulted come from the catalog, without repeating one. */
+/** The deciding role and the roles consulted come from the catalog, without repeating one. */
 function validateRoleAssignment(item, roles) {
   const { id } = item;
   assert.ok(roles.has(item.decider), `${id}.decider: unknown role ${item.decider}; declare it in questions.roles`);
@@ -344,9 +380,9 @@ function validateMerged(content) {
   let previous = null;
   for (const [index, entry] of content.merged.entries()) {
     object(entry, mergedFields, `questions.merged[${index}]`);
-    assert.ok(typeof entry.id === 'string' && questionId.test(entry.id), `questions.merged[${index}].id: expected Q-NN`);
+    validateIdentifier(entry.id, content.schemaVersion, `questions.merged[${index}].id`);
     const { id } = entry;
-    if (previous) assert.ok(Number(id.slice(2)) > Number(previous.slice(2)), `${id}: merged question out of order after ${previous}`);
+    if (previous) assert.ok(compareQuestionIds(id, previous) > 0, `${id}: merged question out of order after ${previous}`);
     previous = id;
     assert.ok(!live.has(id), `${id}: listed as a question and as merged; an identifier is never reused`);
     text(entry.question, `${id}.question`);
@@ -416,7 +452,7 @@ export function deriveQuestions(snapshot, progress, followUp = null) {
     const phases = [...new Set(packages.map(work => work.phase))].sort((a, b) => phaseOrder.get(a) - phaseOrder.get(b));
     const phase = progress.phases[phaseOrder.get(phases[0])];
     return { ...item, deciderName: roles.get(item.decider).name, consultedNames: item.consulted.map(key => roles.get(key).name), recommendationStatus: recommendationStatus(item), packages, phases, phase: phase.id, phaseTitle: phase.title, phaseHref: phase.href, followUpAction: item.followUp ? actions.get(item.followUp) || null : null };
-  }).sort((a, b) => phaseOrder.get(a.phase) - phaseOrder.get(b.phase) || priorities.indexOf(a.priority) - priorities.indexOf(b.priority) || Number(a.id.slice(2)) - Number(b.id.slice(2)));
+  }).sort((a, b) => phaseOrder.get(a.phase) - phaseOrder.get(b.phase) || priorities.indexOf(a.priority) - priorities.indexOf(b.priority) || compareQuestionIds(a.id, b.id));
   const byId = new Map(items.map(item => [item.id, item]));
   const merged = content.merged.map(entry => ({ ...entry, intoQuestion: byId.get(entry.into).question }));
   const groups = progress.phases.map(phase => ({ id: phase.id, title: phase.title, href: phase.href, items: items.filter(item => item.phase === phase.id) })).filter(group => group.items.length);

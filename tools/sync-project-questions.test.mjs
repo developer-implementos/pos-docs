@@ -136,6 +136,30 @@ test('imports the roles and the merged questions, with the product rules of both
   assert.throws(() => syncProjectQuestions(item), /Q-03\.into: expected a question of the register/);
 });
 
+test('imports schema 5 with the identifiers of the decision register, the business tier and the country', t => {
+  const item = fixture(t);
+  const v5 = content => {
+    content.schemaVersion = 5;
+    content.items.push(question('N-02'), question('PE-01'), question('ES-01'), question('PP-112'));
+    content.items = content.items.map((entry, index) => ({ ...entry, businessTier: [1, 2, 3, null, null, null][index], country: { PE: 'pe', ES: 'es' }[entry.id.slice(0, 2)] ?? 'cl_common' }));
+    content.merged = [{ id: 'Q-112', question: '¿Pregunta que cambió de código?', into: 'PP-112', mergedOn: '2026-11-10', reason: 'Se decide en PP-112.' }];
+  };
+  const publish = mutate => {
+    change(item, mutate);
+    git(item.workspace, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  };
+  publish(v5);
+  const result = syncProjectQuestions(item);
+  assert.deepEqual([result.changed, result.total, result.open], [true, 6, 5]);
+  const snapshot = JSON.parse(fs.readFileSync(item.destination, 'utf8'));
+  assert.equal(snapshot.content.schemaVersion, 5);
+  assert.deepEqual(snapshot.content.items.map(entry => [entry.id, entry.businessTier, entry.country]), [['Q-01', 1, 'cl_common'], ['Q-02', 2, 'cl_common'], ['N-02', 3, 'cl_common'], ['PE-01', null, 'pe'], ['ES-01', null, 'es'], ['PP-112', null, 'cl_common']]);
+  assert.equal(syncProjectQuestions({ ...item, check: true }).changed, false);
+  publish(content => { v5(content); content.items[2].id = 'XX-02'; });
+  assert.throws(() => syncProjectQuestions(item), /questions\.items\[2\]\.id: expected Q-NN, N-NN, PE-NN, ES-NN, or PP-NN/);
+  assert.equal(JSON.parse(fs.readFileSync(item.destination, 'utf8')).source.revision, snapshot.source.revision, 'A rejected registry keeps the published snapshot');
+});
+
 test('identifies a published revision that main does not contain yet and rejects unpublished ones', t => {
   const item = fixture(t);
   const branch = change(item, content => { content.items[0].question = '¿La exclusión del cupón aplica a toda cesta con OV?'; });
@@ -164,7 +188,7 @@ test('validates the registry with the product rules before writing', t => {
     [content => { content.items[0].workPackages = ['F09-01']; }, /unknown package F09-01 in the POS Docs roadmap/],
     [content => { content.items[0].currentAnswer = 'Responde en 10.0.4.17 desde la sucursal.'; }, /private IPv4 address; POS Docs publishes this text/],
     [content => { content.audit = 'delivery/reviews/otro-corte'; }, /audit register not found/],
-    [content => { content.schemaVersion = 1; for (const question of content.items) { delete question.recommendation; delete question.decision; } }, /questions: unsupported schema version; expected 4/],
+    [content => { content.schemaVersion = 1; for (const question of content.items) { delete question.recommendation; delete question.decision; } }, /questions: unsupported schema version; expected 4 or 5/],
     [content => { content.items[1].decision = null; }, /Q-02: a decided record must declare its decision/],
     [content => { content.items[1].decision.source = 'https://docs.example.com/actas/2026-11-10'; }, /Q-02\.decision\.source: cite the decision document by name and date; it is not linked/],
     [content => { content.items[1].decision.outcome = 'adopted'; }, /Q-02\.decision\.outcome: null when there was no recommendation/],
@@ -211,7 +235,7 @@ test('rejects a schema 3 registry and keeps the previous snapshot', t => {
     Object.assign(content, legacy);
   });
   git(item.workspace, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
-  assert.throws(() => syncProjectQuestions(item), /questions: unsupported schema version; expected 4/);
+  assert.throws(() => syncProjectQuestions(item), /questions: unsupported schema version; expected 4 or 5/);
   assert.deepEqual(JSON.parse(fs.readFileSync(item.destination, 'utf8')), snapshot, 'A rejected registry keeps the previous snapshot');
 });
 

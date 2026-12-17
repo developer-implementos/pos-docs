@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { productRepository } from './follow-up.mjs';
-import { csvIds, decisionOutcomes, deriveQuestions, internalReferences, officialHosts, questionKinds, questionStates, questionsContentHash, recommendationStatuses, validateQuestionsContent } from './questions.mjs';
+import { compareQuestionIds, csvIds, decisionOutcomes, deriveQuestions, internalReferences, officialHosts, questionKinds, questionStates, questionsContentHash, recommendationStatuses, validateQuestionsContent } from './questions.mjs';
 
 const revision = 'c'.repeat(40);
 const audit = 'delivery/reviews/pos-parity-2026-11-10';
@@ -206,7 +206,7 @@ test('validates provenance and content hash like the other project snapshots', (
 
 test('applies the product validation rules to the published content', () => {
   const rejects = (mutate, pattern) => assert.throws(() => derive(mutate), pattern);
-  for (const version of [1, 2, 3, 5, '4']) rejects(value => { value.schemaVersion = version; }, reports('questions: unsupported schema version; expected 4'));
+  for (const version of [1, 2, 3, 6, '4']) rejects(value => { value.schemaVersion = version; }, reports('questions: unsupported schema version; expected 4 or 5'));
   rejects(value => { value.items[0].extra = true; }, reports('questions.items[0]: unexpected or missing fields'));
   rejects(value => { value.items[0].validation = null; }, reports('questions.items[0]: unexpected or missing fields'));
   rejects(value => { delete value.items[0].decision; }, reports('questions.items[0]: unexpected or missing fields'));
@@ -371,8 +371,8 @@ test('rejects the schema 3 registry that POS Platform published before schema 4'
   const names = Object.fromEntries(roles().map(role => [role.key, role.name]));
   const { roles: catalog, merged, ...rest } = content();
   const published = { ...rest, schemaVersion: 3, items: rest.items.map(({ consulted, ...item }) => ({ ...item, decider: names[item.decider] })) };
-  assert.throws(() => validateQuestionsContent(structuredClone(published), context()), reports('questions: unsupported schema version; expected 4'));
-  assert.throws(() => deriveQuestions(snapshot(published), progress(), followUp()), reports('questions: unsupported schema version; expected 4'));
+  assert.throws(() => validateQuestionsContent(structuredClone(published), context()), reports('questions: unsupported schema version; expected 4 or 5'));
+  assert.throws(() => deriveQuestions(snapshot(published), progress(), followUp()), reports('questions: unsupported schema version; expected 4 or 5'));
 });
 
 /** Q-01 consults Operaciones and Legal, and Q-06 and Q-07 were merged into Q-01 and Q-10. */
@@ -462,6 +462,67 @@ test('applies the role and merge rules with the messages of POS Platform', () =>
   rejects(value => { value.merged[0].mergedOn = '2026-11-11'; }, 'Q-06: merged after registry review');
   rejects(value => { value.items[5].reviewedOn = '2026-11-08'; }, 'Q-07: Q-10 absorbed it on 2026-11-09; review Q-10 again');
   assert.doesNotThrow(() => derive(value => { value.merged = []; }, followUp(), contentV4), 'A register without merged questions keeps an empty list');
+});
+
+/** Schema 5: the same records with the new fields, plus one question of each new prefix. */
+const contentV5 = () => {
+  const value = contentV4();
+  value.schemaVersion = 5;
+  const added = ['N-02', 'N-10', 'PE-01', 'ES-01', 'PP-06', 'PP-112'].map(id => question(id, { workPackages: ['F01-10'] }));
+  value.items = [...value.items, ...added].map(item => ({ ...item, businessTier: null, country: 'cl_common' }));
+  const by = id => value.items.find(item => item.id === id);
+  by('Q-01').businessTier = 1;
+  by('Q-02').businessTier = 2;
+  by('N-02').businessTier = 3;
+  by('PE-01').country = 'pe';
+  by('ES-01').country = 'es';
+  return value;
+};
+
+test('schema 5: accepts the five prefixes, the business tier and the country, in the order of the registry', () => {
+  const model = derive(undefined, followUp(), contentV5);
+  assert.deepEqual(model.groups[0].items.filter(item => item.priority === 'P1').map(item => item.id), ['Q-01', 'Q-03', 'N-02', 'N-10', 'PE-01', 'ES-01', 'PP-06', 'PP-112'], 'By prefix and then by number within the same priority');
+  const by = id => model.items.find(item => item.id === id);
+  assert.deepEqual(['Q-01', 'Q-02', 'N-02', 'PP-112'].map(id => by(id).businessTier), [1, 2, 3, null]);
+  assert.deepEqual(['Q-01', 'PE-01', 'ES-01'].map(id => by(id).country), ['cl_common', 'pe', 'es']);
+  assert.deepEqual([by('Q-01').priority, by('Q-02').priority], ['P1', 'P2'], 'The business tier does not change the priority');
+  assert.deepEqual(['PP-06', 'ES-01', 'Q-100', 'PE-01', 'N-10', 'Q-09', 'N-02'].sort(compareQuestionIds), ['Q-09', 'Q-100', 'N-02', 'N-10', 'PE-01', 'ES-01', 'PP-06']);
+});
+
+test('schema 5: the same number under another prefix is another question, live or merged', () => {
+  const model = derive(value => {
+    value.merged.push({ id: 'N-06', question: '¿Pregunta del registro que repetía otra?', into: 'PP-06', mergedOn: '2026-11-10', reason: 'Pregunta lo mismo que PP-06.' });
+  }, followUp(), contentV5);
+  assert.deepEqual(model.merged.map(entry => [entry.id, entry.into]), [['Q-06', 'Q-01'], ['Q-07', 'Q-10'], ['N-06', 'PP-06']]);
+  assert.ok(model.items.some(item => item.id === 'PP-06'));
+});
+
+test('schema 5: rejects unknown prefixes, tiers and countries, repeated or unordered identifiers', () => {
+  const rejects = (mutate, text) => assert.throws(() => derive(mutate, followUp(), contentV5), reports(text));
+  const expected = 'expected Q-NN, N-NN, PE-NN, ES-NN, or PP-NN';
+  const [n02, n10, pe01, es01, pp06] = [6, 7, 8, 9, 10];
+  for (const id of ['CL-01', 'N01', 'N-1', 'n-02', 'PP-112-a', 'XN-02', null]) rejects(value => { value.items[n02].id = id; }, `questions.items[${n02}].id: ${expected}`);
+  rejects(value => { value.items[n10].id = 'N-02'; }, 'N-02: duplicate question ID');
+  rejects(value => { value.items[n10].id = 'N-01'; }, 'N-01: out of order after N-02');
+  rejects(value => { [value.items[pe01], value.items[es01]] = [value.items[es01], value.items[pe01]]; }, 'PE-01: out of order after ES-01');
+  rejects(value => { value.items.unshift(value.items.splice(pp06, 1)[0]); }, 'Q-01: out of order after PP-06');
+  for (const field of ['businessTier', 'country']) rejects(value => { delete value.items[0][field]; }, 'questions.items[0]: unexpected or missing fields');
+  for (const tier of [0, 4, '1', 'P1', undefined]) rejects(value => { value.items[0].businessTier = tier; }, 'Q-01.businessTier: expected 1, 2, 3 or null');
+  for (const country of ['CL', 'cl', 'fr', '', null]) rejects(value => { value.items[0].country = country; }, 'Q-01.country: expected cl_common, pe or es');
+  rejects(value => { value.merged[0].id = 'XX-06'; }, `questions.merged[0].id: ${expected}`);
+  rejects(value => { value.merged[1].id = 'N-02'; }, 'N-02: listed as a question and as merged; an identifier is never reused');
+  rejects(value => { value.merged[0].id = 'N-06'; }, 'Q-07: merged question out of order after N-06');
+});
+
+test('schema 4 keeps its own identifiers and fields while both schemas are read', () => {
+  for (const id of ['N-11', 'PP-11', 'PE-11']) {
+    assert.throws(() => derive(value => { value.items[5].id = id; }), reports('questions.items[5].id: expected Q-NN'));
+    assert.throws(() => derive(value => { value.merged[1].id = id; }, followUp(), contentV4), reports('questions.merged[1].id: expected Q-NN'));
+  }
+  for (const [field, value] of [['businessTier', null], ['country', 'cl_common']]) {
+    assert.throws(() => derive(content => { content.items[0][field] = value; }), reports('questions.items[0]: unexpected or missing fields'));
+  }
+  for (const version of [3, 6, '5', null]) assert.throws(() => derive(value => { value.schemaVersion = version; }), reports('questions: unsupported schema version; expected 4 or 5'));
 });
 
 test('reads audit identifiers from the first CSV column with quoted fields', () => {

@@ -113,6 +113,16 @@ test('derives the decision only from rule and decision questions', () => {
   assert.throws(() => decisionOf(rule(['Q-09']), questions), /Q-09 is not in the published questions/);
 });
 
+test('links a rule to any question of the decision register and rejects unknown identifiers', () => {
+  const linking = id => snapshot(source([sourceRule('VEN-001', { links: { ...sourceRule('VEN-001').links, questions: [id] } })]));
+  for (const id of ['Q-112', 'N-02', 'PE-01', 'ES-01', 'PP-112']) {
+    const model = deriveRules(linking(id), progress, questionsModel([{ id, kind: 'rule', state: 'decided' }]));
+    assert.deepEqual(model.items[0].linkedQuestions.map(question => question.id), [id]);
+  }
+  for (const id of ['XX-01', 'PP-1', 'pp-112', 'PP112']) assert.throws(() => linking(id), /expected identifiers/);
+  assert.throws(() => deriveRules(linking('PP-112'), progress, questionsModel([{ id: 'Q-112', kind: 'rule', state: 'open' }])), /VEN-001: PP-112 is not in the published questions/, 'The same number under another prefix is another question');
+});
+
 test('groups by phase, keeps rules without a phase last and requires questions of the same revision', () => {
   const content = source([sourceRule('VEN-001'), sourceRule('VEN-002', { workPackage: null, links: { ...sourceRule('VEN-002').links, questions: ['Q-02'] } }), sourceRule('CAJ-095', { type: 'seguridad', disclosure: 'internal', workPackage: 'F01-08' })]);
   const model = deriveRules(snapshot(content), progress, questionsModel([{ id: 'Q-01', kind: 'rule', state: 'open' }, { id: 'Q-02', kind: 'decision', state: 'decided' }]));
