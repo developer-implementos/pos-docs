@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "source": {
     "repository": "https://github.com/developer-implementos/pos-platform",
-    "revision": "25198c80130122d7715edca6fdfe972f800ab746",
+    "revision": "6e0badd33b5acd061955179477eeb45fe2ded25b",
     "path": "delivery/follow-ups.json",
-    "sha256": "cdedb145cd6fa24b42a4ff9d6a9ac1dd03545013f22710d551c53424e9679a35"
+    "sha256": "86d6adb3612862d30e124880b42814833d7fff147ac25ae3f859d33de4e77d58"
   },
   "content": {
     "schemaVersion": 1,
-    "reviewedOn": "2026-12-15",
+    "reviewedOn": "2026-12-17",
     "items": [
       {
         "id": "FOLLOWUP-001",
@@ -1674,11 +1674,42 @@
           }
         ],
         "resolution": null
+      },
+      {
+        "id": "FOLLOWUP-053",
+        "kind": "decision",
+        "state": "open",
+        "workPackages": [
+          "F03-02"
+        ],
+        "summary": "Aprobar la ventana de la purga de publicaciones comerciales del país para poder habilitarla",
+        "impact": "database.js cleanup-commercial-publications (TASK-1371) borra en el país las candidatas nunca publicadas y las porciones de las publicaciones reemplazadas que la sucursal ya resolvió, pero sólo con una ventana configurada y la purga habilitada, sin valores por defecto: hasta que se apruebe la ventana sigue apagada y esas porciones se acumulan. Desde TASK-1376, una sucursal restaurada desde un respaldo anterior a la purga salta lo purgado y converge, así que la ventana deja de depender de la antigüedad de los respaldos cuando todas las sucursales corren esa versión de branch-sync-worker; mientras convivan otras anteriores, debe cubrir su respaldo más antiguo. Sin una ventana aprobada, la ficha de F03-02 no acredita la retención fijada de las versiones publicadas.",
+        "impactScope": "technical",
+        "nextAction": "Pedir a Operaciones la ventana de la purga, en días desde que una publicación queda reemplazada y resuelta por su sucursal, y cuándo habilitarla en QA según la versión de branch-sync-worker que corre cada sucursal.",
+        "requestedFrom": "Operaciones",
+        "owner": null,
+        "closureCriteria": "Ventana aprobada y registrada en la ficha de F03-02 y en la configuración de QA, con la purga habilitada y una corrida que borre sólo lo reemplazado y resuelto. No se resuelve por falta de respuesta.",
+        "reviewedOn": "2026-12-17",
+        "evidence": [
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/pull/1379",
+            "label": "PR #1379: purga de las publicaciones comerciales que nadie referencia (TASK-1371)"
+          },
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/pull/1422",
+            "label": "PR #1422: la sucursal salta las secuencias purgadas en el país (TASK-1376)"
+          },
+          {
+            "url": "https://github.com/developer-implementos/pos-docs/pull/236",
+            "label": "pos-docs#236: la purga queda apagada hasta que Operaciones apruebe la ventana"
+          }
+        ],
+        "resolution": null
       }
     ]
   },
   "issues": {
-    "observedAt": "2026-12-15T21:29:17.966Z",
+    "observedAt": "2026-12-18T22:24:44.105Z",
     "repository": "https://github.com/developer-implementos/pos-platform",
     "entries": [
       {
