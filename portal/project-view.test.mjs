@@ -250,6 +250,10 @@ test('each question shows its answer, sources, decider, owner, follow-up, packag
   }
 });
 
+test('questions page links what changes from the current till', () => {
+  assert.match(questionsPage(), /<a href="\/guide\/proposal\/what-changes\/">Qué cambia respecto de la caja actual<\/a>/);
+});
+
 test('questions link published follow-ups and keep missing ones as text', () => {
   const withFollowUp = questions.items.find(item => item.followUp);
   const present = structuredClone(followUp);

@@ -21,7 +21,7 @@
 
 ## Qué resuelve
 
-La propuesta llevaba los pagos inciertos a una bandeja, para que un supervisor los conciliara. Eso agregaba un rol que no existe (ADR-37) y una cola sin dueño. La regla que importa se mantiene: un pago con resultado desconocido nunca se reintenta automáticamente; se consulta.
+La propuesta llevaba los pagos inciertos a una bandeja, para que un supervisor los conciliara. Eso agregaba un rol que no existe (ADR-37) y una cola sin dueño. La regla que importa se mantiene: un pago con resultado desconocido nunca se reintenta automáticamente; se consulta. <!-- termino-retirado: permitido -->
 
 ## Consecuencias
 

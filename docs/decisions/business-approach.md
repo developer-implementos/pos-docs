@@ -12,12 +12,12 @@
 
 ## Qué resuelve
 
-La documentación acumulaba mejoras propuestas (supervisor, cierre ciego, bandejas de conciliación, aprobaciones con segunda credencial) que nadie había pedido y que no existen en la tienda. Cada una abría preguntas nuevas y retrasaba el desarrollo. Este ADR fija el criterio para que una respuesta se pueda verificar contra algo concreto: la caja de hoy.
+La documentación acumulaba mejoras propuestas (supervisor, cierre ciego, bandejas de conciliación, aprobaciones con segunda credencial) que nadie había pedido y que no existen en la tienda. Cada una abría preguntas nuevas y retrasaba el desarrollo. Este ADR fija el criterio para que una respuesta se pueda verificar contra algo concreto: la caja de hoy. <!-- termino-retirado: permitido -->
 
 ## Consecuencias
 
 - Las preguntas que la caja actual ya contesta se responden con «como hoy» y la cita del comportamiento (pantalla, regla o endpoint del legacy).
-- Una diferencia con la caja actual se escribe explícitamente en la página «Qué cambia».
+- Una diferencia con la caja actual se escribe explícitamente en la página [Qué cambia respecto de la caja actual](../caja-que-cambia.md).
 - Los valores por país distintos de Chile quedan abiertos hasta que Perú y España los definan (13 preguntas abiertas).
 - Las preguntas del portal se importan desde pos-platform con los ID del registro; las que sólo existían en el repositorio pasan al prefijo `PP-`.
 
