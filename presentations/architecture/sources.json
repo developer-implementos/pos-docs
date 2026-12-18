@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "reviewedOn": "2026-12-16",
+  "reviewedOn": "2026-12-18",
   "repository": "https://github.com/developer-implementos/pos-docs",
-  "revision": "a3f77270cde9740362dcf6eadcd86bcb3a3ecb41",
+  "revision": "a3ae60b6009d689a8b16286f7ca30100e2672836",
   "sourceStatus": "Fuentes documentales verificadas en la revisión indicada; F01 incluye administración POS y entregables técnicamente verificados. F02 incluye cobro combinado y protocolo de dispositivos técnicamente verificados, junto con persistencia fiscal y host .NET/SQLite; no habilita proveedores operativos ni drivers físicos. La aceptación manual y la habilitación productiva se mantienen separadas.",
   "roadmapStatus": "Propuesta de secuencia para acordar con producto, operaciones y desarrollo. Sin fechas comprometidas.",
   "inputs": [
@@ -12,15 +12,15 @@
     },
     {
       "path": "docs/propuesta-arquitectura.md",
-      "sha256": "f263250fc2058bc2c0d52abf8afe32dab8a5de26f64bffbd7a4c1478466511d4"
+      "sha256": "3294c3e9cd7b366f93b947879eb1e17db8cb9ecabafbc3602ebc6cb75b91da87"
     },
     {
       "path": "docs/implementation-plan.md",
-      "sha256": "77c453838af8c776a3467a09b350f681f9b8bb36171b08c45dd8f8936ff41e7b"
+      "sha256": "9b6dc179849c28698b280513f9b11a5fe6292b0883e59714de5c16d2b9deb620"
     },
     {
       "path": "docs/validacion-y-decisiones.md",
-      "sha256": "eff2e6906cf6a2a2ccce97cc48db75d192bb21394a32b84101800956e4c323c3"
+      "sha256": "004f5ff2d60a8236ab455ff9d98dc83492cd0d1fa1a20b89cdea8a6f2eaee653"
     },
     {
       "path": "apps/starlight/src/data/product-evidence.json",
@@ -36,7 +36,7 @@
     },
     {
       "path": "docs/c4-arquitectura-propuesta.md",
-      "sha256": "0d29c91f4e05cd3c7fc0a7f336139a52131e5e1d5e76ddec661e145aef4849aa"
+      "sha256": "20324998b6c7d6b34fa7d20c672d268644f132a2b6be9ba3dd32b91e15fbc48a"
     },
     {
       "path": "docs/contracts/master-data-publication.md",
@@ -56,7 +56,7 @@
     },
     {
       "path": "tools/diagrams/models/c4-data.js",
-      "sha256": "8517b98c76069fc388aa7ad22a5ef1d607481681acd4309c77cc0f0b5a906780"
+      "sha256": "dc2f82587d5df0682b8cd6cdf8e3f2c482bf0f9ce3a4a43e526975a1bbc58294"
     },
     {
       "path": "docs/extensibilidad-proveedores-dispositivos.md",
