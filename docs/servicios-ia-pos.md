@@ -57,7 +57,7 @@ La IA no recibe credenciales ni acceso directo a AX, Gira, ERP custom o bases pr
 - **Ubicación y offline:** reglas locales de antigüedad/estado; análisis consolidado central cuando esté disponible. La vista local indica alcance y última actualización; no deduce lo que hizo el ERP durante una desconexión.
 - **Controles:** reglas deterministas antes que modelos de anomalías; la IA resume evidencias y posibles causas. No empareja por similitud como confirmación, no cierra estados ni reintenta cobros/emisiones. Un timeout sigue siendo incierto hasta obtener evidencia válida.
 - **Métrica:** precisión de alertas, casos relevantes omitidos, tiempo de investigación y carga de falsos positivos; comparar con reglas existentes.
-- **Sin IA:** bandeja por estado, edad y responsable, alertas configuradas y consulta de evidencias. El resultado conciliado sigue el [protocolo de resiliencia](revision-resiliencia-datos-pos.md).
+- **Sin IA:** reporte de sólo lectura por estado, edad y responsable ([ADR-38](decisions/payment-in-doubt.md)), alertas configuradas y consulta de evidencias. El resultado conciliado sigue el [protocolo de resiliencia](revision-resiliencia-datos-pos.md).
 
 ### IA-05 · Recomendaciones de complementos compatibles · P2
 

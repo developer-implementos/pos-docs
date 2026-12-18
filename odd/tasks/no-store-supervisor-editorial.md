@@ -1,9 +1,9 @@
 # Documentación sin supervisor, testigo ni bandeja de pagos
 
-Objetivo: que POS Docs describa las decisiones del «Registro de decisiones de negocio de la caja, 17-12-2026» donde todavía supone un supervisor, el testigo y la caja retenida en el cierre, el cierre ciego o una bandeja de pagos por conciliar. Issue de mantenimiento en POS Platform: pendiente de crear, con su borrador aprobado por el responsable antes de publicarla. Es la Etapa 2 del traspaso; la Etapa 1 es [TASK-1439](https://github.com/developer-implementos/pos-platform/issues/1439) y la compatibilidad del portal, [TASK-1438](https://github.com/developer-implementos/pos-platform/issues/1438).
-Rama: `work/editorial-decision-register`, desde `origin/main` `65d6489`. Entrega: una PR editorial, que se integra después de las de TASK-1438 y TASK-1439.
+Objetivo: que POS Docs describa las decisiones del «Registro de decisiones de negocio de la caja, 17-12-2026» donde todavía supone un supervisor, el testigo y la caja retenida en el cierre, el cierre ciego o una bandeja de pagos por conciliar. Issue de mantenimiento en POS Platform: [TASK-1475](https://github.com/developer-implementos/pos-platform/issues/1475). Es la Etapa 2 del traspaso; la Etapa 1 es [TASK-1439](https://github.com/developer-implementos/pos-platform/issues/1439) y la compatibilidad del portal, [TASK-1438](https://github.com/developer-implementos/pos-platform/issues/1438).
+Rama: `work/task-1475-no-store-supervisor`, desde `origin/main` `65d6489`. Entrega: una PR editorial, que se integra después de las de TASK-1438 y TASK-1439.
 Test runner: `node --test` mediante los scripts del repositorio, el build de Starlight y las comprobaciones de diagramas.
-Clasificación: unidad sustancial, no inline. Enmienda seis ADR aceptados, agrega tres y cambia el modelo C4.
+Clasificación: unidad sustancial, no inline. Enmienda seis ADR, agrega tres y cambia el modelo C4.
 
 ## Specs
 
@@ -31,3 +31,4 @@ Clasificación: unidad sustancial, no inline. Enmienda seis ADR aceptados, agreg
 > Sin push. Al final, dame la lista de coincidencias que quedan, con su justificación.
 
 - L2 · 2026-12-18 · Aplicado por el agente Claude Code. Se enmiendan los ADR-24 y ADR-29 a ADR-33; el ADR-29 también por N-01, la contraseña de 8 caracteres con una letra y un número. `cash-rounding.md` es una propuesta, así que sólo se corrige la frase. `device-agent.md` no nombra al supervisor y no cambia. En el modelo C4, la persona `supervisor` se reemplaza por `storekeeper` (Bodeguero) y `support` pasa a llamarse Administrador, con el mismo id. Los derivados se regeneraron con `render-c4.cjs --write`, `generate-excalidraw.cjs`, `check-excalidraw.cjs`, `generate-architecture-previews.cjs --verify`, `package-excalidraw.py` y `export-drawio.py`; el generador renueva `seed`, `versionNonce` y `updated` en todas las escenas, como en las regeneraciones anteriores. Espejo Engram: pendiente, el servidor no conecta.
+- L3 · 2026-12-18 · El responsable creó la issue TASK-1475 y pidió tres ajustes: el ADR-29 queda sin la regla de contraseña de N-01, que se documentará al implementarla en TASK-1473 (se agregó allí como criterio); `servicios-ia-pos.md` dice «reporte de sólo lectura», como propone el ADR-38, y los ADR-36, ADR-37 y ADR-38 siguen como propuesta pendiente de aceptación, que se registra en la PR. La rama pasa a `work/task-1475-no-store-supervisor`.
