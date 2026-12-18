@@ -11,6 +11,22 @@ Los cambios de herramientas, pruebas y CI no aparecen aquí; quedan en el [regis
 
 Este archivo lo escribe [release-please](https://github.com/googleapis/release-please) desde los títulos de los PR, y cada versión queda como [release en GitHub](https://github.com/developer-implementos/pos-docs/releases). Para recibir un aviso por versión, usa *Watch → Custom → Releases* en el repositorio. No se edita a mano: cómo se escribe una buena entrada está en la [guía de versiones](tools/release/README.md).
 
+## [0.11.33](https://github.com/developer-implementos/pos-docs/compare/v0.11.32...v0.11.33) (2026-12-18)
+
+
+### Contenido actualizado
+
+* **follow-up:** FOLLOWUP-053 nuevo · Decisión: Aprobar la ventana de la purga de publicaciones comerciales del país para poder habilitarla ([f9007fb](https://github.com/developer-implementos/pos-docs/commit/f9007fb01cccbb5634aedc491eb2b504749be8af))
+* **progress:** F03-02 actualizado (resumen): En curso: erp-worker crea, con un bucle reclamado en PostgreSQL, una solicitud de publicación por sucursal e intervalo, única aunque dos réplicas dispare… ([f9007fb](https://github.com/developer-implementos/pos-docs/commit/f9007fb01cccbb5634aedc491eb2b504749be8af))
+* **progress:** F03-09 actualizado (resumen): erp-worker lee del legacy de Chile, en una sola transacción REPEATABLE READ READ ONLY como corte consistente, el catálogo y los clientes de una sucursal… ([f9007fb](https://github.com/developer-implementos/pos-docs/commit/f9007fb01cccbb5634aedc491eb2b504749be8af))
+* **progress:** F03-10 actualizado (resumen): database.js import-commercial carga desde archivo una publicación completa: staging, validación de esquema, hash, sucursal, cobertura y reglas, y activac… ([f9007fb](https://github.com/developer-implementos/pos-docs/commit/f9007fb01cccbb5634aedc491eb2b504749be8af))
+* **progress:** F04-10 actualizado (resumen): El panel «Pendientes de la sucursal» cuenta transferencias, vouchers, pagos inciertos, efectos sin resolver y expedientes abiertos (TASK-498, 73a519e, PR… ([f9007fb](https://github.com/developer-implementos/pos-docs/commit/f9007fb01cccbb5634aedc491eb2b504749be8af))
+* **progress:** F05-05 actualizado (resumen): En curso: con PostgreSQL caído, branch-api pasa la readiness a 503, rechaza la venta sin escribir y la ejecuta una sola vez al volver la base (TASK-1088,… ([f9007fb](https://github.com/developer-implementos/pos-docs/commit/f9007fb01cccbb5634aedc491eb2b504749be8af))
+* **progress:** F05-06 actualizado (resumen): TASK-148 (95ccc5e, b66a31a, 6d9194b y d55bad7) dejó el relay de fallos de clientes y el presupuesto de errores de Sentry como base técnica. getSyncBacklo… ([f9007fb](https://github.com/developer-implementos/pos-docs/commit/f9007fb01cccbb5634aedc491eb2b504749be8af))
+* **progress:** F05-08 actualizado (resumen): En curso: el modelo de amenazas del piloto y las pruebas negativas de IDs, claims y reloj en branch-api y country-api están integrados (TASK-765, 8796b58… ([f9007fb](https://github.com/developer-implementos/pos-docs/commit/f9007fb01cccbb5634aedc491eb2b504749be8af))
+* **progress:** F05-12 actualizado (resumen): El recorrido del cajero se completa sólo con teclado, desde la apertura del turno hasta el comprobante, con foco visible, diálogos que devuelven el foco… ([f9007fb](https://github.com/developer-implementos/pos-docs/commit/f9007fb01cccbb5634aedc491eb2b504749be8af))
+* **project:** [TASK-361] importar el corte 6e0badd de avance y seguimientos ([f9007fb](https://github.com/developer-implementos/pos-docs/commit/f9007fb01cccbb5634aedc491eb2b504749be8af))
+
 ## [0.11.32](https://github.com/developer-implementos/pos-docs/compare/v0.11.31...v0.11.32) (2026-12-16)
 
 
