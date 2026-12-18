@@ -2,6 +2,8 @@
 
 **Estado:** decisión del responsable del producto del 18-11-2026, en implementación en [TASK-416](https://github.com/developer-implementos/pos-platform/issues/416). La implementación (backend, clientes, pruebas E2E y guía de despliegue) está en revisión en [pos-platform#418](https://github.com/developer-implementos/pos-platform/pull/418) (borrador, `76cf139`), todavía sin integrar en `main`. Completa el modelo de identidad del [ADR-23](device-activation.md) y prepara [F03-07](/guide/roadmap/phase-03/#work-f03-07) sin implementarla. No acredita despliegue en QA, homologación, operación productiva ni aceptación de QA.
 
+**Enmendado por [ADR-37](no-store-supervisor.md) (17-12-2026):** el piloto no tiene descuento manual (Q-12), así que la autorización de un descuento por otra persona se apaga. El resto de esta decisión sigue vigente.
+
 **Decisión:** la persona ingresa al POS con su correo y su contraseña. El correo es un dato normalizado y único de la cuenta, no su llave: `operatorId` sigue siendo la identidad inmutable. Cada cuenta declara su origen, `local` o `erp`, y puede guardar la referencia del trabajador del ERP como dato. Un equipo se activa por defecto con un código de un solo uso que genera una persona autorizada desde su sesión, sin que nadie escriba una contraseña de administrador en el equipo nuevo; la activación con la cuenta del [ADR-23](device-activation.md) queda como alternativa. El administrador inicial se fija en el aprovisionamiento y su recuperación de emergencia es un comando propietario: no hay cuentas ni correos por defecto.
 
 ## Qué resuelve
@@ -112,7 +114,7 @@ Los números de migración son los de la rama; si otra serie se integra antes en
 - «Activar este equipo» ofrece primero el código y, como alternativa, la cuenta de quien autoriza;
 - **Equipos de las cajas** agrega «Generar código de activación», con el código, su vencimiento y «Copiar código»;
 - **Usuarios y accesos** muestra y edita el correo, muestra el origen y registra el vínculo opcional con el trabajador;
-- la autorización de un descuento pide el correo del supervisor.
+- la autorización de un descuento manual pide el correo de quien autoriza; el piloto no tiene descuento manual (Q-12), y esa capacidad se apaga ([TASK-1465](https://github.com/developer-implementos/pos-platform/issues/1465)).
 
 ## Relación con otras decisiones
 

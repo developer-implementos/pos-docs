@@ -36,7 +36,7 @@ Los datos iniciales incluyen los perfiles Administrador, Cajero, Bodeguero, Desa
 
 El grupo principal de rutas del backend exige `auth`; esto prueba autenticación, pero no acredita por sí solo autorización granular para cada operación. La revisión no confirmó un mecanismo uniforme de permisos por acción, ámbito de sucursal y aprobación de supervisor. La pantalla de devolución pide solicitar autorización por correo: evidencia un paso externo al sistema, sin demostrar que toda devolución siga ese procedimiento en producción. [Rutas autenticadas][mi-auth-routes], [autorización por correo][mi-devolucion-autorizacion].
 
-**Consecuencia para la propuesta:** conservar y mapear los usuarios, perfiles y accesos existentes. Los permisos detallados para descuentos, devoluciones o cierres, sus ámbitos y las autorizaciones offline son una evolución por diseñar y validar con negocio. El actor «supervisor» de los diagramas representa una responsabilidad propuesta, no un perfil legacy confirmado. La configuración productiva y los controles adicionales no observados siguen pendientes de inventario.
+**Consecuencia para la propuesta:** conservar y mapear los usuarios, perfiles y accesos existentes. Los permisos detallados para descuentos, devoluciones o cierres, sus ámbitos y las autorizaciones offline son una evolución por diseñar y validar con negocio. El supervisor no existe en el POS nuevo (decisión Q-57, [ADR-37](../decisions/no-store-supervisor.md)); los diagramas muestran Cajero, Bodeguero y Administrador. La configuración productiva y los controles adicionales no observados siguen pendientes de inventario.
 
 ### Consulta de precio y promociones
 

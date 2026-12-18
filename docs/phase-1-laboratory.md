@@ -42,7 +42,7 @@ flowchart LR
 | Presupuesto local | Cesta conservada y cotizable; no admite confirmación en efectivo ni reserva stock |
 | Documento previsto | Recibo o factura previstos; se validan identidad y domicilio requeridos sin emitir fiscalmente |
 | Cotización | Importes decimales, impuestos, promociones, reglas aplicadas/rechazadas y versiones de configuración/política |
-| Descuento manual | Credenciales de un segundo supervisor; autorización ligada a cesta, versión, límite y vencimiento |
+| Descuento manual | Implementado, y contradice [Q-12](/project/questions/#q-12), que excluye el descuento manual: se apaga con su capacidad ([TASK-1465](https://github.com/developer-implementos/pos-platform/issues/1465)). Credenciales de una segunda persona; autorización ligada a cesta, versión, límite y vencimiento |
 | Confirmación | Venta, efectivo, movimiento, auditoría, outbox y resultado durable en la misma transacción |
 | Recuperación | Consulta por el mismo `commandId`; respuesta perdida y solicitud no recibida siguen caminos explícitos |
 | Comprobante | Detalle histórico de productos, cliente, operador, reglas e importes guardados al confirmar |
@@ -110,7 +110,7 @@ pnpm run local:client -- --target desktop
 pnpm run test:e2e:branch
 ```
 
-El runner recibe `POS_TEST_ADMIN_URL` para un servidor de pruebas aislado. Crea bases y roles sintéticos, construye artefactos y migra con credenciales separadas. Después aprovisiona una sucursal efímera con `provision`, importa la tienda ficticia con `import-commercial`, activa la caja con promociones, descuento manual y solicitud de cliente mediante `activate-checkout`, y crea cajero y supervisor por la API de administración; cada contexto del navegador activa su propio equipo. Las contraseñas se generan para la ejecución. Inicia API y cliente por HTTPS, ejecuta Playwright y limpia sus recursos. No apunta a una base de sucursal existente.
+El runner recibe `POS_TEST_ADMIN_URL` para un servidor de pruebas aislado. Crea bases y roles sintéticos, construye artefactos y migra con credenciales separadas. Después aprovisiona una sucursal efímera con `provision`, importa la tienda ficticia con `import-commercial`, activa la caja con promociones, descuento manual y solicitud de cliente mediante `activate-checkout`, y crea por la API de administración un cajero y una segunda persona con permiso de autorizar descuentos, cuyo perfil se retira ([TASK-1463](https://github.com/developer-implementos/pos-platform/issues/1463)); cada contexto del navegador activa su propio equipo. Las contraseñas se generan para la ejecución. Inicia API y cliente por HTTPS, ejecuta Playwright y limpia sus recursos. No apunta a una base de sucursal existente.
 
 Las pruebas de navegador recorren la API y PostgreSQL reales: pérdida de respuesta después del commit, interrupción antes de enviar con reintento idéntico, descuento autorizado por una segunda persona y recotización después de publicar otra versión comercial. Verifican además la consulta del comprobante persistido. Las trazas de Playwright están deshabilitadas en esta suite para no capturar bearer o contraseñas.
 

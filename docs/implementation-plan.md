@@ -62,7 +62,7 @@ Persistencia, identidad e integraciones se desarrollan por recorridos verificabl
 El cliente conectado ofrece las áreas que su sucursal habilita, según el rol de quien entra. Su presencia en la UI no equivale a una integración comercial aceptada:
 
 1. Mi caja: apertura de turno y efectivo.
-2. Ventas y presupuestos: cliente, productos, cotización en servidor, promociones, descuento autorizado por supervisor, confirmación y recuperación.
+2. Ventas y presupuestos: cliente, productos, cotización en servidor, promociones, sin descuento manual (Q-12), confirmación y recuperación.
 3. Seguimiento de operaciones: pagos, documentos fiscales, trabajos de impresión, expedientes y consultas al proveedor original.
 4. Administración: usuarios y accesos, roles y permisos, y equipos de las cajas.
 

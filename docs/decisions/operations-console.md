@@ -2,6 +2,8 @@
 
 **Estado:** propuesta del 24-11-2026 de [TASK-782](https://github.com/developer-implementos/pos-platform/issues/782), aceptada por el responsable del producto el mismo día. Es la decisión de arquitectura que exige [F04-06](/guide/roadmap/phase-04/#work-f04-06) antes de crear otra aplicación desplegable. Se implementa por tareas registradas en la ficha de la issue; este ADR no acredita implementación, despliegue en QA, homologación ni aceptación.
 
+**Enmendado por [ADR-37](no-store-supervisor.md) (17-12-2026):** no hay cierres con supervisor. El resto de esta decisión sigue vigente.
+
 **Decisión:** soporte y administración tienen una aplicación web propia, la consola de operaciones (`ops-console`). Se sirve centralmente y lee de `country-api` la vista de todas las sucursales, sus cajas y sus equipos. Vive en el mismo monorepo que el POS y comparte su tema, sus componentes y sus contratos. El POS conserva la administración de la propia tienda, porque debe funcionar sin conexión con el país.
 
 ## Qué resuelve
@@ -67,7 +69,7 @@ Cada dato muestra la hora de su última actualización. Hasta que la sucursal en
 ## Límites
 
 - La consola necesita desplegar `country-api`, su proceso de aplicación y el de sincronización de la sucursal, que hoy no corren en QA.
-- La consola no reemplaza la administración de la tienda: usuarios, equipos y cierres con supervisor siguen en el POS.
+- La consola no reemplaza la administración de la tienda: usuarios y equipos siguen en el POS. El cierre lo hace el cajero en el POS, y la consola no aprueba cierres ([ADR-37](no-store-supervisor.md)).
 
 ## Verificación
 

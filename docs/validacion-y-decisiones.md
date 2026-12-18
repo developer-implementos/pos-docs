@@ -132,7 +132,7 @@ La [evolución RFID](evolucion-rfid-autoservicio.md) permanece como posibilidad 
 | Reenvío de la misma sesión de conteo y resultado parcial | Identidad y revisiones permiten deduplicar, mostrar cobertura y completar/rechazar según contrato; un artículo no leído no se vuelve stock cero |
 | Metales, líquidos, orientación, embalajes y varias zonas activas | Medir omisiones, lecturas ajenas, duplicados y tiempo total con correcciones por combinación física; fijar umbrales con negocio antes del piloto |
 | Ráfaga de lecturas y acumulación offline | Agregación y límites protegen CPU/disco/conexiones del escritor; degradación visible y recuperación sin perder evidencia necesaria |
-| Autoservicio, si se aprueba | Probar permisos de cliente/supervisor, accesibilidad, abandono, pagos inciertos y entrega de documentos; detectar una etiqueta no valida el cobro ni habilita salida por sí solo |
+| Autoservicio, si se aprueba | Probar permisos de cliente y del personal de la tienda, accesibilidad, abandono, pagos inciertos y entrega de documentos; detectar una etiqueta no valida el cobro ni habilita salida por sí solo |
 
 ## Pruebas específicas derivadas del código
 

@@ -83,7 +83,7 @@ El cliente ofrece las áreas que su sucursal habilita, según el rol de quien en
 | Área                       | Qué cubre                                                                                                                         |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | Mi caja                    | Turno y efectivo                                                                                                                  |
-| Ventas y presupuestos      | Cliente, productos, cotización en servidor, promociones, descuento autorizado por supervisor, confirmación y recuperación         |
+| Ventas y presupuestos      | Cliente, productos, cotización en servidor, promociones, sin descuento manual (Q-12), confirmación y recuperación         |
 | Seguimiento de operaciones | Pagos, documentos fiscales, trabajos de impresión, expedientes y consultas al proveedor original                                  |
 | Administración             | Usuarios y accesos, roles y permisos, y equipos de las cajas                                                                      |
 

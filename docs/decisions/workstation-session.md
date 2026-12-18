@@ -2,6 +2,8 @@
 
 **Estado:** diseño de [TASK-461](https://github.com/developer-implementos/pos-platform/issues/461) del 20-11-2026, base común de las tareas P0 y P1 de la [auditoría de pantallas y recorridos](https://github.com/developer-implementos/pos-platform/issues/451). El responsable del producto las pidió así: «queremos una solucion enterprise-grade, sin parches y como lo harian las bigtechs». La implementación llega en cinco tareas, todas sin integrar en `main`:
 
+**Enmendado por [ADR-37](no-store-supervisor.md) (17-12-2026):** no hay doble control con la credencial de otra persona en la tienda. El resto de esta decisión sigue vigente.
+
 - [TASK-462](https://github.com/developer-implementos/pos-platform/issues/462): bloqueo del puesto por inactividad y cambio de usuario.
 - [TASK-463](https://github.com/developer-implementos/pos-platform/issues/463): aviso y vuelta a la venta al llegar al tope de la sesión.
 - [TASK-464](https://github.com/developer-implementos/pos-platform/issues/464): reautenticación para acciones sensibles.
@@ -167,7 +169,7 @@ Concede una prueba ligada a esa sesión y a esa acción, que vale `reauthenticat
 - La auditoría registra cada reautenticación, concedida o rechazada, con su acción.
 - El cliente pide la contraseña antes de enviar la acción y, si la prueba venció en el servidor, la vuelve a pedir una vez.
 
-Queda fuera autorizar la acción con la credencial de un supervisor cuando el actor no tiene el permiso. Es doble control y pertenece a [F04-06](https://github.com/developer-implementos/pos-platform/issues/54); hoy solo el descuento manual lo usa.
+No hay doble control con la credencial de otra persona en la tienda ([ADR-37](no-store-supervisor.md)): si quien actúa no tiene el permiso, la acción se rechaza. El descuento manual, el único que lo usaba, se apaga ([TASK-1465](https://github.com/developer-implementos/pos-platform/issues/1465)).
 
 ### Bloqueo por intentos
 

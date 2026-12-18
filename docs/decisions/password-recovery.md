@@ -2,6 +2,8 @@
 
 **Estado:** decisión del responsable del producto del 20-11-2026, en implementación en [TASK-450](https://github.com/developer-implementos/pos-platform/issues/450). La implementación llega en PR apiladas del producto:
 
+**Enmendado el 17-12-2026** por [ADR-37](no-store-supervisor.md), que retira la autorización de un supervisor, y por la decisión N-01 del registro de decisiones de negocio: una contraseña tiene al menos 8 caracteres, con al menos una letra y un número, y el servidor lo valida ([TASK-1473](https://github.com/developer-implementos/pos-platform/issues/1473)). El resto de esta decisión sigue vigente.
+
 1. [pos-platform#452](https://github.com/developer-implementos/pos-platform/pull/452): el control para mostrar la contraseña, integrada en `main`.
 2. [pos-platform#454](https://github.com/developer-implementos/pos-platform/pull/454): el envío de correo por SMTP, en revisión.
 3. [pos-platform#455](https://github.com/developer-implementos/pos-platform/pull/455): el outbox y el aviso de cada cambio de contraseña, en revisión.
@@ -24,7 +26,7 @@ Todo campo de contraseña de los clientes usa `ui-password` de implementos-ui, l
 - cambio obligatorio y cambio propio;
 - alta y reinicio por un administrador;
 - activación con la cuenta de quien autoriza;
-- autorización de un supervisor;
+- autorización de un descuento manual por otra persona, que se apaga ([ADR-37](no-store-supervisor.md));
 - recuperación.
 
 El componente dibuja el control para mostrar lo escrito como un botón nativo:
@@ -37,7 +39,7 @@ El componente dibuja el control para mostrar lo escrito como un botón nativo:
 
 Su tooltip lo agrega el producto mediante un pass-through mientras la biblioteca no lo dibuje ([implementos-ui#56](https://github.com/developer-implementos/implementos-ui/issues/56)).
 
-El medidor de fuerza del componente queda apagado (`feedback` en falso): califica por composición (minúsculas, mayúsculas y dígitos), y [NIST SP 800-63B](https://pages.nist.gov/800-63-3/sp800-63b.html) pide no imponer reglas de composición. La política, de 12 a 256 caracteres, se muestra como texto junto al campo.
+El medidor de fuerza del componente queda apagado (`feedback` en falso): califica por composición (minúsculas, mayúsculas y dígitos), y [NIST SP 800-63B](https://pages.nist.gov/800-63-3/sp800-63b.html) pide no imponer reglas de composición. La política se muestra como texto junto al campo: hoy, de 12 a 256 caracteres; con N-01, de 8 a 256 con al menos una letra y un número ([TASK-1473](https://github.com/developer-implementos/pos-platform/issues/1473)).
 
 ## Correo del POS
 

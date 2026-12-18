@@ -45,7 +45,7 @@ La decisión se sostiene en seis invariantes:
 3. **Se redondea una vez por pago en efectivo.** Una venta admite una sola asignación de efectivo: dos tramos de 1.005 se cobrarían 2.000 en vez de 2.010. El resultado depende del reparto declarado, no de la secuencia de ingreso.
 4. **La caja sólo conoce dinero real.** El efectivo esperado es apertura más `ΣC`. Sumarle `A` lo contaría dos veces; en el cierre, el ajuste es una línea informativa.
 5. **Todo queda congelado con su versión de política.** Cambiar la política no altera planes abiertos ni ventas históricas. Una reversión es un evento nuevo vinculado al original.
-6. **Nadie ajusta `A` a mano**, ni cajero ni supervisor. Una corrección es una devolución.
+6. **Nadie ajusta `A` a mano**, ni el cajero ni el Administrador. Una corrección es una devolución.
 
 `A = null` significa que la política no aplica y `A = 0` que aplicó sin efecto. Una venta sin efectivo no crea pago de efectivo ni movimiento de caja.
 
