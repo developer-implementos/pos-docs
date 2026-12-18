@@ -2,7 +2,7 @@
 
 **Estado:** propuesta del 24-11-2026 de [TASK-782](https://github.com/developer-implementos/pos-platform/issues/782), aceptada por el responsable del producto el mismo día. Su pedido fue: «debe funcionar como antes corrigiendo todos los problemas de seguridad y con mejoras». Reemplaza las partes del [ADR-23](device-activation.md), del [ADR-21](web-client.md) y del [ADR-30](workstation-session.md) que atan una caja a un equipo. Mantiene todo lo demás, en particular la prueba de posesión. Se implementa por tareas registradas en la ficha de la issue; este ADR no acredita implementación, despliegue en QA, homologación ni aceptación.
 
-**Enmendado por [ADR-37](no-store-supervisor.md) y [ADR-38](payment-in-doubt.md) (17-12-2026):** en la tienda no hay supervisor ni testigo, y un cierre no retiene la caja. Un turno abandonado lo cierra otro cajero de la sucursal con motivo, o el Administrador a distancia, y un cobro en duda no impide cerrar. El resto de esta decisión sigue vigente. Lo ya implementado para el testigo, la caja retenida y las aprobaciones se apaga con su flag, sin borrarlo ([TASK-1464](https://github.com/developer-implementos/pos-platform/issues/1464)).
+**Enmendado por [ADR-37](no-store-supervisor.md) y [ADR-38](payment-in-doubt.md) (17-12-2026):** en la tienda no hay supervisor ni testigo, y un cierre no retiene la caja. Un turno abandonado lo cierra otro cajero de la sucursal con motivo, o el Administrador a distancia, y un cobro en duda no impide cerrar. El resto de esta decisión sigue vigente. Lo ya implementado para el testigo, la caja retenida y las aprobaciones se apaga con su flag, sin borrarlo ([TASK-1464](https://github.com/developer-implementos/pos-platform/issues/1464)). <!-- termino-retirado: permitido -->
 
 **Decisión:**
 
@@ -55,7 +55,7 @@ Reactivar un equipo, desactivarlo y perder la llave funcionan como en el [ADR-23
 | Ocupada | Quién la tiene, desde qué hora y en qué equipo, con su última señal | Nada como titular. Desde el equipo del turno, quien tiene un permiso de asistencia la asiste (ver [Asistir una caja](#asistir-una-caja)); si quedó abandonado, otro cajero de la sucursal lo cierra con motivo, o el Administrador a distancia ([ADR-37](no-store-supervisor.md)) |
 | Tu turno | Su propio turno abierto, en este equipo o en otro | Continuar aquí |
 | Arqueo pendiente | Un turno abierto de un día anterior | El arqueo antes de cualquier otra cosa |
-| Retenida por un cierre | Implementado: sin turno abierto, con un cierre que espera una decisión o fue rechazado | Se apaga ([ADR-37](no-store-supervisor.md), [TASK-1464](https://github.com/developer-implementos/pos-platform/issues/1464)): un cierre se registra y la caja queda libre |
+| Retenida por un cierre | Implementado: sin turno abierto, con un cierre que espera una decisión o fue rechazado | Se apaga ([ADR-37](no-store-supervisor.md), [TASK-1464](https://github.com/developer-implementos/pos-platform/issues/1464)): un cierre se registra y la caja queda libre <!-- termino-retirado: permitido --> |
 
 4. Elegir una caja liga la sesión a la caja y a la época de su tenencia. Desde ahí, el servidor deriva la caja de la sesión: el cliente nunca la declara en una operación.
 
@@ -65,7 +65,7 @@ Asistir liga la sesión a la caja que tiene este equipo, **sin época y sin toma
 
 | Permiso | Acto sobre el turno de otra persona |
 | --- | --- |
-| `shift.close.approve` | Cerrar el turno con testigo o decidir un cierre; es el único que alcanza una caja retenida por un cierre, sin turno |
+| `shift.close.approve` | Cerrar el turno con testigo o decidir un cierre; es el único que alcanza una caja retenida por un cierre, sin turno <!-- termino-retirado: permitido --> |
 | `cash.movement.approve` | Aprobar un movimiento de efectivo |
 | `pricing.discount.authorize` | Autorizar un descuento manual |
 | `payment.transfer.verify` | Verificar como otra persona una transferencia declarada en ese turno |
@@ -73,14 +73,14 @@ Asistir liga la sesión a la caja que tiene este equipo, **sin época y sin toma
 
 Los dos últimos se agregaron por decisión del responsable del producto del 28-11-2026 ([TASK-881](https://github.com/developer-implementos/pos-platform/issues/881)). Verificar una transferencia o un voucher ocurre en la caja: quien verifica debe ser otra persona que el titular, y sin asistencia la verificación independiente era imposible mientras el turno seguía abierto. Los expedientes, la conciliación y las colas de revisión son trabajo de la sucursal y no exigen caja, así que ninguno de sus permisos asiste una.
 
-Con [ADR-37](no-store-supervisor.md), estos actos de aprobación por otra persona quedan apagados con su flag: el cierre con testigo ([TASK-1464](https://github.com/developer-implementos/pos-platform/issues/1464)), los movimientos de efectivo ([TASK-1471](https://github.com/developer-implementos/pos-platform/issues/1471)), el descuento manual ([TASK-1465](https://github.com/developer-implementos/pos-platform/issues/1465)) y la verificación por otra persona de transferencias y vouchers ([TASK-1468](https://github.com/developer-implementos/pos-platform/issues/1468)). La transferencia y el voucher los registra el propio cajero, y Tesorería los cruza en el ERP.
+Con [ADR-37](no-store-supervisor.md), estos actos de aprobación por otra persona quedan apagados con su flag: el cierre con testigo ([TASK-1464](https://github.com/developer-implementos/pos-platform/issues/1464)), los movimientos de efectivo ([TASK-1471](https://github.com/developer-implementos/pos-platform/issues/1471)), el descuento manual ([TASK-1465](https://github.com/developer-implementos/pos-platform/issues/1465)) y la verificación por otra persona de transferencias y vouchers ([TASK-1468](https://github.com/developer-implementos/pos-platform/issues/1468)). La transferencia y el voucher los registra el propio cajero, y Tesorería los cruza en el ERP. <!-- termino-retirado: permitido -->
 
 ## Tenencia y exclusión del equipo anterior
 
 - **Abrir** una caja disponible crea el turno y toma la tenencia con la época siguiente de esa caja, en una sola transacción. La época crece durante toda la vida de la caja y no se reinicia con cada turno: identifica a un solo tenedor.
 - **Continuar** el propio turno en otro equipo transfiere la tenencia: sube la época y la registra con el equipo nuevo, quién la transfirió y por qué (por ejemplo, «equipo anterior sin señal»). Exige la contraseña reciente del ingreso. También en una sola transacción, con el bloqueo de la caja.
 - **Exclusión:** cada comando que escribe en la caja valida, dentro de su transacción, que la tenencia vigente sea la de su sesión: mismo equipo y misma época. Si no lo es, responde `REGISTER_TENURE_LOST`. Las sesiones del equipo anterior pierden la caja y vuelven al tablero. Un borrador o un pago a medio hacer en ese equipo no se aplica dos veces: las operaciones idempotentes rechazan otra caja o equipo.
-- **Nadie toma el turno de otra persona.** Un turno ajeno sólo se cierra si quedó abandonado: lo cierra otro cajero de la sucursal con motivo, o el Administrador a distancia, sin testigo ([ADR-37](no-store-supervisor.md)). Una persona tiene como máximo un turno abierto en la sucursal ([Q-56](/project/questions/#q-56)).
+- **Nadie toma el turno de otra persona.** Un turno ajeno sólo se cierra si quedó abandonado: lo cierra otro cajero de la sucursal con motivo, o el Administrador a distancia, sin testigo ([ADR-37](no-store-supervisor.md)). Una persona tiene como máximo un turno abierto en la sucursal ([Q-56](/project/questions/#q-56)). <!-- termino-retirado: permitido -->
 - **El efectivo no se mueve.** Continuar en otro equipo es seguir en la misma caja. Mover un turno a otra caja exige suspensión y custodia, que corresponden a [F04](/guide/roadmap/phase-04/).
 - Todo ocurre dentro de la sucursal: continuar el turno funciona sin conexión con el país.
 
@@ -92,7 +92,7 @@ Los periféricos son del equipo y no son las capacidades de la aplicación, que 
 
 ## Un rol por persona en cada sucursal
 
-Decisión del responsable del producto del 24-11-2026. Una persona tiene un solo rol por sucursal y sus permisos no cambian al pasar de una caja a otra. No hay un rol de supervisor: los perfiles son Cajero, Bodeguero y Administrador ([ADR-37](no-store-supervisor.md)). Un reemplazo o el trabajo de soporte ([ADR-32](support-access.md)) usan un acceso temporal, que suma permisos al rol base, vence siempre y queda en la auditoría con su motivo. Reservar una caja para ciertas personas, si hiciera falta, es una restricción de la caja y no otro rol.
+Decisión del responsable del producto del 24-11-2026. Una persona tiene un solo rol por sucursal y sus permisos no cambian al pasar de una caja a otra. No hay un rol de supervisor: los perfiles son Cajero, Bodeguero y Administrador ([ADR-37](no-store-supervisor.md)). Un reemplazo o el trabajo de soporte ([ADR-32](support-access.md)) usan un acceso temporal, que suma permisos al rol base, vence siempre y queda en la auditoría con su motivo. Reservar una caja para ciertas personas, si hiciera falta, es una restricción de la caja y no otro rol. <!-- termino-retirado: permitido -->
 
 ## Lo que queda en curso al cambiar de equipo
 

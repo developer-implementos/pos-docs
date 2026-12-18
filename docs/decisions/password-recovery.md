@@ -2,7 +2,7 @@
 
 **Estado:** decisión del responsable del producto del 20-11-2026, en implementación en [TASK-450](https://github.com/developer-implementos/pos-platform/issues/450). La implementación llega en PR apiladas del producto:
 
-**Enmendado por [ADR-37](no-store-supervisor.md) (17-12-2026):** retira la autorización de un supervisor. El resto de esta decisión sigue vigente.
+**Enmendado por [ADR-37](no-store-supervisor.md) (17-12-2026):** retira la autorización de un supervisor. El resto de esta decisión sigue vigente. <!-- termino-retirado: permitido -->
 
 1. [pos-platform#452](https://github.com/developer-implementos/pos-platform/pull/452): el control para mostrar la contraseña, integrada en `main`.
 2. [pos-platform#454](https://github.com/developer-implementos/pos-platform/pull/454): el envío de correo por SMTP, en revisión.

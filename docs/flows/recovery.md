@@ -8,7 +8,7 @@ La recuperación depende de qué se perdió. Una respuesta HTTP ausente, un resu
 | --- | --- |
 | Necesito entender qué ocurrió en una operación | [Historial de evidencia por operación](/guide/implementation/phase-2/#historial-de-evidencia-por-operación): estados independientes y registros persistidos |
 | Debo asignar seguimiento o documentar una conclusión | [Expediente operativo](/guide/implementation/phase-2/#autoridad-del-seguimiento-de-excepciones): responsable, evidencia y cierre sin modificar estados financieros |
-| Un cobro quedó en duda en el mostrador | Se consulta al terminal; si sigue sin saberse, cuenta como no pagado y el cajero cobra con otro medio. No hay bandeja de pagos por conciliar en la caja ([ADR-38](/guide/architecture/payment-in-doubt/)) |
+| Un cobro quedó en duda en el mostrador | Se consulta al terminal; si sigue sin saberse, cuenta como no pagado y el cajero cobra con otro medio. No hay bandeja de pagos por conciliar en la caja ([ADR-38](/guide/architecture/payment-in-doubt/)) <!-- termino-retirado: permitido --> |
 | Un documento tributario o una impresión quedó sin resolver | Se recupera con su misma identidad; los casos técnicos los atiende el Administrador. La [bandeja de efectos sin resolver](/guide/implementation/phase-2/#bandeja-de-efectos-sin-resolver) está implementada y se apaga en el piloto ([TASK-1472](https://github.com/developer-implementos/pos-platform/issues/1472)) |
 | Se perdió la respuesta al confirmar | [Recuperar el comando original](/guide/implementation/phase-1/#resolver-un-resultado-incierto) |
 | Hay cobro confirmado y venta pendiente | [Recuperación comercial y compensación explícita](/guide/implementation/phase-2/#recuperación-de-venta-y-compensación-explícita) |

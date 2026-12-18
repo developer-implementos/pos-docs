@@ -197,7 +197,7 @@ Las respuestas de esta tabla son **propuestas de comportamiento**, no pruebas ya
 | R25 | Dos tiendas aisladas consumen la misma NC | Rechazar o usar derechos exclusivos preasignados; proyección local/central no equivale a bloqueo global. |
 | R26 | Versiones de cliente/evento/esquema distintas durante un anillo | Compatibilidad explícita o rechazo recuperable; no eliminar columnas/mappings que un cliente offline aún necesita. |
 | R27 | Reapertura tras mantenimiento falla solo en una base | Mantener pausa del ámbito afectado; otros países/tiendas no asumen salud global. |
-| R28 | El supervisor reinicia durante drenaje | Recuperar estado persistido y no volver a `Running` únicamente porque arrancó el proceso. |
+| R28 | El supervisor reinicia durante drenaje | Recuperar estado persistido y no volver a `Running` únicamente porque arrancó el proceso. <!-- termino-retirado: permitido --> |
 
 ## 8. Invariantes y pruebas de aceptación
 
@@ -256,7 +256,7 @@ No usar `operationId`/RUT/folio como etiqueta de métrica de alta cardinalidad; 
 ## 10. Evidencia concreta a pedir al equipo
 
 1. **Calendario operativo real:** zona por sucursal, domingo/festivos, excepciones, periodo de vigencia, quién puede abrir una ventana y significado exacto de “no sincroniza”. Incluir pagos/fiscalidad, consulta por RUT, recepción AMQP y soporte.
-2. **Despliegue:** SHA/versiones por ambiente/sucursal, flags relevantes sin secretos, TZ del SO/proceso, runtime/tzdata y número de instancias/supervisor.
+2. **Despliegue:** SHA/versiones por ambiente/sucursal, flags relevantes sin secretos, TZ del SO/proceso, runtime/tzdata y número de instancias/supervisor. <!-- termino-retirado: permitido -->
 3. **Mantenimiento:** DB/tablas/host afectados, instrucciones reales, quién las ejecuta, horario/duración observada, locks, fallo/reversión y si AX/MPOS comparten recursos físicos.
 4. **Volumen:** por sucursal y familia, series de llegadas/éxitos/reintentos/tamaño/edad; picos de apertura y recuperación, no solo promedio diario. Pedir muestras anonimizadas y explicación de unidad.
 5. **Capacidad del destino:** concurrencia/caudal aceptados por AX y bus, latencias incluidas consultas de resultado, cuotas, timeouts y qué estados confirma cada API.

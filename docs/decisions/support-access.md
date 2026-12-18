@@ -2,7 +2,7 @@
 
 **Estado:** propuesta del 24-11-2026 de [TASK-782](https://github.com/developer-implementos/pos-platform/issues/782), aceptada por el responsable del producto el mismo día: «me parece todo bien». Se implementa por tareas registradas en la ficha de la issue; este ADR no acredita implementación, despliegue en QA, homologación ni aceptación.
 
-**Enmendado por [ADR-37](no-store-supervisor.md) (17-12-2026):** un turno abandonado ya no se cierra con supervisor y testigo. El resto de esta decisión sigue vigente.
+**Enmendado por [ADR-37](no-store-supervisor.md) (17-12-2026):** un turno abandonado ya no se cierra con supervisor y testigo. El resto de esta decisión sigue vigente. <!-- termino-retirado: permitido -->
 
 **Decisión:** soporte nunca entra con la cuenta ni la contraseña de otra persona. Actúa siempre con su propia identidad y usa tres herramientas:
 
@@ -43,7 +43,7 @@ Si después de 30 días de uso en QA queda una necesidad sin cubrir, la observac
 - Es un acceso temporal que se suma al rol base de la persona en la sucursal, con vencimiento obligatorio, motivo y auditoría ([ADR-31](register-tenure.md)).
 - Se pide desde la consola con un código y lo aprueba en la sucursal alguien con el permiso de administración, distinto de quien lo recibe. La consola muestra «solicitado» hasta que la sucursal confirma.
 - Dura como máximo una jornada y vence solo. En QA, soporte tiene una asignación normal.
-- Soporte abre su propio turno en una caja libre. Nunca opera el turno de otra persona; un turno abandonado lo cierra otro cajero de la sucursal con motivo, o el Administrador, sin testigo ([ADR-37](no-store-supervisor.md)).
+- Soporte abre su propio turno en una caja libre. Nunca opera el turno de otra persona; un turno abandonado lo cierra otro cajero de la sucursal con motivo, o el Administrador, sin testigo ([ADR-37](no-store-supervisor.md)). <!-- termino-retirado: permitido -->
 
 ## Lo que no se permite
 

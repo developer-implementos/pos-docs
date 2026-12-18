@@ -2,7 +2,7 @@
 
 **Estado:** propuesta del 24-11-2026 de [TASK-782](https://github.com/developer-implementos/pos-platform/issues/782), aceptada por el responsable del producto el mismo día. Es la decisión de arquitectura que exige [F04-06](/guide/roadmap/phase-04/#work-f04-06) antes de crear otra aplicación desplegable. Se implementa por tareas registradas en la ficha de la issue; este ADR no acredita implementación, despliegue en QA, homologación ni aceptación.
 
-**Enmendado por [ADR-37](no-store-supervisor.md) (17-12-2026):** no hay cierres con supervisor. El resto de esta decisión sigue vigente.
+**Enmendado por [ADR-37](no-store-supervisor.md) (17-12-2026):** no hay cierres con supervisor. El resto de esta decisión sigue vigente. <!-- termino-retirado: permitido -->
 
 **Decisión:** soporte y administración tienen una aplicación web propia, la consola de operaciones (`ops-console`). Se sirve centralmente y lee de `country-api` la vista de todas las sucursales, sus cajas y sus equipos. Vive en el mismo monorepo que el POS y comparte su tema, sus componentes y sus contratos. El POS conserva la administración de la propia tienda, porque debe funcionar sin conexión con el país.
 
