@@ -41,6 +41,17 @@ try {
     if (response) assert.equal(response.status(), 200, `${route} is published`);
     assert.equal(new URL(page.url()).pathname, new URL(route, origin).pathname);
   };
+  const openFilteredDetail = async link => {
+    const href = await link.getAttribute('href');
+    assert.ok(href, 'A filtered detail link has a destination');
+    const target = new URL(href, origin);
+    // The rows exist before the filter module runs. Wait for the destination, not just the click.
+    await Promise.all([
+      page.waitForURL(url => url.href === target.href, {waitUntil: 'load'}),
+      link.click(),
+    ]);
+    return target;
+  };
   for (const route of routes) {
     await navigate(route);
     const nav = page.getByRole('navigation', {name: 'Gestión del proyecto', exact: true});
@@ -94,11 +105,7 @@ try {
     ['/project/attention/?state=open', followUp.items.filter(action => action.state === 'open').length],
   ];
   for (const [href, expected] of metrics) {
-    // The click resolves before the detail page loads: count only once it has, when its filter script already ran.
-    await Promise.all([
-      page.waitForURL(url => `${url.pathname}${url.search}` === href, {waitUntil: 'load'}),
-      page.locator(`.project-kpis a[href="${href}"]`).click(),
-    ]);
+    await openFilteredDetail(page.locator(`.project-kpis a[href="${href}"]`));
     assert.equal(await count(), expected, `Indicator opens its filtered detail: ${href}`);
     await page.goBack({waitUntil: 'networkidle'});
   }
@@ -112,9 +119,7 @@ try {
   await view.selectOption('phases');
   await page.goBack({waitUntil: 'networkidle'});
   assert.equal(await view.inputValue(), 'apps', 'Back restores the distribution view');
-  const appLink = page.locator('#apps a').first();
-  const appHref = new URL(await appLink.getAttribute('href'), origin);
-  await appLink.click();
+  const appHref = await openFilteredDetail(page.locator('#apps a').first());
   assert.equal(await count(), followUp.workPackages.filter(work => work.apps.includes(appHref.searchParams.get('app'))).length);
 
   await navigate('/project/work/');
@@ -321,7 +326,7 @@ try {
 
   await navigate('/project/team/');
   const unassignedLink = page.locator('a[href*="/project/work/?"][href*="assignee=unassigned"]').first();
-  await unassignedLink.click();
+  await openFilteredDetail(unassignedLink);
   const expectedUnassigned = followUp.workPackages.filter(work => !work.issue.assignees.length && (!new URL(page.url()).searchParams.has('status') || (work.issue.state === 'OPEN' && work.issue.executionLabels.length === 1 && work.issue.executionLabels.some(label => ['status:in-progress', 'status:blocked', 'status:review', 'status:validation'].includes(label))))).length;
   assert.equal(await count(), expectedUnassigned, 'Team links retain development assignment scope');
 
