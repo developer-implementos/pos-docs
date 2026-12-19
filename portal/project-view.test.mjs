@@ -217,7 +217,7 @@ test('questions page summarizes the three states and pending decisions and group
     previous = index;
     const section = html.slice(index, html.indexOf('</section>', index));
     assert.ok(section.includes(`<a href="${group.href}">F${group.id.slice(-2)} · ${escapeText(group.title)}</a>`), `${group.id} names and links its phase`);
-    assert.deepEqual([...section.matchAll(/<article id="(q-\d+)"/g)].map(match => match[1].toUpperCase()), group.items.map(item => item.id));
+    assert.deepEqual([...section.matchAll(/<article id="([a-z]+-\d+)"/g)].map(match => match[1].toUpperCase()), group.items.map(item => item.id));
   }
   assert.equal(questions.counts.pendingDecision, questions.items.filter(item => item.kind === 'rule' && item.state === 'open').length, 'Pending decisions are the open rules');
 });
@@ -414,14 +414,13 @@ test('questions page explains who recommends and who decides and links the sourc
 });
 
 /**
- * The published register in schema 4, with a catalog built from its own deciding roles: the view must
+ * The published register, in the schema it was imported with and with a catalog built from its own deciding roles: the view must
  * work with whatever roles and merged questions the product publishes, not with the current cut.
  */
-function questionsV4(mutate = () => {}) {
+function questionsWithRoles(mutate = () => {}) {
   return questionsWith(content => {
     const names = [...new Set(content.items.map(item => item.decider))];
     const key = name => `rol-${names.indexOf(name) + 1}`;
-    content.schemaVersion = 4;
     content.roles = names.map(name => ({ key: key(name), name, responsibility: `Decide lo que corresponde a ${name}` }));
     for (const item of content.items) Object.assign(item, { decider: key(item.decider), consulted: [] });
     content.merged = [];
@@ -429,9 +428,9 @@ function questionsV4(mutate = () => {}) {
   });
 }
 
-test('schema 4: each question names its deciding role and the roles consulted, and the filter selects by role', () => {
+test('each question names its deciding role and the roles consulted, and the filter selects by role', () => {
   let consulting;
-  const model = questionsV4(content => {
+  const model = questionsWithRoles(content => {
     assert.ok(content.roles.length >= 3, 'The published cut has at least three deciding roles');
     consulting = content.items.find(item => item.kind === 'rule' && item.state === 'open');
     consulting.consulted = content.roles.map(role => role.key).filter(role => role !== consulting.decider).slice(0, 2);
@@ -449,9 +448,9 @@ test('schema 4: each question names its deciding role and the roles consulted, a
   assert.ok(body.includes('data-kind="rule"') && body.includes(`data-roles="${[item.decider, ...item.consulted].join(' ')}"`), 'A question takes part in the role filter through the role that decides it and those consulted');
 });
 
-test('schema 4: a fact names the role that confirms it and the roles that provide its data', () => {
+test('a fact names the role that confirms it and the roles that provide its data', () => {
   let fact;
-  const model = questionsV4(content => {
+  const model = questionsWithRoles(content => {
     fact = content.items.find(item => item.kind === 'fact' && item.state === 'open');
     assert.ok(fact, 'The published cut has an open fact');
     fact.consulted = content.roles.map(role => role.key).filter(role => role !== fact.decider).slice(0, 2);
@@ -485,17 +484,17 @@ test('the agenda splits what each role decides from the data it provides, and ea
   assert.equal(questions.agenda.reduce((sum, role) => sum + role.decide, 0), questions.counts.pendingDecision, 'Every open rule is on the row of the role that decides it');
   const openFacts = questions.items.filter(item => item.kind === 'fact' && item.state === 'open');
   assert.equal(questions.agenda.reduce((sum, role) => sum + role.data, 0), openFacts.reduce((sum, item) => sum + 1 + item.consulted.length, 0), 'Every open fact is on the row of each role that holds its data');
-  const closed = questionsV4(content => {
+  const closed = questionsWithRoles(content => {
     content.items = content.items.filter(item => item.state !== 'open');
   });
   assert.ok(!questionsPage(closed).includes('id="questions-agenda"'), 'Without open questions there is no agenda');
 });
 
-test('schema 4: a merged question keeps its anchor, its text and a link to the question where it is decided', () => {
+test('a merged question keeps its anchor, its text and a link to the question where it is decided', () => {
   let survivor;
-  const model = questionsV4(content => {
+  const model = questionsWithRoles(content => {
     survivor = content.items.find(item => item.kind === 'rule' && item.state === 'open');
-    const last = Math.max(...content.items.map(item => Number(item.id.slice(2))));
+    const last = Math.max(...content.items.filter(item => item.id.startsWith('Q-')).map(item => Number(item.id.slice(2))));
     content.merged = [{ id: `Q-${last + 1}`, question: '¿Pregunta que repetía otra?', into: survivor.id, mergedOn: survivor.reviewedOn, reason: `Preguntaba lo mismo que ${survivor.id}.` }];
   });
   const html = questionsPage(model);

@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { productRepository } from './follow-up.mjs';
-import { internalReferences } from './questions.mjs';
+import { internalReferences, questionId } from './questions.mjs';
 
 export const rulesSourcePath = 'delivery/business-rules.json';
 export const rulesDataPath = 'portal/data/project-rules.json';
@@ -20,7 +20,6 @@ export const withoutPhase = 'sin-fase';
 const registerSchema = 2;
 const snapshotSchema = 1;
 const ruleId = /^[A-Z]{3}-\d{3}$/;
-const questionId = /^Q-\d{2,}$/;
 const parityId = /^P-\d{2,}$/;
 const followUpId = /^FOLLOWUP-\d{3,}$/;
 const workPackageId = /^F\d{2}-\d{2}$/;
