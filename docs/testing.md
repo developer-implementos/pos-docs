@@ -21,7 +21,7 @@ Hay [evidencia nativa conservada de `aa373b2`](https://github.com/developer-impl
 | Comprobación | Ruta en el snapshot revisado | Qué verifica | Límite |
 | --- | --- | --- | --- |
 | Playwright de interfaz y móvil | `tests/pos-clients-e2e/interface/` y `mobile/` | Acceso, permisos en rutas, teclado, ayudas, diálogos, accesibilidad, diseño a 375 px y el cliente móvil, contra la API real | No acredita capacidades nativas |
-| Playwright conectado | `tests/pos-clients-e2e/branch/` y `operational/` | Angular → API → PostgreSQL: confirmación, recuperación, supervisor separado, administración y cobro | Datos sintéticos, sin fiscalidad, ERP ni periféricos |
+| Playwright conectado | `tests/pos-clients-e2e/branch/` y `operational/` | Angular → API → PostgreSQL: confirmación, recuperación, autorización por una segunda persona (su perfil se retira, [TASK-1463](https://github.com/developer-implementos/pos-platform/issues/1463)), administración y cobro | Datos sintéticos, sin fiscalidad, ERP ni periféricos |
 | HTTP de sucursal y país | `apps/branch-api/test` y `apps/country-api/test` | Composición Nest/Fastify, identidad, permisos, caja y operación comercial con PostgreSQL sobre una sucursal aprovisionada | No acredita homologación ni producción |
 | Contextos F02 | `libs/backend/payments/test`, `libs/backend/fiscal/test`, `libs/backend/devices/test` | Intenciones, intentos, ámbitos, concurrencia y evidencia con PostgreSQL real | Adaptadores exclusivos de pruebas; sin conexión a proveedores, cobros ni emisión externa |
 | Host .NET | `tests/device-agent` | SQLite real, contrato compartido, transporte, caídas de procesos y recuperación sin repetir efectos | Driver runtime no disponible; no acredita instalación de servicio ni hardware |

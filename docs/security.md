@@ -6,7 +6,7 @@ POS Platform tiene un solo modo de operación ([ADR-25](decisions/single-operati
 
 ## Cliente conectado
 
-La API valida operador, caja, instalación, permisos y capacidades. Cada inicio de sesión prueba la posesión de la llave del equipo activado ([ADR-23](decisions/device-activation.md)). El token de sesión se conserva sólo en memoria en el cliente; el servidor almacena su hash y vencimiento. Cerrar sesión revoca el acceso remoto cuando hay conexión y siempre descarta el token local. Los errores de autenticación de un supervisor secundario no cambian la identidad del cajero. El permiso de aprobar se comprueba en servidor; el cliente no inventa roles ni conserva su contraseña.
+La API valida operador, caja, instalación, permisos y capacidades. Cada inicio de sesión prueba la posesión de la llave del equipo activado ([ADR-23](decisions/device-activation.md)). El token de sesión se conserva sólo en memoria en el cliente; el servidor almacena su hash y vencimiento. Cerrar sesión revoca el acceso remoto cuando hay conexión y siempre descarta el token local. No hay una segunda credencial en la caja ([ADR-37](decisions/no-store-supervisor.md)): cada permiso se comprueba en servidor sobre la sesión de quien actúa; el cliente no inventa roles ni conserva contraseñas.
 
 La configuración requiere orígenes exactos para CORS y CSP. El cliente exige HTTPS, también en loopback, y `branch-api` no arranca sin certificado y llave TLS. PostgreSQL tiene roles separados de migración y runtime, grants explícitos y comprobación del ámbito/esquema. No hay auto-migraciones al arrancar. El [ADR-19](decisions/postgresql-unit-of-work.md) describe unidad de trabajo, durabilidad e idempotencia.
 

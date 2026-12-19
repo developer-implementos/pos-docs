@@ -60,15 +60,15 @@
       }
     ]
   },
-  "supervisor": {
-    "id": "supervisor",
-    "name": "Supervisor de sucursal",
+  "storekeeper": {
+    "id": "storekeeper",
+    "name": "Bodeguero",
     "type": "Persona",
     "technology": "Operación humana",
-    "summary": "Autoriza excepciones y revisa cierres.",
-    "ownership": "Responsable operativo; los comandos mantienen autorización y auditoría.",
-    "offline": "Solo facultades previamente habilitadas; sin inventar autorización central.",
-    "detail": "Consulta resultados, autoriza acciones permitidas y resuelve incidencias con evidencia.",
+    "summary": "Emite la NC al recibir productos, sin caja.",
+    "ownership": "Sólo emite la NC de la recepción; no abre turno ni cobra (ADR-37).",
+    "offline": "Acceso local según vigencia, permisos y política offline.",
+    "detail": "Recibe los productos devueltos y emite su nota de crédito; no tiene caja.",
     "sources": [
       {
         "label": "Propuesta y decisiones de arquitectura",
@@ -82,10 +82,10 @@
   },
   "support": {
     "id": "support",
-    "name": "Operación de plataforma",
+    "name": "Administrador",
     "type": "Persona",
-    "technology": "Soporte autorizado",
-    "summary": "Supervisa sincronización y recuperación.",
+    "technology": "Soporte externo a la tienda",
+    "summary": "Administra a distancia y atiende la recuperación.",
     "ownership": "Administra configuración y reintentos auditados; no corrige dinero con SQL libre.",
     "offline": "Consulta evidencia local; la plataforma de país puede estar inaccesible sin WAN.",
     "detail": "Programa cargas y ventanas, supervisa atrasos, coordina restauraciones y conciliaciones.",
@@ -1405,7 +1405,7 @@
     "note": "La integración financiera, el precio autorizado, el pago y la fiscalidad tienen propietarios distintos. Los sistemas externos no se dan por homologados.",
     "nodeIds": [
       "cashier",
-      "supervisor",
+      "storekeeper",
       "support",
       "pos",
       "erp",
@@ -1424,14 +1424,14 @@
         "label": "Opera ventas y turnos · interfaz de caja"
       },
       {
-        "from": "supervisor",
+        "from": "storekeeper",
         "to": "pos",
-        "label": "Autoriza y revisa · interfaz de operación"
+        "label": "Emite NC de recepción · interfaz de caja"
       },
       {
         "from": "support",
         "to": "pos",
-        "label": "Supervisa y recupera · herramientas autorizadas"
+        "label": "Administra y recupera · herramientas autorizadas"
       },
       {
         "from": "masters",

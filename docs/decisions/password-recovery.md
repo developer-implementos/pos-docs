@@ -2,6 +2,8 @@
 
 **Estado:** decisión del responsable del producto del 20-11-2026, en implementación en [TASK-450](https://github.com/developer-implementos/pos-platform/issues/450). La implementación llega en PR apiladas del producto:
 
+**Enmendado por [ADR-37](no-store-supervisor.md) (17-12-2026):** retira la autorización de un supervisor. El resto de esta decisión sigue vigente.
+
 1. [pos-platform#452](https://github.com/developer-implementos/pos-platform/pull/452): el control para mostrar la contraseña, integrada en `main`.
 2. [pos-platform#454](https://github.com/developer-implementos/pos-platform/pull/454): el envío de correo por SMTP, en revisión.
 3. [pos-platform#455](https://github.com/developer-implementos/pos-platform/pull/455): el outbox y el aviso de cada cambio de contraseña, en revisión.
@@ -24,7 +26,7 @@ Todo campo de contraseña de los clientes usa `ui-password` de implementos-ui, l
 - cambio obligatorio y cambio propio;
 - alta y reinicio por un administrador;
 - activación con la cuenta de quien autoriza;
-- autorización de un supervisor;
+- autorización de un descuento manual por otra persona, que se apaga ([ADR-37](no-store-supervisor.md));
 - recuperación.
 
 El componente dibuja el control para mostrar lo escrito como un botón nativo:
