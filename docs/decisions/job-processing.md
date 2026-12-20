@@ -1,6 +1,16 @@
 # ADR-18 · Trabajos con BullMQ y Redis
 
-**Estado: decisión aceptada de la propuesta; implementación y aceptación operativa pendientes.** BullMQ con Redis dedicado a trabajos es la tecnología elegida para programar y ejecutar trabajo en segundo plano de país e integración ERP. El scaffold actual no acredita colas, consumidores, persistencia ni recuperación funcionando. RabbitMQ no forma parte de esta arquitectura objetivo.
+**Estado: decisión aceptada; implementación parcial y aceptación operativa pendiente.** BullMQ con Redis dedicado a trabajos es la tecnología elegida para programar y ejecutar trabajo en segundo plano de país e integración ERP. RabbitMQ no forma parte de esta arquitectura objetivo.
+
+## Transición del calendario de país
+
+[TASK-1519](https://github.com/developer-implementos/pos-platform/issues/1519) introduce la [biblioteca de trabajos](https://github.com/developer-implementos/pos-platform/tree/81539694b79524d806e64482018c947eaee1ed13/libs/shared/backend/jobs) y aplica esta decisión primero a la [publicación comercial](https://github.com/developer-implementos/pos-platform/blob/81539694b79524d806e64482018c947eaee1ed13/apps/country-api/test/country-jobs.test.ts). El calendario de PostgreSQL sigue siendo la autoridad. El proceso del país consulta los intervalos vigentes sin solicitud y envía a Redis únicamente la referencia y la versión del contrato. Antes de crear la solicitud, el consumidor vuelve a comprobar el intervalo. Si perdió vigencia no se reproduce: la siguiente publicación contiene el estado completo.
+
+Durante el relevo, el bucle anterior de `erp-worker` sigue activo donde esté configurado. Los dos disparos comparten la clave de país, sucursal e inicio del intervalo. Sólo la inserción que gana registra el evento de auditoría, en la misma transacción. Apagar los trabajos de la API no cancela solicitudes ni detiene el bucle anterior.
+
+La disponibilidad HTTP de país no depende de Redis. Una falla de conexión, capacidad, persistencia o política de memoria detiene la admisión y se registra con un código fijo; al recuperarse, el proceso vuelve a consultar PostgreSQL. No se debe deducir que el calendario funciona porque la API responde. Retirar el bucle anterior requiere comprobar el disparo del país en QA.
+
+Las secciones siguientes describen el objetivo completo. La transición no acredita el Redis de la red ERP, el reemplazo de SQL por HTTPS, la capacidad del piloto, sus alertas ni la restauración operativa.
 
 ## Responsabilidad y ubicación
 
