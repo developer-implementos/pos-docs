@@ -88,6 +88,8 @@ Riesgo residual: con la contraseña robada de un administrador se puede activar 
 
 La cuenta de ejecución de la API no puede ejecutarlo, y la llave de despliegue de QA tampoco puede invocarlo.
 
+Si la contraseña no se puede escribir en su archivo, el cambio no se confirma. Si se pierde la respuesta de la base al confirmar, el comando avisa que el resultado es incierto y conserva el archivo, que puede tener la única contraseña válida: se prueba antes de repetir el comando (TASK-1529).
+
 ## Datos
 
 En la rama en revisión, las migraciones aditivas 255 a 258 cambian:

@@ -47,6 +47,18 @@ Si TLS termina en un proxy, sólo se aceptan atributos certificados desde ese pr
 | Cambio de equipo o restore | Se crea una época nueva y se excluye al escritor anterior antes de admitir negocio | Una copia de disco no puede clonar indefinidamente la autoridad. Se recuperan pendientes sin duplicar efectos ni renovar permisos por restaurar datos viejos |
 | Baja | Se bloquea admisión, se concilian pendientes y se retiran credenciales | La revocación no borra auditoría, ventas o resultados ya producidos; la recuperación usa una identidad de servicio autorizada para esa tarea |
 
+### Credencial de cada sucursal ante el país
+
+Implementado en TASK-1511. Es un paso hacia la identidad de workload propuesta arriba, no su reemplazo: sigue siendo un secreto por sucursal, sin mTLS ni token ligado a un certificado. El país guarda en su base sólo el SHA-256 de cada secreto y lo consulta en cada solicitud.
+
+- **Rotar** emite otra credencial; la anterior vale durante un solapamiento de 0 a 168 horas. Las entregas no se cortan.
+- **Revocar** rige desde la solicitud siguiente, sin reiniciar el país. Una credencial que dejó de valer nunca vuelve a valer.
+- **Abrir una época** deja entregar a una sola copia de una sucursal restaurada en otro equipo.
+- **Rechazos.** Toda credencial que no vale recibe el mismo 401, sin decir por qué. Si la base no responde, la respuesta es 503 y la sucursal reintenta.
+- **Después de restaurar la base del país** puede volver a valer una credencial que se revocó después del respaldo: la guía de operación dice qué repetir antes de arrancar la API.
+
+Lo administra quien tiene la cuenta propietaria, con `database.js`. Se activa con `COUNTRY_API_DELIVERY_AUTH=registry`; QA sigue con la lista.
+
 Los tiempos de token, rotación, propagación y tolerancia offline requieren aprobación de seguridad y operaciones por alcance; este contrato no inventa valores. Las pruebas registran el límite acordado y rechazan credenciales fuera de él. Certificados fiscales y credenciales de pago tienen ciclos de vida propios; no se distribuyen como una credencial genérica de puesto.
 
 ## Operación durante una caída de WAN
