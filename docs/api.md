@@ -90,6 +90,16 @@ Para el cliente conectado, `BRANCH_API_CORS_ORIGINS` admite únicamente orígene
 
 Estas variables corresponden a `branch-api`. `country-api` usa el prefijo `COUNTRY_API_` para las mismas opciones HTTP, con puerto predeterminado 3001. Los workers consumen `NODE_ENV`, su nivel de log (`BRANCH_SYNC_WORKER_LOG_LEVEL` o `ERP_WORKER_LOG_LEVEL`) y las opciones de reporte de errores descritas abajo; no configuran listener HTTP, CORS ni OpenAPI.
 
+### Secretos por archivo
+
+Cada variable que contiene un secreto admite también `NOMBRE_FILE`, con la ruta absoluta de un archivo que guarda el valor (TASK-1497). El proceso lo lee una vez, al arrancar y antes de validar la configuración; un cambio del archivo rige desde el próximo arranque. El valor queda sólo en memoria: no aparece en la inspección del contenedor ni lo heredan los procesos hijos.
+
+- **Quién puede leerlo.** Sólo la cuenta del proceso: modo `600` en Linux; en Windows, una ACL que nombra únicamente a esa cuenta.
+- **Una sola forma.** Declarar `NOMBRE` y `NOMBRE_FILE` a la vez impide arrancar, igual que un archivo ausente, vacío, con permisos abiertos o que no es texto UTF-8. El registro nombra la variable y la causa, nunca la ruta ni el contenido.
+- **Rotación.** Se reemplaza el archivo y se reinicia el proceso.
+
+La lista de variables por proceso y las causas de rechazo están en la [guía del runtime del backend](https://github.com/developer-implementos/pos-platform/blob/c5dbf4342/libs/shared/backend/runtime/README.md#secretos-por-archivo). QA sigue entregando sus secretos por valor.
+
 ## Endpoints
 
 | Método y ruta           | Responsabilidad                                        |
