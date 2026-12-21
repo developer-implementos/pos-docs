@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "reviewedOn": "2026-12-16",
+  "reviewedOn": "2026-12-20",
   "repository": "https://github.com/developer-implementos/pos-docs",
-  "revision": "a3f77270cde9740362dcf6eadcd86bcb3a3ecb41",
+  "revision": "35c35a74c9ad592364ba8d11f84174c29bef267e",
   "sourceStatus": "Fuentes documentales verificadas en la revisión indicada; F01 incluye administración POS y entregables técnicamente verificados. F02 incluye cobro combinado y protocolo de dispositivos técnicamente verificados, junto con persistencia fiscal y host .NET/SQLite; no habilita proveedores operativos ni drivers físicos. La aceptación manual y la habilitación productiva se mantienen separadas.",
   "roadmapStatus": "Propuesta de secuencia para acordar con producto, operaciones y desarrollo. Sin fechas comprometidas.",
   "inputs": [
@@ -76,7 +76,7 @@
     },
     {
       "path": "docs/decisions/job-processing.md",
-      "sha256": "1ff2e46f6ca0707f4a5dc9678db20f2140eabf6022574cd8d9b9f6f077d7f879"
+      "sha256": "e246cd25d681f500cf1e9a87d92a308f2f7e91e95da50edf2321eee6a8533997"
     },
     {
       "path": "docs/investigacion-mensajeria-pos.md",
