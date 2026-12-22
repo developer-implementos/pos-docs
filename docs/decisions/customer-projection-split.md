@@ -40,9 +40,9 @@ Una caja puede registrar una solicitud de cambio de un cliente mientras el impor
 
 ### Un RUT que pasa de un cliente a otro
 
-El RUT y el código de origen pertenecen a un solo cliente. Cuando el archivo los pasa de un cliente a otro, el importador publica primero y juntos a los clientes del intercambio, aunque estén en porciones distintas. Una venta nunca encuentra ese RUT en dos clientes ni en ninguno, y espera a que se escriban: hasta 1 000 clientes por transacción, y más solo cuando todos dependen entre sí.
+El RUT y el código de origen pertenecen a un solo cliente. Cuando el archivo los pasa de un cliente a otro, el importador publica primero y juntos a los clientes del intercambio, aunque estén en porciones distintas. Una venta nunca encuentra ese RUT en dos clientes ni en ninguno, y espera a que se escriban: hasta 1 000 clientes por transacción, o hasta 5 000 si dependen entre sí.
 
-Si su dueño actual no lo cede, porque tiene una solicitud pendiente o cambió después de la validación, quien lo recibe conserva su versión hasta el archivo siguiente. El recibo cuenta a esos clientes y los demás se aplican.
+Si su dueño actual no lo cede, porque tiene una solicitud pendiente o cambió después de la validación, quien lo recibe conserva su versión hasta el archivo siguiente. Lo mismo pasa cuando más de 5 000 clientes dependen entre sí. El recibo cuenta a esos clientes y los demás se aplican.
 
 Antes de escribir nada, el archivo se comprueba entero: esquema, forma canónica, hash, sucursal, reglas de cada cliente y unicidad. Antes de aplicar, se valida contra la proyección activa (secuencia, regresión y conflictos). Un archivo inválido o rechazado no cambia ningún cliente.
 
