@@ -215,6 +215,8 @@ Esta sección describe la implementación integrada en `main` de POS Platform ha
 
 Cada sufijo lleva el prefijo del proceso: `BRANCH_API_`, `COUNTRY_API_`, `BRANCH_SYNC_WORKER_` o `ERP_WORKER_`. Por ejemplo, `BRANCH_API_SENTRY_ENABLED=false` y `BRANCH_API_SENTRY_DSN=` mantienen deshabilitado el reporter de sucursal. El ambiente se obtiene de `NODE_ENV` y la identidad del servicio la fija la aplicación.
 
+**DSN con TLS.** Todo DSN debe usar `https:`, en cualquier `NODE_ENV` y aunque Sentry esté desactivado ([TASK-1341](https://github.com/developer-implementos/pos-platform/pull/1360), revisión [`ea75db9`](https://github.com/developer-implementos/pos-platform/commit/ea75db948337081ea0575d65a757ea2c3ab1fb0f)). `http:` se admite sólo hacia un colector del mismo equipo: `localhost`, `127.0.0.1` o `[::1]`. La regla incluye el DSN del relay de clientes. Con otro valor el proceso no arranca, y el error nombra la variable sin repetir el DSN. El cliente se conecta directamente al host del DSN e ignora el proxy del entorno ([TASK-1361](https://github.com/developer-implementos/pos-platform/pull/1375), revisión [`95a5e0a`](https://github.com/developer-implementos/pos-platform/commit/95a5e0a195315e8a4593981d11bf875e136f727a)).
+
 La captura ocurre una vez en fronteras explícitas: errores HTTP 5xx inesperados, fallos al crear o iniciar la aplicación después de validar su configuración y errores al inspeccionar el contexto del worker. No se reportan errores de validación/cliente ni el 503 esperado de readiness. Los argumentos de comando inválidos y los fallos anteriores a disponer de configuración válida se registran localmente; no dependen de un cliente Sentry todavía no configurado. Los workers siguen sin procesar jobs. No hay captura global de toda excepción del proceso, trazas distribuidas, profiling, replay ni exportación automática de logs.
 
 El reporter construye un evento mínimo y `beforeSend` vuelve a limitar sus campos. Conserva códigos técnicos propios, fase, servicio, ambiente, release opcional, identificadores UUID de solicitud/correlación y estado HTTP cuando correspondan. Conserva hasta 40 frames de error, reducidos al nombre base del archivo y sus números de línea/columna. No envía el mensaje original de la excepción, stack bruto, rutas completas, URL, query, cuerpos, cabeceras, cookies, usuario, breadcrumbs ni objetos arbitrarios en `extra` o `contexts`.
@@ -340,6 +342,25 @@ También incluye spans, replays y logs, que esta base no usa. Esta guía recomie
 - **Monitores.** Reservar el monitor uptime para la readiness pública de un servicio desplegado, cuando exista. El monitor cron no se usa mientras los workers no programen trabajos.
 
 Traces, session replay, logs y métricas siguen deshabilitados. Profiling y Seer no forman parte del plan gratuito. Habilitar cualquiera de ellos requiere el requisito y la revisión de privacidad de F05-06 y F05-09: un replay de caja contendría clientes, montos y medios de pago.
+
+## Reglas de alerta
+
+`branch-api` ([TASK-1082](https://github.com/developer-implementos/pos-platform/pull/1093), revisión [`50fc832`](https://github.com/developer-implementos/pos-platform/commit/50fc832828cd9a5e9ed431cdecd23da6ad8e00e8)) y `branch-sync-worker` ([TASK-1381](https://github.com/developer-implementos/pos-platform/pull/1391), revisión [`c4a463d`](https://github.com/developer-implementos/pos-platform/commit/c4a463d740bd29c68acbb7504431a586e5485e6a)) evalúan reglas propias sobre su estado técnico. `country-api` y `erp-worker` usan el mismo evaluador con sus catálogos. **La evaluación está apagada por defecto**: cada proceso la enciende con `<PREFIJO>_ALERTS_ENABLED=true`.
+
+Cada regla tiene un identificador, una versión, una severidad, un umbral con el tiempo que debe mantenerse, un runbook (la guía con el diagnóstico y las acciones) y un propietario. El propietario es un equipo o un turno de guardia, nunca una dirección personal, y sale de `<PREFIJO>_ALERTS_OWNER`; sin configurar, la alerta dice `owner-not-assigned`. Los umbrales son provisionales: mientras Operaciones no los apruebe, cada alerta dice `policy-not-approved`.
+
+| Proceso | Qué vigila |
+| --- | --- |
+| `branch-api` | Base de datos caída, último respaldo verificado antiguo, eventos sin entregar al país, reintentando, en cuarentena o retenidos detrás de una, pagos de resultado incierto y certificado propio por vencer |
+| `branch-sync-worker run` | Entrega al país y descarga comercial fallando, y vencimiento del certificado que presenta el país |
+| Ambos | Reloj desfasado respecto de PostgreSQL, poco espacio en los discos que se configuren y escrituras que la base rechaza por falta de almacenamiento |
+
+- **Cómo se lee.** `alert.opened` abre la alerta y enlaza su runbook. `alert.resolved` la cierra sólo cuando una lectura correcta comprueba la recuperación. `alert.signal.unavailable` avisa que no se pudo leer la señal: no abre ni cierra nada, y no significa que todo esté bien.
+- **Pagos inciertos.** Recuperar la base, la red o el proveedor no cierra esa alerta. Se cierra cuando una lectura correcta ya no encuentra pagos ni compensaciones de resultado incierto. Cada uno se consulta y concilia; nunca se repite el cobro.
+- **Dónde quedan.** En el registro del proceso y en la base de la sucursal, donde continúan después de un reinicio ([TASK-1571](https://github.com/developer-implementos/pos-platform/pull/1586), revisión [`3ae5c86`](https://github.com/developer-implementos/pos-platform/commit/3ae5c866fe09cb6c4702e4d9dc9105633a48e503)). La sucursal no tiene pantalla para verlas y ningún proceso las envía por correo ni a un servicio de guardia: alguien debe revisarlas.
+- **Antes de encenderlas.** Un valor inválido impide arrancar. Encenderlas agrega conexiones a la base de la sucursal, así que hay que revisar antes el límite de conexiones del rol de cada proceso.
+
+El [índice de runbooks](https://github.com/developer-implementos/pos-platform/blob/0ef04251868d03c865e8bc5d4733784f28b4c959/tools/observability/runbooks/README.md) tiene la versión vigente de cada regla, su guía y la configuración. Aprobar los umbrales, nombrar propietarios y elegir un canal de aviso siguen pendientes en [F05-06](/guide/roadmap/phase-05/#work-f05-06).
 
 ## Verificación
 
