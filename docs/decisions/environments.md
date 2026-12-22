@@ -1,6 +1,6 @@
 # ADR-22 · Ambientes QA y producción con despliegue manual
 
-**Estado:** decisión del responsable del producto del 17-11-2026, en implementación en [TASK-402](https://github.com/developer-implementos/pos-platform/issues/402), con la PR [pos-platform#408](https://github.com/developer-implementos/pos-platform/pull/408) en revisión. No acredita operación productiva, aceptación de QA ni el cierre de una fase.
+**Estado:** decisión del responsable del producto del 17-11-2026, implementada en [TASK-402](https://github.com/developer-implementos/pos-platform/issues/402) e integrada en `main` el 17-11-2026 con [pos-platform#408](https://github.com/developer-implementos/pos-platform/pull/408). No acredita operación productiva, aceptación de QA ni el cierre de una fase.
 
 **Decisión:** POS Platform tiene dos ambientes desplegados: QA y producción. Ambos ejecutan el mismo artefacto por el mismo camino; los distinguen solo la configuración y los datos. QA vive on-prem, en el servidor del QA del legacy, y se despliega a mano desde GitHub Actions con una versión contenida en `main`.
 
@@ -27,13 +27,14 @@ QA ejecuta el mismo artefacto y el mismo camino que producción:
 
 Las diferencias entre ambientes son solo de configuración (origen, certificados, secretos y cajas aprovisionadas) y de datos. QA no tiene un modo propio ni atajos de prueba.
 
-Como consecuencia, ningún ambiente usa el perfil de laboratorio ni la demo. El [ADR-25](single-operational-mode.md) extiende ese modo único al desarrollo local y a la CI y retira ambos del producto en [TASK-406](https://github.com/developer-implementos/pos-platform/issues/406), en revisión: hasta que se integre, siguen en el código y en las guías de F01.
+Como consecuencia, ningún ambiente usa el perfil de laboratorio ni la demo. El [ADR-25](single-operational-mode.md) extendió ese modo único al desarrollo local y a la CI, y [TASK-406](https://github.com/developer-implementos/pos-platform/issues/406) retiró ambos del producto.
 
 ## Datos de QA
 
 - QA no contiene datos personales reales.
-- Los datos comerciales llegarán por la misma puerta de carga que producción ([TASK-404](https://github.com/developer-implementos/pos-platform/issues/404)): el comando `import-commercial` de `branch-api`, que carga un archivo `commercial-publication-v1` y está [en revisión](/guide/architecture/master-data-publication/#carga-desde-archivo-en-la-sucursal) en [pos-platform#417](https://github.com/developer-implementos/pos-platform/pull/417), sin integrar. Los extraerá del QA del legacy un extractor que anonimiza a los clientes ([TASK-405](https://github.com/developer-implementos/pos-platform/issues/405)), conforme a la Ley 21.719 de protección de datos personales, vigente desde el 1-12-2026.
-- Hasta que ambas se integren y se cargue una publicación, QA tiene sucursal, cajas y usuarios, pero no catálogo ni precios, y cotizar responde `SOURCE_UNAVAILABLE`.
+- Los datos comerciales entran por las mismas puertas que en producción. Los extrae del QA del legacy un extractor que anonimiza a los clientes ([TASK-405](https://github.com/developer-implementos/pos-platform/issues/405)), conforme a la Ley 21.719 de protección de datos personales, vigente desde el 1-12-2026.
+- La primera carga usó el comando [`import-commercial`](/guide/architecture/master-data-publication/#carga-desde-archivo-en-la-sucursal) de `branch-api`, que recibe un archivo `commercial-publication-v1` ([TASK-404](https://github.com/developer-implementos/pos-platform/issues/404)). Desde diciembre, el país prepara y publica la siguiente sin intervención ([TASK-1174](https://github.com/developer-implementos/pos-platform/issues/1174)).
+- Un ambiente sin una publicación cargada tiene sucursal, cajas y usuarios, pero no catálogo ni precios, y cotizar responde `SOURCE_UNAVAILABLE`.
 
 ## Topología de QA
 
@@ -80,7 +81,7 @@ Reglas del despliegue:
   - **Qué hace el servidor.** Antes de construir, migrar o reiniciar, compara esa declaración con lo instalado. Si un archivo difiere, falta o sobra, se niega, nombra solo las rutas y pide preparar el servidor desde esa versión.
   - **Qué no cambia.** La versión trae la expectativa, nunca los archivos, así que la llave sigue sin poder instalar nada.
   - **Por qué.** El 19-11-2026, sin esa comparación, una versión se desplegó en verde con el `compose` de otra.
-  - **Estado.** Lo implementa [TASK-444](https://github.com/developer-implementos/pos-platform/issues/444), en revisión en la rama `work/task-444-deriva-servidor` del producto (`e2d765a`).
+  - **Estado.** Lo implementó [TASK-444](https://github.com/developer-implementos/pos-platform/issues/444), integrada en `main` el 19-11-2026 con [pos-platform#449](https://github.com/developer-implementos/pos-platform/pull/449).
 
 ## Riesgos aceptados
 
@@ -97,7 +98,7 @@ Este repositorio es público: la descripción, el alcance y las mitigaciones de 
 - Los clientes de escritorio y móvil del [ADR-14](native-clients.md) se entregan con sus propios artefactos; este ADR no cambia esa entrega.
 - El cliente web es el [ADR-21](web-client.md).
 - El acceso sigue el [ADR-23](device-activation.md), integrado en `main` con TASK-412: jefatura abre el cliente web, elige «Activar este equipo» con el usuario y la contraseña inicial del administrador, elige su caja web, inicia sesión y cambia la contraseña inicial. Los archivos de registro de caja que generaba la preparación del servidor ya no se usan para el login.
-- Con el [ADR-24](email-sign-in.md), en revisión en TASK-416, la preparación del servidor exige `--admin-email` y `--admin-name`, sin valores por defecto, y jefatura entra con el correo. El primer equipo web se activa con la cuenta del administrador; los demás, con un código de un solo uso generado desde **Equipos de las cajas**. Si ningún administrador puede entrar, quien tiene la credencial propietaria del servidor emite una contraseña de un solo uso con `deploy recover-admin`. Un ambiente aprovisionado antes de TASK-416 se reinicia y se aprovisiona de nuevo.
+- Con el [ADR-24](email-sign-in.md), integrado en `main` con TASK-416, la preparación del servidor exige `--admin-email` y `--admin-name`, sin valores por defecto, y jefatura entra con el correo. El primer equipo web se activa con la cuenta del administrador; los demás, con un código de un solo uso generado desde **Equipos de las cajas**. Si ningún administrador puede entrar, quien tiene la credencial propietaria del servidor emite una contraseña de un solo uso con `deploy recover-admin`. Un ambiente aprovisionado antes de TASK-416 se reinicia y se aprovisiona de nuevo.
 - Producción y sus anillos pertenecen a [F06-03](/guide/roadmap/phase-06/#work-f06-03).
 
 ## Verificación
