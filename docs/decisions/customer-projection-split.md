@@ -1,6 +1,6 @@
 # ADR-27 · Proyección de clientes separada de la publicación comercial
 
-**Estado:** decisión del 19-11-2026, implementada en [TASK-431](https://github.com/developer-implementos/pos-platform/issues/431) e integrada en `main` el 19-11-2026 con [pos-platform#440](https://github.com/developer-implementos/pos-platform/pull/440) ([`3561274`](https://github.com/developer-implementos/pos-platform/commit/3561274a)), después de la del [ADR-26](price-book-rows.md). El responsable del producto delegó la elección del formato en la recomendación medida. No acredita una carga en QA, homologación ni aceptación.
+**Estado:** decisión del 19-11-2026, implementada en [TASK-431](https://github.com/developer-implementos/pos-platform/issues/431) e integrada en `main` el 19-11-2026 con [pos-platform#440](https://github.com/developer-implementos/pos-platform/pull/440) ([`3561274`](https://github.com/developer-implementos/pos-platform/commit/3561274a)), después de la del [ADR-26](price-book-rows.md). El responsable del producto delegó la elección del formato en la recomendación medida. Desde [TASK-1524](https://github.com/developer-implementos/pos-platform/issues/1524) la venta ya no espera a que los clientes se escriban, y desde [TASK-1617](https://github.com/developer-implementos/pos-platform/issues/1617) un RUT puede pasar de un cliente a otro. No acredita una carga en QA, homologación ni aceptación.
 
 **Decisión:** con el volumen de una sucursal real, los clientes dejan de viajar dentro de la publicación comercial:
 
@@ -20,12 +20,29 @@ Se consideró también separar la publicación en un manifiesto con partes. Acot
 
 ## Por qué los clientes se aplican por porciones
 
-Los clientes ya son una proyección con versión y secuencia propias: nunca se borran, cambian solo con una versión mayor y el escritor de proyección existente los aplica de a uno. Aplicarlos por porciones de 500 mantiene esa semántica:
+Los clientes ya son una proyección con versión y secuencia propias: nunca se borran y cambian solo con una versión mayor. Aplicarlos por porciones mantiene esa semántica:
 
 - cada cliente cambia entero;
-- la venta espera solo la porción en curso;
 - el puntero de la proyección se mueve en la última transacción, y solo hacia adelante;
-- una carga interrumpida se reanuda desde la porción siguiente.
+- una carga interrumpida se reanuda desde la primera porción sin aplicar.
+
+### Qué espera la venta
+
+El archivo trae a todos los clientes del país, y casi ninguno cambió desde el anterior. El importador compara las porciones con los clientes vigentes sin detener ninguna venta y escribe solo los nuevos y los que traen una versión mayor, hasta 5 000 por transacción. Pide el bloqueo que comparte con la venta al final de esa transacción, con las filas ya escritas. Por eso la venta espera a que el cambio se haga visible, no a que los clientes se comparen o se escriban:
+
+- un archivo sin cambios la detiene una vez, para mover el puntero;
+- uno con hasta 4 000 cambios, también una vez;
+- uno que cambia a todos, una vez por cada 5 000 clientes.
+
+Antes de pedir el bloqueo, lo escrito llega al disco. Al confirmar, la venta no espera a que un disco lento guarde miles de filas.
+
+Una caja puede registrar una solicitud de cambio de un cliente mientras el importador escribe. El importador lo comprueba antes de confirmar: si llegó una, deshace lo escrito y repite hasta 1 000 de esos clientes con la venta detenida desde el principio, para que otra solicitud no los deshaga de nuevo. Así la carga termina aunque las cajas registren solicitudes sin pausa. El cliente de cada solicitud conserva su versión hasta que el país la responda.
+
+### Un RUT que pasa de un cliente a otro
+
+El RUT y el código de origen pertenecen a un solo cliente. Cuando el archivo los pasa de un cliente a otro, el importador publica primero y juntos a los clientes del intercambio, aunque estén en porciones distintas. Una venta nunca encuentra ese RUT en dos clientes ni en ninguno.
+
+Si su dueño actual no lo cede, porque tiene una solicitud pendiente o cambió después de la validación, quien lo recibe conserva su versión hasta el archivo siguiente. El recibo cuenta a esos clientes y los demás se aplican.
 
 Antes de escribir nada, el archivo se comprueba entero: esquema, forma canónica, hash, sucursal, reglas de cada cliente y unicidad. Antes de aplicar, se valida contra la proyección activa (secuencia, regresión y conflictos). Un archivo inválido o rechazado no cambia ningún cliente.
 
@@ -59,6 +76,8 @@ Pruebas de integración del producto contra PostgreSQL real. Comprueban que:
 - una publicación v2 se activa sin tocar la proyección de clientes;
 - un archivo de clientes adulterado, con duplicados, no canónico o de otra sucursal se rechaza sin escribir nada;
 - la proyección se aplica por porciones, recupera su recibo y se reanuda tras una interrupción;
+- la venta no espera mientras los clientes se comparan o se escriben;
+- un RUT que pasa de un cliente a otro cambia en los dos a la vez;
 - una secuencia vieja se rechaza sin cambiar clientes;
 - el staging no es legible por el rol de ejecución.
 
