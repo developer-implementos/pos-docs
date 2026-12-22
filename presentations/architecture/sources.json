@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "reviewedOn": "2026-12-21",
+  "reviewedOn": "2026-12-22",
   "repository": "https://github.com/developer-implementos/pos-docs",
-  "revision": "15601782cce7a8cf50c483115e920ea6e77f1ca1",
+  "revision": "327c8b6c789bf862c4842361447d24f6d0dc40e1",
   "sourceStatus": "Fuentes documentales verificadas en la revisión indicada; F01 incluye administración POS y entregables técnicamente verificados. F02 incluye cobro combinado y protocolo de dispositivos técnicamente verificados, junto con persistencia fiscal y host .NET/SQLite; no habilita proveedores operativos ni drivers físicos. La aceptación manual y la habilitación productiva se mantienen separadas.",
   "roadmapStatus": "Propuesta de secuencia para acordar con producto, operaciones y desarrollo. Sin fechas comprometidas.",
   "inputs": [
@@ -40,7 +40,7 @@
     },
     {
       "path": "docs/contracts/master-data-publication.md",
-      "sha256": "4b3e0d11ad9c463e7f7c39ba3f930b35c89c54fe0edf28a0c83943698ae2f228"
+      "sha256": "06c78b22035ef3ad66016f116d1fe44a6ad04ec00873b85c3052eced6c33f5b9"
     },
     {
       "path": "docs/contracts/identity-and-trust.md",
@@ -64,7 +64,7 @@
     },
     {
       "path": "docs/decisions/native-clients.md",
-      "sha256": "9fe30078ca1fd25cd8e4c85cea743e3c3fa09c5af6075dbc77b83fc50a5aa850"
+      "sha256": "45945ee154d168fbfc9f9afb85aba4d043a9b24d26390517508fbe81b3e6b9b2"
     },
     {
       "path": "apps/starlight/src/data/monorepo-catalog.json",
