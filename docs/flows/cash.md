@@ -10,6 +10,16 @@ La [operación de caja](/guide/operations/cash-management/) conserva la separaci
 
 El [cierre del lote del terminal](/guide/implementation/phase-2/#cierre-del-lote-del-terminal) no cierra el turno ni registra movimientos de caja. Si el cierre de caja debe exigirlo, advertirlo o ignorarlo es la pregunta [Q-55](/project/questions/#q-55). El [redondeo legal del efectivo](/guide/architecture/cash-rounding/) tampoco se aplica todavía a los movimientos de caja.
 
+## Custodia, turno ajeno y conciliación
+
+- **Entregar el efectivo a custodia** ([TASK-1072](https://github.com/developer-implementos/pos-platform/pull/1084), revisión [`3a7a9dc`](https://github.com/developer-implementos/pos-platform/commit/3a7a9dc9e51c8e095bf29dd8478df6f4f6f0793a)). «Mi caja» muestra, en un cierre que no necesitó aprobación o que ya fue aprobado, el efectivo declarado, el entregado y el que falta entregar. Quien operó o cerró el turno lo entrega a otra persona de la sucursal, con monto, motivo y referencia. Quien entrega responde por ese efectivo hasta que quien recibe acusa recibo con su propia sesión. «Custodia de efectivo» lista las entregas de la caja que siguen abiertas y quién responde por cada una. Sólo una tercera persona las cierra: confirma el depósito con su referencia bancaria o, antes del acuse, anula la entrega con un motivo. Un depósito fallido o rechazado mantiene la obligación.
+- **Cerrar el turno de otra persona** (la misma tarea). En «Turnos de la sucursal», un supervisor de esa caja cierra un turno abierto ajeno con sus credenciales, un motivo y un testigo que no es el titular ni él. El efectivo se cuenta sin ver el esperado; si hay una diferencia, la pantalla pide el motivo. El turno sigue a nombre de su titular. El testigo queda registrado, pero no se autentica. Si el cierre queda pendiente de aprobación, la decide otro supervisor.
+- **Conciliar las ventas de un turno** ([TASK-1073](https://github.com/developer-implementos/pos-platform/pull/1085), revisión [`02ea724`](https://github.com/developer-implementos/pos-platform/commit/02ea72402f3318337b0a1b1b6b529fcefeba7bb8)). «Conciliar» muestra cada venta confirmada hasta un corte, con sus estados comercial, de pago, fiscal y de entrega al país lado a lado. Cada estado es el que registró su responsable y ninguno se deduce de otro. «No visible» indica que falta el permiso para leerlo o que el dato no está disponible.
+
+Si un cierre ajeno o una acción de custodia queda sin respuesta, se reintenta desde la misma pantalla: envía la misma operación, no otra.
+
+**Límites.** La custodia está apagada hasta que la política de cierre de la sucursal la habilite, y cubre efectivo, no cheques. Sus reglas y las del cierre ajeno son provisionales mientras sigan abiertas [Q-115](/project/questions/#q-115) y [Q-116](/project/questions/#q-116). La conciliación es una consulta de hasta 500 ventas por turno: no corrige diferencias ni decide cuáles impiden cerrar, y «Resuelto» en la entrega significa recibido por el país, no por el ERP. La evidencia son pruebas con datos sintéticos; no acredita aceptación ni uso en producción.
+
 ## Dónde trabajar y comprobar
 
 | Fuente | Qué revisar |
@@ -17,6 +27,9 @@ El [cierre del lote del terminal](/guide/implementation/phase-2/#cierre-del-lote
 | [Contratos del POS](/guide/api/pos-platform/) | Operaciones efectivamente exportadas del contexto de caja |
 | [Controlador de caja](https://github.com/developer-implementos/pos-platform/blob/98f8987bfa8764ab77f6a55a7686f2ed7884d541/libs/backend/cash/src/api/cash.controller.ts) | Apertura y consulta del turno en la revisión inspeccionada |
 | [Identidad y caja con PostgreSQL](https://github.com/developer-implementos/pos-platform/blob/98f8987bfa8764ab77f6a55a7686f2ed7884d541/apps/branch-api/integration/identity-cash.test.ts) | Persistencia, ámbito y autorización |
+| [Reglas de la custodia](https://github.com/developer-implementos/pos-platform/blob/0ef04251868d03c865e8bc5d4733784f28b4c959/odd/tasks/cash-custody.md) | Estados de una entrega y quién puede avanzar cada uno |
+| [Cierre de un turno ajeno](https://github.com/developer-implementos/pos-platform/blob/0ef04251868d03c865e8bc5d4733784f28b4c959/libs/backend/cash/README.md#cierre-de-un-turno-ajeno-traspaso-y-conteo-por-denominación-task-761) | Testigo, traspaso, conteo por denominación y rechazos |
+| [Conciliación de un turno](https://github.com/developer-implementos/pos-platform/blob/0ef04251868d03c865e8bc5d4733784f28b4c959/libs/backend/reporting/README.md#conciliación-de-un-turno-task-1073) | Permisos por columna, corte y límites |
 | [Jornada de tienda](/guide/roadmap/phase-04/) | Entregables y criterios de movimientos, cierre y conciliación |
 
 Ante pérdida de LAN o del servidor local, consultar [recuperación](recovery.md). La continuidad sin Internet presupone que la LAN y la autoridad de sucursal siguen disponibles.
