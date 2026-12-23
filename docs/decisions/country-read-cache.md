@@ -14,7 +14,7 @@ La arquitectura deja la caché de país como opcional y pide, antes de adoptarla
 
 ## Qué se midió
 
-El escenario `country-console-reads` de `tools/load` pide todas las lecturas de la consola a `country-api` construido, por HTTPS, con el país en reposo y con el país recibiendo y aplicando ventas ([informe](https://github.com/developer-implementos/pos-platform/blob/4a49f604a957884959e131804c31d85140fdb762/tools/load/reports/2026-12-23-country-api-console-reads-90e893b.md)).
+El escenario `country-console-reads` de `tools/load` pide todas las lecturas de la consola a `country-api` construido, por HTTPS, con el país en reposo y con el país recibiendo y aplicando ventas ([informe](https://github.com/developer-implementos/pos-platform/blob/c9843098b4140314a2ee2a5db80abbb489340a8c/tools/load/reports/2026-12-23-country-api-console-reads-90e893b.md)).
 
 **El volumen es un supuesto, porque negocio no aprobó uno:** 40 sucursales, 5 cajas por sucursal, 40 ventas y un error por caja y día, y 30 días. Son 8 000 ventas diarias, 257 760 eventos recibidos y 6 000 errores de los equipos. El equipo es una estación de trabajo, sin los límites de CPU y memoria de QA.
 
