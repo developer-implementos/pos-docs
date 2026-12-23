@@ -11,6 +11,13 @@ Los cambios de herramientas, pruebas y CI no aparecen aquí; quedan en el [regis
 
 Este archivo lo escribe [release-please](https://github.com/googleapis/release-please) desde los títulos de los PR, y cada versión queda como [release en GitHub](https://github.com/developer-implementos/pos-docs/releases). Para recibir un aviso por versión, usa *Watch → Custom → Releases* en el repositorio. No se edita a mano: cómo se escribe una buena entrada está en la [guía de versiones](tools/release/README.md).
 
+## [0.11.38](https://github.com/developer-implementos/pos-docs/compare/v0.11.37...v0.11.38) (2026-12-23)
+
+
+### Contenido actualizado
+
+* **decisions:** [TASK-1524] ADR-27 explica qué espera la venta mientras se aplican los clientes ([#252](https://github.com/developer-implementos/pos-docs/issues/252)) ([2b1ec87](https://github.com/developer-implementos/pos-docs/commit/2b1ec87687bab8df992ebe259e6f3b83abad7e62))
+
 ## [0.11.37](https://github.com/developer-implementos/pos-docs/compare/v0.11.36...v0.11.37) (2026-12-22)
 
 
