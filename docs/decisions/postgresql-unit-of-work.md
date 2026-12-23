@@ -16,7 +16,8 @@ La sucursal conserva la autoridad transaccional en PostgreSQL. La base de país 
 | `libs/shared/backend/persistence` | Conexión PostgreSQL, unidad de trabajo, migraciones, comprobación de esquema y registro durable de comandos |
 | `libs/backend/<context>/infrastructure` | SQL y repositorios del contexto dueño de los datos |
 | `libs/backend/<context>/application` | Casos de uso y coordinación mediante puertos públicos |
-| `apps/branch-api` y `apps/country-api` | Composición, manifiesto de migraciones y privilegios de su base |
+| `libs/backend/branch-database` y `libs/backend/country-database` | La lista ordenada de las migraciones de cada base y sus sumas SHA-256. No se conectan ni conceden permisos |
+| `apps/branch-api` y `apps/country-api` | Composición, comandos que migran su base y privilegios que conceden |
 | `libs/shared/backend/testing` | Bases y roles sintéticos aislados para pruebas reales de PostgreSQL |
 
 Los repositorios que intervienen en un caso de uso reciben la misma capacidad transaccional. No abren transacciones anidadas ni conservan conexiones para usarlas después. El callback sólo puede consultar mediante esa capacidad mientras está vigente. Con `pg`, todas las sentencias de una transacción deben usar el mismo cliente adquirido del pool. [Documentación de node-postgres](https://node-postgres.com/features/transactions).
@@ -70,6 +71,10 @@ El despliegue ejecuta migraciones con otra credencial. El runtime no crea tablas
 El migrador comprueba orden y SHA-256, adquiere un lock y aplica DDL e historial dentro de una transacción. Una migración publicada no se modifica. No hay auto-sync ni rollback destructivo automático. Si se pierde la conexión, se consulta el historial usando el mismo artefacto antes de decidir el siguiente paso.
 
 `platform.database_realm` fija el ámbito de cada base. Readiness compara el ámbito y el conjunto exacto de migraciones/checksums esperado por el artefacto. Una versión desconocida deja la instancia no disponible; no se presume compatibilidad. La base de país tiene su propia sonda y no obtiene por ello recepción de ventas o integración ERP.
+
+Los workers no tienen sonda. `branch-sync-worker` y `erp-worker` hacen esa misma comprobación una vez, al arrancar y antes de empezar a trabajar, con la sucursal o el país de su propia configuración ([TASK-1525](https://github.com/developer-implementos/pos-platform/issues/1525)). Si la base es otra o de otra versión, registran `application.start.failed` con un código fijo y terminan con 1, sin cambiarla. `erp-worker` sólo la necesita si tiene alguna tarea encendida.
+
+La regla del rol es la misma en las API y en los workers: un login restringido que no sea dueño de la base. No reconoce a qué proceso pertenece ese login.
 
 ## Evidencia necesaria
 

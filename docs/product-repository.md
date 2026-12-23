@@ -64,7 +64,7 @@ pnpm run api:build
 pnpm run api:smoke
 ```
 
-Para comprobar el scaffold completo: `pnpm run backend:check`, `pnpm run backend:smoke` y `pnpm run structure:check`. `pnpm run country:dev` inicia la API de país en el puerto 3001; `pnpm run sync:check` y `pnpm run erp:check` verifican la composición y cierre de los workers sin ejecutar jobs. Consulta todos los [comandos del workspace](monorepo.md#comandos-del-workspace).
+Para comprobar el scaffold completo: `pnpm run backend:check`, `pnpm run backend:smoke` y `pnpm run structure:check`. `pnpm run country:dev` inicia la API de país en el puerto 3001; `pnpm run sync:check` y `pnpm run erp:check` verifican la composición y el cierre de los workers sin base ni jobs (`main.js inspect`). El `main.js check` de cada worker comprueba además su base, igual que el arranque, y termina sin trabajar. Consulta todos los [comandos del workspace](monorepo.md#comandos-del-workspace).
 
 El backend y las librerías puras tienen lint con información de tipos para detectar promesas sin manejar y usos inseguros, además de fronteras Nx verificadas. Las [reglas y su alcance](monorepo.md#reglas-de-código-y-fronteras) distinguen esos controles de los del frontend; no sustituyen pruebas de comportamiento ni los requisitos pendientes de producción.
 
