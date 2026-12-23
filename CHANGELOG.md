@@ -11,6 +11,13 @@ Los cambios de herramientas, pruebas y CI no aparecen aquí; quedan en el [regis
 
 Este archivo lo escribe [release-please](https://github.com/googleapis/release-please) desde los títulos de los PR, y cada versión queda como [release en GitHub](https://github.com/developer-implementos/pos-docs/releases). Para recibir un aviso por versión, usa *Watch → Custom → Releases* en el repositorio. No se edita a mano: cómo se escribe una buena entrada está en la [guía de versiones](tools/release/README.md).
 
+## [0.11.39](https://github.com/developer-implementos/pos-docs/compare/v0.11.38...v0.11.39) (2026-12-23)
+
+
+### Contenido actualizado
+
+* **decisions:** [TASK-1506] ADR-39 propone leer la consola del país sin una caché ([#256](https://github.com/developer-implementos/pos-docs/issues/256)) ([f460c01](https://github.com/developer-implementos/pos-docs/commit/f460c01d0a0dcbaa28aabe0c9d9696860143e1dc))
+
 ## [0.11.38](https://github.com/developer-implementos/pos-docs/compare/v0.11.37...v0.11.38) (2026-12-23)
 
 
