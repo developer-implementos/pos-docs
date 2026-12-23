@@ -165,7 +165,7 @@ Las interfaces de AX, Gira y el sistema peruano siguen por verificar. Los adapta
 
 ## Caché de país opcional
 
-**La caché Redis de país es opcional; su adopción requiere una lectura y un beneficio medidos.** Su consumidor propuesto es `country-api`, para lecturas derivadas y repetidas que toleren una frescura acordada. Antes de incorporar esa caché se identifica una consulta, carga, ahorro medido y dueño operativo. Esta opcionalidad corresponde solo a la caché: Redis exclusivo de trabajos sí forma parte de la decisión BullMQ de país y ERP. El [ADR-18](decisions/job-processing.md) y los [criterios de aceptación](investigacion-mensajeria-pos.md#5-matriz-de-decisión-provisional-por-carga-de-trabajo) definen su recuperación y aislamiento.
+**La caché Redis de país es opcional; su adopción requiere una lectura y un beneficio medidos.** Su consumidor propuesto es `country-api`, para lecturas derivadas y repetidas que toleren una frescura acordada. Antes de incorporar esa caché se identifica una consulta, carga, ahorro medido y dueño operativo. El [ADR-39](decisions/country-read-cache.md) midió las lecturas de la consola y propone no adoptarla por ahora. Esta opcionalidad corresponde solo a la caché: Redis exclusivo de trabajos sí forma parte de la decisión BullMQ de país y ERP. El [ADR-18](decisions/job-processing.md) y los [criterios de aceptación](investigacion-mensajeria-pos.md#5-matriz-de-decisión-provisional-por-carga-de-trabajo) definen su recuperación y aislamiento.
 
 | Contrato de caché propuesto | Regla |
 | --- | --- |

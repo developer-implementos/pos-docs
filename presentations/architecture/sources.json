@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "reviewedOn": "2026-12-22",
+  "reviewedOn": "2026-12-23",
   "repository": "https://github.com/developer-implementos/pos-docs",
-  "revision": "9b35fae7be665a6523bfc4f1c9b3a5344b15ded3",
+  "revision": "f69bb820d5b9377107ea0a5d4d496d2acc31c26b",
   "sourceStatus": "Fuentes documentales verificadas en la revisión indicada; F01 incluye administración POS y entregables técnicamente verificados. F02 incluye cobro combinado y protocolo de dispositivos técnicamente verificados, junto con persistencia fiscal y host .NET/SQLite; no habilita proveedores operativos ni drivers físicos. La aceptación manual y la habilitación productiva se mantienen separadas.",
   "roadmapStatus": "Propuesta de secuencia para acordar con producto, operaciones y desarrollo. Sin fechas comprometidas.",
   "inputs": [
@@ -12,7 +12,7 @@
     },
     {
       "path": "docs/propuesta-arquitectura.md",
-      "sha256": "f263250fc2058bc2c0d52abf8afe32dab8a5de26f64bffbd7a4c1478466511d4"
+      "sha256": "adf2f1a84fcac7b32e527758a21b5454ab04574587cdf85b6e510fd00447e782"
     },
     {
       "path": "docs/implementation-plan.md",
@@ -36,7 +36,7 @@
     },
     {
       "path": "docs/c4-arquitectura-propuesta.md",
-      "sha256": "0d29c91f4e05cd3c7fc0a7f336139a52131e5e1d5e76ddec661e145aef4849aa"
+      "sha256": "4b7e2a406c28aded1607268953b8f03eb2c564d081de1e520ce11e7787c66ced"
     },
     {
       "path": "docs/contracts/master-data-publication.md",
