@@ -73,9 +73,10 @@ El responsable del producto aprueba los despliegues; hoy es la única persona en
 
 Reglas del despliegue:
 
-- **Nunca informa un éxito falso.** Si un paso falla, el ambiente queda detenido y el workflow termina en rojo.
+- **Nunca informa un éxito falso.** Si un paso falla, lo que depende de él queda detenido y el workflow termina en rojo.
 - **La API se detiene durante el despliegue,** entre 30 s y 1 min, porque su manifiesto de esquema es exacto y dos versiones no conviven.
-- **La base solo avanza.** Volver atrás es desplegar un SHA anterior mientras su esquema siga siendo compatible; si no lo es, se corrige hacia delante o se reinicia el ambiente.
+- **La base solo avanza.** Volver atrás es desplegar un SHA anterior mientras su esquema siga siendo compatible; si no lo es, se corrige hacia delante o se reinicia el ambiente. Una versión anterior a una migración ya aplicada no arranca, tampoco sus workers.
+- **Un worker no trabaja sobre la base de otra versión** ([TASK-1525](https://github.com/developer-implementos/pos-platform/issues/1525)). Antes de reemplazar cada worker, el despliegue corre la misma comprobación que el worker hace al arrancar, con la versión que va a arrancar. Si no pasa, sigue con lo que no depende de ese worker, termina en rojo y dice qué quedó detenido y qué falta desplegar.
 - **Una versión no corre con los archivos del servidor de otra.**
   - **Qué declara la versión.** El contenido (SHA-256) y el modo de cada archivo que instala la preparación del servidor: `compose`, recetas de imagen, configuración de nginx y de PostgreSQL y scripts.
   - **Qué hace el servidor.** Antes de construir, migrar o reiniciar, compara esa declaración con lo instalado. Si un archivo difiere, falta o sobra, se niega, nombra solo las rutas y pide preparar el servidor desde esa versión.

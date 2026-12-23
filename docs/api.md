@@ -52,7 +52,7 @@ El campo `service` de `GET /api/v1`, logs y eventos Sentry de sucursal identific
 
 ## Organización del runtime
 
-La fábrica compone módulos y permite crear el servidor sin abrir un puerto para probarlo con Fastify. El arranque agrega escucha y cierre. `shared/backend/runtime` concentra configuración, HTTP/OpenAPI, logging, errores, sondas y ciclo de vida; `shared/backend/persistence` implementa conexiones y unidad de trabajo. Cada app conserva su identidad y manifiesto de migraciones.
+La fábrica compone módulos y permite crear el servidor sin abrir un puerto para probarlo con Fastify. El arranque agrega escucha y cierre. `shared/backend/runtime` concentra configuración, HTTP/OpenAPI, logging, errores, sondas y ciclo de vida; `shared/backend/persistence` implementa conexiones y unidad de trabajo. Cada app conserva su identidad. Las migraciones de cada base se declaran una sola vez, en `libs/backend/branch-database` o `libs/backend/country-database`, y su API las aplica.
 
 Las librerías de `libs/backend` separan contratos, aplicación, dominio, infraestructura y adaptación HTTP donde existen esas responsabilidades. Las colaboraciones entre contextos usan contratos públicos; las apps componen sus adaptadores. La operación en efectivo coordina venta, caja y registro durable con la misma transacción. Los módulos de fases posteriores no devuelven éxitos comerciales ficticios.
 
@@ -116,7 +116,7 @@ curl --cacert <certificado-local> https://127.0.0.1:3333/health/ready
 
 El puerto 3333 es el predeterminado del ambiente local; `<certificado-local>` es el certificado de loopback que `local:provision` deja en `tmp/local/`.
 
-Readiness de sucursal y país consulta su PostgreSQL correspondiente. Un esquema o ámbito incompatible impide declarar disponibilidad. La sonda no acredita ERP, dispositivos, pagos, permisos del operador o caja abierta; esas condiciones se validan en el caso de uso.
+Readiness de sucursal y país consulta su PostgreSQL correspondiente. Un esquema o ámbito incompatible impide declarar disponibilidad. Los workers, que no tienen sonda, comprueban lo mismo [al arrancar](decisions/postgresql-unit-of-work.md#migraciones-y-privilegios). La sonda no acredita ERP, dispositivos, pagos, permisos del operador o caja abierta; esas condiciones se validan en el caso de uso.
 
 Los clientes conectados usan la readiness de `branch-api` como sonda de su conexión con la sucursal ([TASK-457](https://github.com/developer-implementos/pos-platform/issues/457)), sin agregar carga mientras el tráfico real basta:
 
@@ -379,7 +379,7 @@ El smoke del artefacto lo instala fuera del monorepo con `pnpm install --prod --
 
 El job `api` de CI ejecuta `backend:check`, `structure:check` y `backend:smoke`, separado de los jobs del frontend y escritorio. Cubre las cuatro aplicaciones backend y sus librerías; los comandos `api:*` siguen disponibles para trabajar solo sobre `branch-api`.
 
-Para abarcar las cuatro aplicaciones backend y sus librerías, usar `pnpm run backend:check`, `pnpm run backend:build` y `pnpm run backend:smoke`. `pnpm run structure:check` verifica las reglas arquitectónicas. La comprobación de cada worker solo acredita su composición y cierre; todavía no hay transporte o jobs de negocio que probar.
+Para abarcar las cuatro aplicaciones backend y sus librerías, usar `pnpm run backend:check`, `pnpm run backend:build` y `pnpm run backend:smoke`. `pnpm run structure:check` verifica las reglas arquitectónicas. De cada worker, ese smoke corre `main.js inspect`, que solo acredita su composición y cierre, sin base. `main.js check` comprueba además su configuración y su base, igual que el arranque, y termina sin trabajar.
 
 La comprobación del artefacto también captura los logs del proceso: exige una sola entrada de finalización por solicitud, correlación compartida entre Nest y HTTP y ausencia de valores sensibles sintéticos enviados en headers, query, cuerpo y rutas desconocidas.
 

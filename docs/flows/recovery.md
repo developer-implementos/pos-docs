@@ -17,6 +17,7 @@ La recuperación depende de qué se perdió. Una respuesta HTTP ausente, un resu
 | Necesito consultar al proveedor el resultado del pago o documento original | [Consulta explícita del efecto original](/guide/implementation/phase-2/#consulta-explícita-del-efecto-original): disponibilidad, autorización y recuperación de la misma solicitud |
 | Necesito retirar una reserva de compensación que nunca se envió | [Cancelación de una reserva antes del envío](/guide/implementation/phase-2/#cancelación-de-una-reserva-antes-del-envío): decisión local con motivo; no devuelve dinero |
 | El host no recibió el acuse de un resultado | [Trabajo de impresión](printing.md): recuperar evidencia sin repetir efecto |
+| Un worker no arranca después de una actualización | [Un worker que no arranca](https://github.com/developer-implementos/pos-platform/blob/4d578171bbc76b4b44e06838a1170c035de740c3/tools/deploy/README.md#un-worker-que-no-arranca): el `code` de `application.start.failed` dice si la base no es la que el worker espera o si no respondió |
 | Se perdió el servidor o se restauró una copia | [Restauración y retorno controlado](/explore/recovery/) |
 
 ## Evidencia y límites

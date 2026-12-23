@@ -120,6 +120,7 @@ Un tipo monetario sólo pertenece al kernel cuando sus consumidores comparten se
 - El dominio de cada contexto depende únicamente de código puro y, cuando proceda, del kernel acordado. No importa infraestructura técnica, Nest, Angular ni ORM.
 - Aplicación define los puertos; infraestructura los implementa con mecanismos de `shared/backend`. La composición conecta esas piezas.
 - Los contextos colaboran mediante contratos públicos y puertos explícitos; no importan repositorios, tablas ni implementaciones privadas ajenas.
+- `branch-database` y `country-database` declaran el esquema de cada base. Importan las migraciones de los contextos y sólo las consumen los procesos de esa base; ningún contexto, contrato ni cliente depende de ellas.
 - El frontend consume contratos públicos y presentación; no importa bibliotecas de servidor.
 - Las bibliotecas de producción no importan soporte de testing ni proyectos E2E. Las pruebas pueden consumir sus APIs públicas.
 
@@ -129,7 +130,7 @@ Los límites se comprueban mediante tags Nx, restricciones de importación y pru
 
 F01 incorpora usuarios/permisos propios POS para Chile, provisión operativa, PostgreSQL, migraciones y resultados durables de comandos. La entrega de outbox, recepción de país y jobs externos siguen sus fases. Caché, alertas y controles operativos se incorporan con un consumidor, contrato y criterio de aceptación concretos.
 
-La conexión y el ejecutor técnico de transacciones pueden compartirse; las tablas, repositorios y migraciones de ventas siguen perteneciendo a ventas. La escritura comercial y su outbox deben compartir la transacción correspondiente. Una utilidad de reintentos no decide repetir un pago de resultado desconocido: esa política pertenece a pagos.
+La conexión y el ejecutor técnico de transacciones pueden compartirse; las tablas, repositorios y migraciones de ventas siguen perteneciendo a ventas. `libs/backend/branch-database` y `libs/backend/country-database` no son contextos: sólo ordenan esas migraciones en el esquema de cada base. La escritura comercial y su outbox deben compartir la transacción correspondiente. Una utilidad de reintentos no decide repetir un pago de resultado desconocido: esa política pertenece a pagos.
 
 ## Proyectos de pruebas y herramientas
 
@@ -196,15 +197,15 @@ Dos diferencias operativas respecto de npm afectan a cualquier comando que se do
 | `pnpm run local:provision` | Prepara el ambiente local igual que QA: bases, roles, certificado, sucursal, publicación ficticia y activación de la caja |
 | `pnpm run local:api` / `local:country` / `local:client` | Inicia la API de sucursal por HTTPS, la de país o un cliente contra el ambiente local |
 | `pnpm run local:migrate` / `local:check` / `local:remove` | Migra, comprueba o elimina el ambiente local; `remove` exige `--confirm` |
-| `pnpm run sync:check`      | Compone y cierra el contexto del worker de sincronización; no ejecuta jobs       |
-| `pnpm run erp:check`       | Compone y cierra el contexto del worker ERP; no envía operaciones                |
+| `pnpm run sync:check`      | Compone y cierra el contexto del worker de sincronización, sin base; no ejecuta jobs |
+| `pnpm run erp:check`       | Compone y cierra el contexto del worker ERP, sin base; no envía operaciones |
 | `pnpm run backend:check`   | Lint, tipos, pruebas y build de proyectos backend y librerías puras del producto |
 | `pnpm run backend:build`   | Genera los artefactos de las cuatro aplicaciones backend                         |
 | `pnpm run backend:smoke`   | Verifica los cuatro artefactos fuera del monorepo con dependencias de producción |
 | `pnpm run structure:check` | Comprueba las reglas arquitectónicas del scaffold                                |
 | `pnpm run graph`           | Muestra el grafo de proyectos Nx                                                 |
 
-Estos comandos se ejecutan desde **pos-platform**. Los comandos `api:*` trabajan únicamente con `branch-api`. Los checks de workers comprueban composición y cierre; no equivalen a tener un consumidor, calendario o cola funcionando. El [mantenimiento de Starlight](../apps/starlight/README.md) describe los comandos independientes que se ejecutan en POS Docs.
+Estos comandos se ejecutan desde **pos-platform**. Los comandos `api:*` trabajan únicamente con `branch-api`. Los checks de workers comprueban composición y cierre (`main.js inspect`); no equivalen a tener un consumidor, calendario o cola funcionando. El `main.js check` de cada worker comprueba además su base, y es el que corre el despliegue. El [mantenimiento de Starlight](../apps/starlight/README.md) describe los comandos independientes que se ejecutan en POS Docs.
 
 ## Propiedad de datos por contexto
 
@@ -282,7 +283,7 @@ ESLint tiene alcances explícitos; una comprobación sintáctica no se presenta 
 
 Las promesas deben esperarse o manejarse explícitamente: escribir `void` no desactiva la regla. Los tests no deben quedar enfocados u omitidos mediante `only`/`skip`. En backend y librerías puras, `noInlineConfig` impide desactivar reglas con comentarios en el código; las excepciones deben definirse en la configuración central, con alcance preciso y revisión. En el resto del TypeScript, una supresión necesita regla y motivo, y falla si deja de ser necesaria. `@ts-ignore` y `@ts-nocheck` están prohibidos; `@ts-expect-error` exige una descripción de al menos diez caracteres. El bootstrap Angular conserva una excepción acotada para informar un fallo anterior a la inyección mediante `console.error`.
 
-`@nx/enforce-module-boundaries` separa navegador, servidor y librerías puras; también impide que los contextos backend importen otros contextos o que la plataforma técnica dependa de negocio. La app compone módulos. Introducir una futura colaboración requiere definir su contrato y dirección de dependencia; no se habilitan imports internos ni se desactiva el límite por conveniencia. Las pruebas de arquitectura ejercitan la configuración real de ESLint y el grafo Nx.
+`@nx/enforce-module-boundaries` separa navegador, servidor y librerías puras; también impide que los contextos backend importen otros contextos o que la plataforma técnica dependa de negocio. La app compone módulos. El tag `type:database` identifica las dos bibliotecas de esquema: sólo una aplicación de servidor puede importarlas, y una de sucursal no puede importar la del país ni al revés. Introducir una futura colaboración requiere definir su contrato y dirección de dependencia; no se habilitan imports internos ni se desactiva el límite por conveniencia. Las pruebas de arquitectura ejercitan la configuración real de ESLint y el grafo Nx.
 
 `pnpm run lint` comprueba aplicaciones y librerías; `pnpm run backend:check` incluye los targets de lint del backend. El análisis estático no prueba autorización, atomicidad, privacidad de cualquier texto arbitrario ni corrección comercial; esas garantías requieren contratos y pruebas del comportamiento implementado.
 
