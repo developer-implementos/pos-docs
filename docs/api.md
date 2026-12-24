@@ -351,17 +351,18 @@ Cada regla tiene un identificador, una versión, una severidad, un umbral con el
 
 | Proceso | Qué vigila |
 | --- | --- |
-| `branch-api` | Base de datos caída, último respaldo verificado antiguo, eventos sin entregar al país, reintentando, en cuarentena o retenidos detrás de una, pagos de resultado incierto y certificado propio por vencer |
+| `branch-api` | Base de datos caída, último respaldo verificado antiguo, eventos sin entregar al país, reintentando, en cuarentena o retenidos detrás de una, pagos de resultado incierto, certificado propio por vencer y un `branch-sync-worker` que dejó de evaluar sus alertas |
 | `branch-sync-worker run` | Entrega al país y descarga comercial fallando, y vencimiento del certificado que presenta el país |
 | Ambos | Reloj desfasado respecto de PostgreSQL, poco espacio en los discos que se configuren y escrituras que la base rechaza por falta de almacenamiento |
 
 - **Cómo se lee.** `alert.opened` abre la alerta y enlaza su runbook. `alert.resolved` la cierra sólo cuando una lectura correcta ya no encuentra la condición de la regla. `alert.signal.unavailable` avisa que no se pudo leer la señal: no abre ni cierra nada, y no significa que todo esté bien.
 - **Cuarentena.** La condición de esa regla es que un evento haya entrado en cuarentena en los últimos 60 minutos: que la alerta se cierre no significa que el evento se haya liberado. El total sigue visible en «Sincronización» de la consola de operaciones.
 - **Pagos inciertos.** Recuperar la base, la red o el proveedor no cierra esa alerta. Se cierra cuando una lectura correcta ya no encuentra pagos ni compensaciones de resultado incierto. Cada uno se consulta y concilia; nunca se repite el cobro.
+- **Un worker que no corre.** Un proceso detenido no puede avisar, porque sus reglas las evalúa él mismo. Lo avisa la API de su misma base ([TASK-1633](https://github.com/developer-implementos/pos-platform/pull/1679), revisión [`57812a6`](https://github.com/developer-implementos/pos-platform/commit/57812a67f181c7b74b92a3cbd1448d97d25d27ca)): `branch-api` por `branch-sync-worker` y `country-api` por `erp-worker`, unos 15 minutos después de su última evaluación. Hacen falta las alertas encendidas en los dos procesos; si además se detuvo la API, no avisa nadie.
 - **Dónde quedan.** En el registro del proceso y en la base de la sucursal, donde continúan después de un reinicio ([TASK-1571](https://github.com/developer-implementos/pos-platform/pull/1586), revisión [`3ae5c86`](https://github.com/developer-implementos/pos-platform/commit/3ae5c866fe09cb6c4702e4d9dc9105633a48e503)). La sucursal no tiene pantalla para verlas y ningún proceso las envía por correo ni a un servicio de guardia: alguien debe revisarlas.
 - **Antes de encenderlas.** Un valor inválido impide arrancar. Encenderlas agrega conexiones a la base de la sucursal, así que hay que revisar antes el límite de conexiones del rol de cada proceso.
 
-El [índice de runbooks](https://github.com/developer-implementos/pos-platform/blob/0ef04251868d03c865e8bc5d4733784f28b4c959/tools/observability/runbooks/README.md) tiene la versión vigente de cada regla, su guía y la configuración. Aprobar los umbrales, nombrar propietarios y elegir un canal de aviso siguen pendientes en [F05-06](/guide/roadmap/phase-05/#work-f05-06).
+El [índice de runbooks](https://github.com/developer-implementos/pos-platform/blob/57812a67f181c7b74b92a3cbd1448d97d25d27ca/tools/observability/runbooks/README.md) tiene la versión vigente de cada regla, su guía y la configuración. Aprobar los umbrales, nombrar propietarios y elegir un canal de aviso siguen pendientes en [F05-06](/guide/roadmap/phase-05/#work-f05-06).
 
 ## Verificación
 
