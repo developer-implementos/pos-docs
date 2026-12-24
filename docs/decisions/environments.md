@@ -64,7 +64,7 @@ El workflow `Deploy` del producto se despacha a mano. Quien despacha elige:
 | Job | Dónde corre | Qué hace | Qué no puede hacer |
 | --- | --- | --- | --- |
 | `authorize` | Fleet propio | Va primero y sin `if` de job, porque un job omitido arrastra a los que dependen de él. Valida contra una lista escrita en el workflow a quien despacha y a quien re-ejecuta, que se despacha desde `main` y que el SHA está contenido en `main`. | Cambiar la lista sin una PR. |
-| `build` | Fleet propio, sin environment | Compila los artefactos de las apps elegidas. | Leer secretos o usar Docker. |
+| `build` | Fleet propio, sin environment | Compila los artefactos de las apps elegidas y arma el paquete, con la huella de cada archivo y un manifiesto que lo describe. | Leer secretos o usar Docker. |
 | `deploy` | Environment `qa`, solo desde `main` | Envía los artefactos al servidor con una llave SSH cuyo `authorized_keys` fuerza el comando de despliegue. | Abrir una consola o ejecutar otro comando. |
 
 El servidor construye las imágenes con las recetas que instaló su preparación desde `main`. Quien tenga la llave puede enviar artefactos, pero no reemplazar esas recetas ni los scripts del servidor. Los secretos del ambiente (contraseñas SQL, llaves TLS y contraseña inicial del administrador) se generan en el servidor y se quedan en él: no pasan por GitHub ni por los registros.
@@ -75,7 +75,7 @@ Reglas del despliegue:
 
 - **Nunca informa un éxito falso.** Si un paso falla, lo que depende de él queda detenido y el workflow termina en rojo.
 - **La API se detiene durante el despliegue,** entre 30 s y 1 min, porque su manifiesto de esquema es exacto y dos versiones no conviven.
-- **La base solo avanza.** Volver atrás es desplegar un SHA anterior mientras su esquema siga siendo compatible; si no lo es, se corrige hacia delante o se reinicia el ambiente. Una versión anterior a una migración ya aplicada no arranca, tampoco sus workers.
+- **La base solo avanza.** Volver atrás es desplegar un SHA anterior mientras su esquema siga siendo compatible; si no lo es, el servidor rechaza esa versión sin detener nada, y se corrige hacia delante o se reinicia el ambiente. Una versión anterior a una migración ya aplicada no arranca, tampoco sus workers.
 - **Un worker no trabaja sobre la base de otra versión** ([TASK-1525](https://github.com/developer-implementos/pos-platform/issues/1525)). Antes de reemplazar cada worker, el despliegue corre la misma comprobación que el worker hace al arrancar, con la versión que va a arrancar. Si no pasa, sigue con lo que no depende de ese worker, termina en rojo y dice qué quedó detenido y qué falta desplegar.
 - **Una versión no corre con los archivos del servidor de otra.**
   - **Qué declara la versión.** El contenido (SHA-256) y el modo de cada archivo que instala la preparación del servidor: `compose`, recetas de imagen, configuración de nginx y de PostgreSQL y scripts.
@@ -83,6 +83,12 @@ Reglas del despliegue:
   - **Qué no cambia.** La versión trae la expectativa, nunca los archivos, así que la llave sigue sin poder instalar nada.
   - **Por qué.** El 19-11-2026, sin esa comparación, una versión se desplegó en verde con el `compose` de otra.
   - **Estado.** Lo implementó [TASK-444](https://github.com/developer-implementos/pos-platform/issues/444), integrada en `main` el 19-11-2026 con [pos-platform#449](https://github.com/developer-implementos/pos-platform/pull/449).
+- **El paquete se comprueba antes de tocar lo que corre.**
+  - **Qué declara el paquete.** El SHA-256 de cada archivo que trae y un manifiesto generado al compilar: la versión del producto, el commit y, por app, su huella, el Node o el navegador que la corre, sus dependencias, el esquema de base que exige y los contratos que admite. Todo sale de fuentes que ya existen, y el mismo commit con las mismas opciones da los mismos bytes.
+  - **Qué hace el servidor.** Rechaza, antes de construir, un paquete alterado, incompleto, de otra versión, de otras apps o para otro Node. Después construye las imágenes y, con todo todavía en marcha, la versión nueva lee en solo lectura cada base que va a migrar y dice si puede partir de ella. Si no puede, también se rechaza.
+  - **Qué deja.** Un rechazo no detiene, migra ni reemplaza nada: nombra el motivo y qué hacer. Una instalación guarda el manifiesto de cada app, y el estado del ambiente muestra su versión, su huella y su esquema.
+  - **Qué no dice.** No está firmado: descubre un paquete dañado o mezclado, no quién lo hizo. La firma y la custodia de su clave siguen pendientes en [F05-01](/guide/roadmap/phase-05/#work-f05-01).
+  - **Estado.** Lo implementó [TASK-1616](https://github.com/developer-implementos/pos-platform/issues/1616), integrada en `main` el 24-12-2026 con [pos-platform#1672](https://github.com/developer-implementos/pos-platform/pull/1672), [pos-platform#1673](https://github.com/developer-implementos/pos-platform/pull/1673) y [pos-platform#1674](https://github.com/developer-implementos/pos-platform/pull/1674). Rige en QA desde el primer despliegue posterior, que antes prepara el servidor con esa versión.
 
 ## Riesgos aceptados
 

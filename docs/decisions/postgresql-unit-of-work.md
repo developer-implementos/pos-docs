@@ -72,6 +72,8 @@ La base de la sucursal usa una extensión, `pg_trgm`, para buscar clientes por u
 
 El migrador comprueba orden y SHA-256, adquiere un lock y aplica DDL e historial dentro de una transacción. Una migración publicada no se modifica. No hay auto-sync ni rollback destructivo automático. Si se pierde la conexión, se consulta el historial usando el mismo artefacto antes de decidir el siguiente paso.
 
+Antes de detener la versión vigente, la nueva pregunta a la base instalada si puede partir de ella, con `database.js check-upgrade` ([TASK-1616](https://github.com/developer-implementos/pos-platform/issues/1616)). Comprueba que lo aplicado sea el comienzo exacto de su propia lista de migraciones, que el ámbito sea el suyo y que no quede una restauración sin verificar. Usa el rol de ejecución en una transacción de solo lectura y no espera al migrador, que conserva la última palabra con la cuenta propietaria.
+
 `platform.database_realm` fija el ámbito de cada base. Readiness compara el ámbito y el conjunto exacto de migraciones/checksums esperado por el artefacto. Una versión desconocida deja la instancia no disponible; no se presume compatibilidad. La base de país tiene su propia sonda y no obtiene por ello recepción de ventas o integración ERP.
 
 Los workers no tienen sonda. `branch-sync-worker` y `erp-worker` hacen esa misma comprobación una vez, al arrancar y antes de empezar a trabajar, con la sucursal o el país de su propia configuración ([TASK-1525](https://github.com/developer-implementos/pos-platform/issues/1525)). Si la base es otra o de otra versión, registran `application.start.failed` con un código fijo y terminan con 1, sin cambiarla. `erp-worker` sólo la necesita si tiene alguna tarea encendida.
