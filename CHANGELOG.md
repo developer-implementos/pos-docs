@@ -11,6 +11,13 @@ Los cambios de herramientas, pruebas y CI no aparecen aquí; quedan en el [regis
 
 Este archivo lo escribe [release-please](https://github.com/googleapis/release-please) desde los títulos de los PR, y cada versión queda como [release en GitHub](https://github.com/developer-implementos/pos-docs/releases). Para recibir un aviso por versión, usa *Watch → Custom → Releases* en el repositorio. No se edita a mano: cómo se escribe una buena entrada está en la [guía de versiones](tools/release/README.md).
 
+## [0.11.43](https://github.com/developer-implementos/pos-docs/compare/v0.11.42...v0.11.43) (2026-12-24)
+
+
+### Contenido actualizado
+
+* **observability:** [TASK-1633] decir quién avisa cuando un worker deja de correr ([#264](https://github.com/developer-implementos/pos-docs/issues/264)) ([d81e3b9](https://github.com/developer-implementos/pos-docs/commit/d81e3b91e3e69f799d93fd4dee3718b1f22e437b))
+
 ## [0.11.42](https://github.com/developer-implementos/pos-docs/compare/v0.11.41...v0.11.42) (2026-12-24)
 
 
