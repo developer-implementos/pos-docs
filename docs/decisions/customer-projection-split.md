@@ -1,6 +1,6 @@
 # ADR-27 · Proyección de clientes separada de la publicación comercial
 
-**Estado:** decisión del 19-11-2026, implementada en [TASK-431](https://github.com/developer-implementos/pos-platform/issues/431) e integrada en `main` el 19-11-2026 con [pos-platform#440](https://github.com/developer-implementos/pos-platform/pull/440) ([`3561274`](https://github.com/developer-implementos/pos-platform/commit/3561274a)), después de la del [ADR-26](price-book-rows.md). El responsable del producto delegó la elección del formato en la recomendación medida. Desde [TASK-1524](https://github.com/developer-implementos/pos-platform/issues/1524) la venta ya no espera a que los clientes se escriban, y desde [TASK-1617](https://github.com/developer-implementos/pos-platform/issues/1617) un RUT puede pasar de un cliente a otro. No acredita una carga en QA, homologación ni aceptación.
+**Estado:** decisión del 19-11-2026, implementada en [TASK-431](https://github.com/developer-implementos/pos-platform/issues/431) e integrada en `main` el 19-11-2026 con [pos-platform#440](https://github.com/developer-implementos/pos-platform/pull/440) ([`3561274`](https://github.com/developer-implementos/pos-platform/commit/3561274a)), después de la del [ADR-26](price-book-rows.md). El responsable del producto delegó la elección del formato en la recomendación medida. Desde [TASK-1524](https://github.com/developer-implementos/pos-platform/issues/1524) la venta ya no espera a que los clientes se escriban, y desde [TASK-1617](https://github.com/developer-implementos/pos-platform/issues/1617) un RUT puede pasar de un cliente a otro. [TASK-1528](https://github.com/developer-implementos/pos-platform/issues/1528) bajó los topes de las transacciones que detienen la venta. No acredita una carga en QA, homologación ni aceptación.
 
 **Decisión:** con el volumen de una sucursal real, los clientes dejan de viajar dentro de la publicación comercial:
 
@@ -36,13 +36,15 @@ El archivo trae a todos los clientes del país, y casi ninguno cambió desde el 
 
 Antes de pedir el bloqueo, lo escrito llega al disco. Al confirmar, la venta no espera a que un disco lento guarde miles de filas.
 
-Una caja puede registrar una solicitud de cambio de un cliente mientras el importador escribe. El importador lo comprueba antes de confirmar: si llegó una, deshace lo escrito y repite hasta 1 000 de esos clientes con la venta detenida desde el principio, para que otra solicitud no los deshaga de nuevo. Así la carga termina aunque las cajas registren solicitudes sin pausa. El cliente de cada solicitud conserva su versión hasta que el país la responda.
+Una caja puede registrar una solicitud de cambio de un cliente mientras el importador escribe. El importador lo comprueba antes de confirmar: si llegó una, deshace lo escrito y repite hasta 750 de esos clientes con la venta detenida desde el principio, para que otra solicitud no los deshaga de nuevo. Así la carga termina aunque las cajas registren solicitudes sin pausa. El cliente de cada solicitud conserva su versión hasta que el país la responda.
 
 ### Un RUT que pasa de un cliente a otro
 
-El RUT y el código de origen pertenecen a un solo cliente. Cuando el archivo los pasa de un cliente a otro, el importador publica primero y juntos a los clientes del intercambio, aunque estén en porciones distintas. Una venta nunca encuentra ese RUT en dos clientes ni en ninguno, y espera a que se escriban: hasta 1 000 clientes por transacción, o hasta 5 000 si dependen entre sí.
+El RUT y el código de origen pertenecen a un solo cliente. Cuando el archivo los pasa de un cliente a otro, el importador publica primero y juntos a los clientes del intercambio, aunque estén en porciones distintas. Una venta nunca encuentra ese RUT en dos clientes ni en ninguno, y espera a que se escriban: hasta 500 clientes por transacción, o hasta 2 500 si dependen entre sí.
 
-Si su dueño actual no lo cede, porque tiene una solicitud pendiente o cambió después de la validación, quien lo recibe conserva su versión hasta el archivo siguiente. Lo mismo pasa cuando más de 5 000 clientes dependen entre sí. El recibo cuenta a esos clientes y los demás se aplican.
+Si su dueño actual no lo cede, porque tiene una solicitud pendiente o cambió después de la validación, quien lo recibe conserva su versión hasta el archivo siguiente. Lo mismo pasa cuando más de 2 500 clientes dependen entre sí: hay que mover sus claves en dos archivos, el primero con valores libres. El recibo cuenta a esos clientes y los demás se aplican.
+
+Hasta TASK-1528 estos topes eran 1 000 y 5 000. Desde entonces el directorio tiene dos índices para buscar por nombre o documento, y escribir cada cliente cuesta entre dos y cuatro veces más.
 
 Antes de escribir nada, el archivo se comprueba entero: esquema, forma canónica, hash, sucursal, reglas de cada cliente y unicidad. Antes de aplicar, se valida contra la proyección activa (secuencia, regresión y conflictos). Un archivo inválido o rechazado no cambia ningún cliente.
 
