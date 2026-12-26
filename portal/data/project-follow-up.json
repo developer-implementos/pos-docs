@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "source": {
     "repository": "https://github.com/developer-implementos/pos-platform",
-    "revision": "6e0badd33b5acd061955179477eeb45fe2ded25b",
+    "revision": "7cbbe314ddc62dd408b93e87b89b6096fa7744c8",
     "path": "delivery/follow-ups.json",
-    "sha256": "86d6adb3612862d30e124880b42814833d7fff147ac25ae3f859d33de4e77d58"
+    "sha256": "a6066f8ddaefa742e2d10e92973b9a1d5ba877f53dc2bf520bca8a9954f8b182"
   },
   "content": {
     "schemaVersion": 1,
-    "reviewedOn": "2026-12-17",
+    "reviewedOn": "2026-12-23",
     "items": [
       {
         "id": "FOLLOWUP-001",
@@ -519,13 +519,13 @@
           "F05-11"
         ],
         "summary": "Aislar el fleet de CI con runners efímeros y un pool confiable",
-        "impact": "Con la CI en el fleet propio por decisión de #161, sus agentes no son efímeros: un job de cualquier rama puede dejar estado en disco para el siguiente, y PR policy pasa a compartir ese pool hasta que exista uno confiable, con token de lectura y sin secretos, aunque un runner comprometido podría falsear su resultado. De los cuatro agentes del fleet, sólo los dos del host principal tienen Docker, que exigen api y clients, los checks obligatorios que levantan PostgreSQL como servicio; clients necesita además las bibliotecas de Chromium. Los otros dos están en un segundo host, sin Docker, y no toman esos jobs: si el host principal cae, esperan en cola. Sin máquinas nuevas por decisión del responsable (ADR-0006 D3), esa falta de continuidad es un riesgo aceptado. F01-05 se verificó con la política ejecutada desde la base confiable en runners alojados, y su revalidación contra la configuración vigente es una tarea separada. F05-11 exige procedencia, integridad y permisos acotados del pipeline, que dependen de este aislamiento.",
+        "impact": "Con la CI en el fleet propio por decisión de #161, sus agentes no son efímeros: un job de cualquier rama puede dejar estado en disco para el siguiente, y PR policy pasa a compartir ese pool hasta que exista uno confiable, con token de lectura y sin secretos, aunque un runner comprometido podría falsear su resultado. Los jobs que levantan PostgreSQL como servicio, api y los recorridos de navegador, exigen Docker y capacidad alta, que hoy sólo tienen los agentes de un host y los de una estación de trabajo: si ese host cae con la estación apagada, esperan en cola. clients y los jobs livianos corren en varios hosts. Sin máquinas nuevas por decisión del responsable (ADR-0006 D3), esa falta de continuidad es un riesgo aceptado. F01-05 se verificó con la política ejecutada desde la base confiable en runners alojados, y su revalidación contra la configuración vigente es una tarea separada. F05-11 exige procedencia, integridad y permisos acotados del pipeline, que dependen de este aislamiento.",
         "impactScope": "technical",
         "nextAction": "Ejecutar cada job en un entorno nuevo —contenedor o VM que se crea y se descarta, con el runner registrado como efímero o JIT dentro—, porque volver a registrar un runner efímero sobre el mismo disco conserva su caché y su perfil; crear un pool confiable en una máquina, VM o distribución WSL2 distinta del pool de PR, registrado con --no-default-labels y sólo la etiqueta pos-trusted para que ningún job de una rama pueda caer en él, y declararlo en POS_CI_TRUSTED_RUNS_ON como [\"pos-trusted\"]; y restringir los grupos de runners a los repositorios y workflows que los usan.",
         "requestedFrom": "Administrador de la organización en GitHub y responsable de la infraestructura de CI",
         "owner": null,
         "closureCriteria": "Corrida real de PR policy en el pool confiable leída por runner_name, cada job en un entorno nuevo que se descarta al terminar, con el runner efímero o JIT dentro y grupos de runners restringidos, con evidencia de la configuración. No verifica por sí solo F01-05 ni F05-11.",
-        "reviewedOn": "2026-11-08",
+        "reviewedOn": "2026-12-19",
         "evidence": [
           {
             "url": "https://github.com/developer-implementos/pos-platform/issues/207",
@@ -1126,13 +1126,13 @@
           "F05-09"
         ],
         "summary": "Rehabilitar los adjuntos de transferencias y vouchers sólo cuando exista un escáner de seguridad, deshabilitados por política de forma provisional",
-        "impact": "El 2026-11-21 el responsable del producto adoptó como decisión provisional que la carga de adjuntos de transferencias y vouchers queda deshabilitada por política hasta que exista un escáner de seguridad. Tiene tres salvaguardas: este seguimiento, la issue #565 con los criterios del escáner y una configuración explícita attachments: disabled con una prueba que rechaza adjuntos no escaneados, que entrega una PR separada todavía pendiente. Mientras tanto la evidencia del pago no integrado se registra sin archivo (Q-73 sigue abierta) y F02-06 no puede acreditar la protección del acceso y la retención de comprobantes aportados. La retención de esos archivos depende además de F05-09.",
+        "impact": "El 2026-11-21 el responsable del producto adoptó como decisión provisional que la carga de adjuntos de transferencias y vouchers queda deshabilitada por política hasta que exista un escáner de seguridad. Tiene tres salvaguardas: este seguimiento, la issue #565 con los criterios del escáner y una configuración explícita attachments: disabled con una prueba que rechaza adjuntos no escaneados, integrada en #571. Mientras tanto la evidencia del pago no integrado se registra sin archivo (Q-73 sigue abierta) y F02-06 no puede acreditar la protección del acceso y la retención de comprobantes aportados. La retención de esos archivos depende además de F05-09.",
         "impactScope": "technical",
         "nextAction": "Implementar #565: puerto de escaneo con adaptador real, cuarentena, estados de escaneo, retención alineada con F05-09 y rehabilitación por configuración con pruebas. Hasta entonces, mantener attachments: disabled en todos los ambientes.",
         "requestedFrom": "Responsable del producto, con seguridad y Tesorería como consultados",
         "owner": null,
         "closureCriteria": "#565 cerrada con el escáner, la cuarentena, los estados de escaneo y la retención implementados y probados, y los adjuntos rehabilitados sólo mediante configuración explícita con pruebas que rechazan un adjunto no escaneado o no limpio.",
-        "reviewedOn": "2026-11-21",
+        "reviewedOn": "2026-12-19",
         "evidence": [
           {
             "url": "https://github.com/developer-implementos/pos-platform/issues/566",
@@ -1435,15 +1435,19 @@
         "workPackages": [
           "F03-02"
         ],
-        "summary": "Confirmar la cadencia, el alcance y la vigencia de la publicación comercial del país, y el mecanismo de ejecución elegido provisionalmente",
-        "impact": "TASK-1091 implementa la publicación comercial del país con un ciclo reclamado sobre PostgreSQL en lugar de BullMQ/Redis, desactivada por defecto. La cadencia, qué sucursales reciben cada publicación y cuánto tiempo vale quedaron como configuración sin valores de negocio, y el permiso master-revision.decide sigue provisional mientras Q-142 esté abierta (FOLLOWUP-041). Sin esas decisiones la distribución no puede habilitarse en QA ni en producción.",
+        "summary": "Confirmar la cadencia, el alcance y la vigencia de la publicación comercial del país",
+        "impact": "El ADR-18 fija BullMQ y Redis para el disparo, con PostgreSQL como registro durable. TASK-1519 permite que el calendario del país conviva con el ciclo de TASK-1091. No fija valores de negocio ni habilita la distribución en QA o producción. El permiso master-revision.decide sigue provisional mientras Q-142 esté abierta (FOLLOWUP-041).",
         "impactScope": "operational",
-        "nextAction": "Arquitectura confirma o reemplaza el ciclo sobre PostgreSQL en un ADR; Comercial fija cadencia, alcance y vigencia de las publicaciones; registrar ambas decisiones en la ficha de F03-02.",
-        "requestedFrom": "Arquitectura y Comercial",
+        "nextAction": "Comercial fija cadencia, sucursales destinatarias y vigencia de las publicaciones. Registrar los valores en F03-02 y verificar en QA el disparo del país antes de retirar el ciclo anterior.",
+        "requestedFrom": "Comercial",
         "owner": null,
-        "closureCriteria": "ADR del mecanismo de ejecución publicado en POS Docs y valores de cadencia, alcance y vigencia decididos y trasladados a la ficha y a la configuración de QA.",
-        "reviewedOn": "2026-12-05",
+        "closureCriteria": "Cadencia, alcance y vigencia decididos y trasladados a la ficha y a la configuración de QA, con evidencia del calendario del país.",
+        "reviewedOn": "2026-12-19",
         "evidence": [
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/issues/1519",
+            "label": "TASK-1519: transición del calendario al país con BullMQ y Redis"
+          },
           {
             "url": "https://github.com/developer-implementos/pos-platform/pull/1107",
             "label": "PR #1107: distribución comercial del país (TASK-1091)"
@@ -1509,7 +1513,7 @@
           "F05-02"
         ],
         "summary": "Decidir cómo se retira al controlador anterior del host de periféricos cuando otro equipo lo reemplaza con la misma copia del diario",
-        "impact": "Ningún mecanismo retira al controlador anterior de device-agent entre equipos. Dos hosts con la misma copia del diario, la misma instalación, época y credencial alcanzan ambos branch-api: el permiso de ejecución de un solo uso impide que un mismo trabajo se ejecute dos veces, pero el primero que pide un trabajo nuevo lo ejecuta. La inscripción rechaza cambiar la época de una instalación (DEVICE_ENROLLMENT_CONFLICT) y no existe un comando que deshabilite un controlador ni revoque su credencial. Mientras no se decida, el procedimiento exige detener el host anterior y retirarle la credencial antes de arrancar el reemplazo, y el criterio de F05-02 «El escritor anterior vuelve después de un failover: no admite escrituras ni controla el mismo dispositivo» sigue abierto para el host. TASK-1142 (fd32c1a, PR #1149) lo deja comprobado: con la misma copia del diario, cada host ejecuta un trabajo distinto.",
+        "impact": "Ningún mecanismo retira al controlador anterior de device-agent entre equipos. Dos hosts con la misma copia del diario, la misma instalación, época y credencial alcanzan ambos branch-api: el permiso de ejecución de un solo uso impide que un mismo trabajo se ejecute dos veces, pero el primero que pide un trabajo nuevo lo ejecuta. La inscripción rechaza cambiar la época de una instalación (DEVICE_ENROLLMENT_CONFLICT) y no existe un comando que deshabilite un controlador. Desde TASK-1592 la cuenta propietaria puede revocar una credencial, pero eso no reemplaza al equipo: no abre otra época ni resuelve lo que quedó en su diario. Mientras no se decida, el procedimiento exige detener el host anterior y retirarle la credencial antes de arrancar el reemplazo, y el criterio de F05-02 «El escritor anterior vuelve después de un failover: no admite escrituras ni controla el mismo dispositivo» sigue abierto para el host. TASK-1142 (fd32c1a, PR #1149) lo deja comprobado: con la misma copia del diario, cada host ejecuta un trabajo distinto.",
         "impactScope": "technical",
         "nextAction": "Los responsables de dispositivos y de identidad de equipos deciden cómo se retira al controlador anterior, por ejemplo con una época nueva o con una instalación nueva y la revocación de la credencial anterior; la decisión se registra en la issue de F05-02 y se implementa en una tarea propia con pruebas RED/GREEN.",
         "requestedFrom": "Responsables de dispositivos e identidad de equipos (F05-02)",
@@ -1531,18 +1535,18 @@
       {
         "id": "FOLLOWUP-048",
         "kind": "decision",
-        "state": "open",
+        "state": "resolved",
         "workPackages": [
           "F04-07"
         ],
         "summary": "Decidir si la publicación comercial rechaza los nombres de regla de promoción que el motor de precios reserva para sus propias decisiones",
         "impact": "El esquema de la publicación comercial admite como identificador de una regla de promoción cualquier texto alfanumérico con guiones, incluidos quantity-tier y manual-authorization, que el motor de precios usa como identificadores de sus propias decisiones. Una publicación que use esos nombres produciría decisiones de cotización que no se distinguen de las del motor, y la consulta de ofertas no podría enlazarlas con su oferta. La colisión existe en main; la hizo visible TASK-1141 (3345ff7, PR #1146) al nombrar esos identificadores reservados.",
         "impactScope": "technical",
-        "nextAction": "Comercial y el responsable de precios deciden si el esquema de la publicación rechaza los nombres reservados por el motor o si el motor los cambia por un espacio de nombres propio; la decisión se registra en la issue de F04-07 y se implementa con una prueba que rechace o distinga una regla con un nombre reservado.",
+        "nextAction": "Ninguna en esta decisión: los nombres propios del motor quedan fuera de los que admite una regla publicada.",
         "requestedFrom": "Comercial y responsable de precios (F04-07)",
         "owner": null,
         "closureCriteria": "Decisión registrada en GitHub e implementada: una regla de promoción publicada nunca comparte identificador con una decisión propia del motor, con una prueba que lo demuestre.",
-        "reviewedOn": "2026-12-11",
+        "reviewedOn": "2026-12-19",
         "evidence": [
           {
             "url": "https://github.com/developer-implementos/pos-platform/issues/1141",
@@ -1551,9 +1555,22 @@
           {
             "url": "https://github.com/developer-implementos/pos-platform/issues/55",
             "label": "F04-07: maestros y ofertas con autoridad declarada"
+          },
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/issues/1512",
+            "label": "TASK-1512: nombres propios para las decisiones del motor de precios"
           }
         ],
-        "resolution": null
+        "resolution": {
+          "resolvedOn": "2026-12-19",
+          "summary": "Decisión técnica: el motor nombra sus decisiones con un prefijo que lleva dos puntos (engine:quantity-tier, engine:manual-authorization; la conversión de unidad ya usaba unit:), un carácter que el esquema de las reglas publicadas no admite. Ninguna promoción queda prohibida, así que la decisión no limita a Comercial. Una prueba demuestra que ningún nombre del motor es válido como regla publicada, y otra, que una promoción llamada quantity-tier y un precio por volumen se suman por separado. Las cotizaciones y ventas ya guardadas conservan los nombres con que se calcularon.",
+          "evidence": [
+            {
+              "url": "https://github.com/developer-implementos/pos-platform/issues/1512",
+              "label": "TASK-1512: decisión, alcance y criterio de aceptación"
+            }
+          ]
+        }
       },
       {
         "id": "FOLLOWUP-049",
@@ -1596,18 +1613,22 @@
           "F05-06",
           "F05-07"
         ],
-        "summary": "Decidir si Redis sigue en la arquitectura del piloto o si los criterios que lo exigen se reescriben sin él",
-        "impact": "El producto no usa Redis: no depende de bullmq ni de ioredis, y la publicación comercial del país usa un ciclo reclamado sobre PostgreSQL (TASK-1091). Aun así, F05-05 exige separar Redis de trabajos y que Redis sin capacidad cause backpressure, F05-05 pide además que la red no alcance Redis, F05-06 que su fallo active alertas y F05-07 ensayar Redis perdido. Esos criterios no se pueden acreditar con evidencia del producto: TASK-1280 cubrió el disco lleno y la base caída, pero «Redis sin capacidad» queda sin prueba posible.",
+        "summary": "Definir y verificar el aislamiento, la capacidad, las alertas y la recuperación del Redis de trabajos del piloto",
+        "impact": "El ADR-18 mantiene Redis y BullMQ. TASK-1519 cubre el calendario de país con servidores aislados de prueba. No acredita que la red de sucursales no alcance Redis ni que el piloto tenga capacidad, alertas, respaldo y restauración probados. No sustituye el Redis independiente de la red ERP.",
         "impactScope": "technical",
-        "nextAction": "Que Arquitectura decida si el piloto incorpora Redis para trabajos o si el alcance de F05-05, F05-06 y F05-07 se actualiza, de forma coordinada con el roadmap de POS Docs, para exigir la misma propiedad sobre las colas reclamadas en PostgreSQL.",
+        "nextAction": "Plataforma define el aislamiento y la capacidad por entorno, los umbrales y el destino de las alertas, y el procedimiento de respaldo y restauración. Ensayar saturación y pérdida en un entorno autorizado y registrar evidencias en F05-05, F05-06 y F05-07.",
         "requestedFrom": "Arquitectura y Plataforma",
         "owner": null,
-        "closureCriteria": "La decisión está registrada en POS Docs y las fichas de F05-05, F05-06 y F05-07 piden una evidencia que el producto puede producir.",
-        "reviewedOn": "2026-12-14",
+        "closureCriteria": "Evidencia del aislamiento de red, rechazo recuperable por capacidad, apertura y resolución de alertas, restauración y reconstrucción desde el registro durable sin duplicar efectos.",
+        "reviewedOn": "2026-12-19",
         "evidence": [
           {
+            "url": "https://github.com/developer-implementos/pos-platform/issues/1519",
+            "label": "TASK-1519: primera aplicación del ADR-18 al calendario de país"
+          },
+          {
             "url": "https://github.com/developer-implementos/pos-platform/issues/1280",
-            "label": "TASK-1280: disco lleno con estado observable; Redis no aplica"
+            "label": "TASK-1280: disco lleno con estado observable en PostgreSQL"
           },
           {
             "url": "https://github.com/developer-implementos/pos-platform/issues/1091",
@@ -1705,11 +1726,61 @@
           }
         ],
         "resolution": null
+      },
+      {
+        "id": "FOLLOWUP-054",
+        "kind": "decision",
+        "state": "open",
+        "workPackages": [
+          "F05-11"
+        ],
+        "summary": "Decidir si se aceptan las licencias MPL-2.0, Unicode-3.0 y Zlib de las dependencias nativas del cliente de escritorio",
+        "impact": "El inventario de TASK-512 cubre las crates de Rust que pueden llegar al instalador de Windows. De ellas, 26 llevan licencias que la política provisional no aprobó: cinco con MPL-2.0, copyleft por archivo, 19 con Unicode-3.0 y dos con Zlib. Llegan por Tauri. La verificación las admite por su nombre exacto, marcadas como pendientes, y ninguna licencia se agregó a la lista general. No aparece ninguna licencia GPL, AGPL o LGPL sin alternativa.",
+        "impactScope": "review",
+        "nextAction": "Seguridad y legal revisan las entradas de `pending` en tools/supply-chain/license-policy.json y deciden por cada licencia si se acepta, con qué obligaciones de aviso al distribuir el instalador, o si el componente se reemplaza.",
+        "requestedFrom": "Responsable de Seguridad de F05-11",
+        "owner": null,
+        "closureCriteria": "Decisión registrada para MPL-2.0, Unicode-3.0 y Zlib, y aplicada en la política: la licencia pasa a la lista aprobada o la entrada se retira junto con el componente.",
+        "reviewedOn": "2026-12-22",
+        "evidence": [
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/issues/512",
+            "label": "TASK-512"
+          },
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/issues/70",
+            "label": "F05-11"
+          }
+        ],
+        "resolution": null
+      },
+      {
+        "id": "FOLLOWUP-055",
+        "kind": "question",
+        "state": "open",
+        "workPackages": [
+          "F01-08"
+        ],
+        "summary": "Confirmar que el PostgreSQL de producción de las sucursales admite la extensión pg_trgm",
+        "impact": "La búsqueda de clientes (TASK-1528) usa un índice de trigramas de la extensión pg_trgm, la primera que instala la base de la sucursal. La traen la imagen de PostgreSQL de QA, la de la CI y el instalador oficial de Windows. El servidor de producción todavía no se conoce: si no la admite, la migración falla sin cambiar nada y esa versión no se puede instalar.",
+        "impactScope": "operational",
+        "nextAction": "Preguntar a quien administre el PostgreSQL de producción de las sucursales si trae pg_trgm, si la cuenta dueña de la base tiene CREATE sobre ella y en qué sistema operativo corre. Si le falta el permiso, pedirlo: no conviene que el administrador cree la extensión, porque después traba una restauración. El sistema importa porque las intercalaciones de Windows pueden ordenar de otra forma los nombres con tildes.",
+        "requestedFrom": "Infraestructura",
+        "owner": null,
+        "closureCriteria": "Respuesta registrada para el servidor previsto en producción. No se resuelve por falta de respuesta.",
+        "reviewedOn": "2026-12-23",
+        "evidence": [
+          {
+            "url": "https://github.com/developer-implementos/pos-platform/issues/1528",
+            "label": "TASK-1528: buscar un cliente sin recorrer todo el directorio de la sucursal"
+          }
+        ],
+        "resolution": null
       }
     ]
   },
   "issues": {
-    "observedAt": "2026-12-18T22:24:44.105Z",
+    "observedAt": "2026-12-26T20:57:26.937Z",
     "repository": "https://github.com/developer-implementos/pos-platform",
     "entries": [
       {
@@ -1754,7 +1825,7 @@
           "status:validation"
         ],
         "assignees": [],
-        "updatedAt": "2026-12-14T15:43:33Z"
+        "updatedAt": "2026-12-20T18:18:38Z"
       },
       {
         "code": "F01-05",
@@ -1851,7 +1922,7 @@
           "status:validation"
         ],
         "assignees": [],
-        "updatedAt": "2026-12-14T15:44:13Z"
+        "updatedAt": "2026-12-20T18:18:41Z"
       },
       {
         "code": "F02-01",
@@ -2060,7 +2131,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-12-14T15:45:39Z"
+        "updatedAt": "2026-12-21T01:32:53Z"
       },
       {
         "code": "F03-06",
@@ -2104,7 +2175,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-12-14T15:45:59Z"
+        "updatedAt": "2026-12-21T17:45:48Z"
       },
       {
         "code": "F03-10",
@@ -2247,7 +2318,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-12-14T15:46:58Z"
+        "updatedAt": "2026-12-20T18:18:48Z"
       },
       {
         "code": "F04-11",
@@ -2269,7 +2340,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-12-14T15:47:07Z"
+        "updatedAt": "2026-12-24T05:52:05Z"
       },
       {
         "code": "F05-02",
@@ -2324,7 +2395,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-12-14T15:47:29Z"
+        "updatedAt": "2026-12-20T18:18:52Z"
       },
       {
         "code": "F05-07",
@@ -2357,7 +2428,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-12-14T15:47:45Z"
+        "updatedAt": "2026-12-21T17:45:52Z"
       },
       {
         "code": "F05-10",
@@ -2379,7 +2450,7 @@
           "status:triage"
         ],
         "assignees": [],
-        "updatedAt": "2026-12-14T15:47:53Z"
+        "updatedAt": "2026-12-20T18:18:55Z"
       },
       {
         "code": "F05-12",

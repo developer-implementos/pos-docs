@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "repository": "https://github.com/developer-implementos/pos-platform",
-    "revision": "6e0badd33b5acd061955179477eeb45fe2ded25b",
+    "revision": "7cbbe314ddc62dd408b93e87b89b6096fa7744c8",
     "path": "delivery/planning.json",
     "sha256": "138e28368466769e22f72e172f36e20e467353a0c1a46c53bb7af108bd4463ab"
   },
@@ -280,7 +280,7 @@
     ]
   },
   "issues": {
-    "observedAt": "2026-12-18T22:24:59.873Z",
+    "observedAt": "2026-12-26T20:57:44.843Z",
     "repository": "https://github.com/developer-implementos/pos-platform",
     "entries": [
       {
