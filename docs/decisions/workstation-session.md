@@ -8,7 +8,7 @@
 - [TASK-465](https://github.com/developer-implementos/pos-platform/issues/465): bloqueo por intentos fallidos y desbloqueo por un administrador.
 - [TASK-466](https://github.com/developer-implementos/pos-platform/issues/466): encabezado, «Mi cuenta», ayuda y «Acerca de este equipo».
 
-Después, [TASK-705](https://github.com/developer-implementos/pos-platform/issues/705) agrega el [perfil del equipo](#perfil-del-equipo), para que la bienvenida muestre los nombres vigentes sin iniciar sesión, y [TASK-965](https://github.com/developer-implementos/pos-platform/issues/965), el [menú lateral](#menú-lateral) de la sucursal con su botón «Menú».
+Después, [TASK-705](https://github.com/developer-implementos/pos-platform/issues/705) agrega el [perfil del equipo](#perfil-del-equipo), para que la bienvenida muestre los nombres vigentes sin iniciar sesión, y [TASK-965](https://github.com/developer-implementos/pos-platform/issues/965), el [menú lateral](#menú-lateral) de la sucursal con su botón «Menú». [TASK-1576](https://github.com/developer-implementos/pos-platform/issues/1576) ubica ese marco donde lo tiene la caja actual (ADR-36, propuesta pendiente de aceptación en [developer-implementos/pos-docs#239](https://github.com/developer-implementos/pos-docs/pull/239)): el menú por módulos, la barra superior, el menú de usuario y los nombres de las pantallas. Está implementada en [developer-implementos/pos-platform#1621](https://github.com/developer-implementos/pos-platform/pull/1621), sin integrar en `main`.
 
 Los valores de la política son los **provisionales de QA** que el responsable adoptó el 20-11-2026 a partir de la recomendación de [Q-58](/project/questions/#q-58), hasta que seguridad la decida. Este ADR no acredita la implementación, el despliegue en QA, la homologación ni la aceptación.
 
@@ -229,9 +229,12 @@ De izquierda a derecha:
 1. el logo, que lleva al inicio;
 2. el botón «Menú», en los clientes que tienen [menú lateral](#menú-lateral);
 3. la etiqueta del ambiente, cuando el paquete del cliente la trae;
-4. el lugar del estado, vacío mientras nada requiere atención;
-5. el turno;
-6. el perfil, con «Cerrar sesión» como última entrada de su menú.
+4. en la sucursal, su nombre, con la versión del producto debajo;
+5. el lugar del estado, vacío mientras nada requiere atención;
+6. en la sucursal, «Caja: …» y «Apertura: …»;
+7. el perfil, con el tiempo que falta para el bloqueo bajo el nombre y la salida como última entrada de su menú.
+
+La sucursal sigue la caja actual ([TASK-1576](https://github.com/developer-implementos/pos-platform/issues/1576)): su nombre a la izquierda, la caja y la apertura a la derecha, el contador bajo el nombre y «Salir» al final del menú. La [consola de operaciones](operations-console.md) conserva su encabezado y su «Cerrar sesión».
 
 - **Ambiente.** El sello de compilación del cliente, `client-build.json`, se genera al empaquetar y puede traer una etiqueta, por ejemplo «QA». El cliente la muestra tal cual, con el color de advertencia del preset y en todos los anchos; sin etiqueta no muestra nada. El cliente no tiene lógica por ambiente.
 - **Estado por excepción.** El encabezado no muestra la conexión ni la vigencia de la sesión mientras todo funciona; muestra un único aviso cuando algo requiere a la persona ([TASK-959](https://github.com/developer-implementos/pos-platform/issues/959)). Reemplaza el indicador permanente «Sucursal conectada · Comprobada a las HH:MM» de [TASK-457](https://github.com/developer-implementos/pos-platform/issues/457) y el texto «Sesión hasta 18:30» de TASK-778.
@@ -239,22 +242,44 @@ De izquierda a derecha:
   - **El aviso.** Es una insignia de la biblioteca de componentes (`ui-badge`), con su propio icono y un texto corto, legible sobre el fondo de marca. Por prioridad: «Sin red en este equipo» o «Sucursal no disponible» mientras dura la pérdida; «Bloqueo en m:ss» durante el aviso de inactividad; «Sesión termina en N min» desde 15 min antes del tope y «Sesión termina en m:ss» durante su aviso. Nunca muestra dos a la vez: sin la sucursal tampoco se renueva la sesión, y el aviso global dice qué significa.
   - **Accesibilidad.** El aviso no es un control ni una región viva: anuncian el aviso global de conexión, el diálogo de vencimiento y la región que avisa el tope a los 15 y 5 min. El icono y el texto nombran la causa, así que el color no es la única señal. Bajo 640 px queda el icono, con el texto como nombre accesible. Mientras se muestra, el turno y después el texto del perfil le ceden el ancho.
   - **El detalle, a demanda.** El menú del perfil dice la conexión, con su última comprobación o desde cuándo falta, y cuándo termina la sesión con su día: «Termina hoy a las 18:30», «Termina mañana a las 05:48».
-- **Turno.** Muestra «Turno abierto desde HH:MM» o «Sin turno abierto», solo a quien puede ver la caja.
-- **Perfil.** Muestra un avatar tonal de 32 px, con radio de 8 px y las iniciales, el nombre y, debajo, el rol y la caja. Lleva 12 px de separación horizontal y 2 px entre líneas, según las reglas de diseño de `AGENTS.md`. Por debajo de 800 px queda solo el avatar, en un botón de 44 × 44 px.
+- **Caja y apertura.** Mientras la sesión tiene caja, la barra muestra «Caja: {caja}» con el icono de equipo y, con un turno abierto, «Apertura: {fecha y hora}», en el formato de fecha y hora del producto. Bajo 1100 px, y bajo 1440 px mientras hay un aviso, pasan al menú del perfil, como el nombre de la sucursal.
+- **Contador del bloqueo.** Bajo el nombre de la persona, «Bloqueo en m:ss» cuenta cada segundo hasta el primero de los plazos con que el puesto se bloquea: la inactividad o el tope de la sesión. No cambia cuándo se bloquea. Al llegar a cero bloquea la pantalla y conserva la venta; nunca cierra la sesión ([Q-35](/project/questions/#q-35), [Q-58](/project/questions/#q-58)).
+  - La caja actual dice «Cierre de sesión en»; aquí el texto nombra lo que ocurre.
+  - Es la excepción a la regla del estado por excepción: la caja actual muestra siempre su contador ([TASK-1576](https://github.com/developer-implementos/pos-platform/issues/1576)).
+  - No entra en la etiqueta accesible del perfil, para que un lector de pantalla no lo anuncie cada segundo.
+- **Perfil.** Muestra un avatar tonal de 32 px, con radio de 8 px y las iniciales, el nombre y, debajo, el contador del bloqueo. Lleva 12 px de separación horizontal y 2 px entre líneas, según las reglas de diseño de `AGENTS.md`. Por debajo de 800 px queda solo el avatar, en un botón de 44 × 44 px.
   - Su etiqueta accesible nombra a la persona, su rol, la sucursal y la caja, también en móvil, y no muestra tooltip.
-  - Abre un menú con ese contexto y las entradas «Mi cuenta», «Ayuda», «Acerca de este equipo» y «Bloquear pantalla»; tras un separador, la última es «Cerrar sesión» ([TASK-937](https://github.com/developer-implementos/pos-platform/issues/937)).
+  - Abre un menú que repite siempre el rol, la sucursal y la caja, como la caja actual, con el turno, la conexión y el fin de la sesión.
+  - Sus entradas son «Mi cuenta», «Cambiar contraseña», «Ayuda», «Acerca de este equipo» y «Bloquear pantalla»; tras un separador, la última es «Salir» ([TASK-937](https://github.com/developer-implementos/pos-platform/issues/937), [TASK-1576](https://github.com/developer-implementos/pos-platform/issues/1576)).
+  - «Cambiar contraseña» abre el mismo diálogo de «Mi cuenta», con el mismo permiso.
 - **Encabezado compartido.** El logo, los espacios de cada cliente y el perfil con su menú son el componente `pos-brand-header` de `@pos-platform/ui`. La [consola de operaciones](operations-console.md) usa el mismo encabezado ([TASK-937](https://github.com/developer-implementos/pos-platform/issues/937)). Lo dibuja `ui-app-header` de implementos-ui: la banda de marca, el logo y los 64 px del backoffice de la empresa ([TASK-1178](https://github.com/developer-implementos/pos-platform/issues/1178)).
 - **Identidad visual.** Fondo de marca con el patrón de prime-showcase, Inter e iconos Font Awesome Pro Sharp en cajas de 24 px dentro de botones de 44 px ([iconografía](../iconography.md)). Componentes, tokens y foco son los de implementos-ui, la biblioteca de componentes de la empresa ([ADR-35](component-library.md)): un contorno sólido de 3 px pegado al control.
 
 ### Menú lateral
 
-[TASK-965](https://github.com/developer-implementos/pos-platform/issues/965) devuelve a la sucursal lo que tenía la app maquetada de referencia, retirado con la demo en TASK-406. Rutas, permisos, entradas y nombres de la navegación no cambian. El menú es el componente lateral que la sucursal comparte con la consola de operaciones ([TASK-960](https://github.com/developer-implementos/pos-platform/issues/960)).
+[TASK-965](https://github.com/developer-implementos/pos-platform/issues/965) devuelve a la sucursal lo que tenía la app maquetada de referencia, retirado con la demo en TASK-406. El menú es el componente lateral que la sucursal comparte con la consola de operaciones ([TASK-960](https://github.com/developer-implementos/pos-platform/issues/960)).
+
+- **Módulos.** En la sucursal, el menú lista los módulos de la caja actual, en su orden y con sus nombres, y cada uno abre una página con una tarjeta por pantalla, como hoy ([TASK-1576](https://github.com/developer-implementos/pos-platform/issues/1576)):
+
+  | Módulo | Ruta | Pantallas |
+  | --- | --- | --- |
+  | Punto de Venta | `/pos` | «Abrir Caja» (el tablero de cajas), «Cerrar Caja» («Mi caja»), «Punto de Venta», «Mis ventas», «Custodia de efectivo» y «Ofertas vigentes» |
+  | Reportes | `/reportes` | «Cierre de cajas» y «Seguimiento de operaciones» |
+  | Configuraciones | `/configuraciones` | «Usuarios y accesos», «Roles y permisos», «Equipos», «Auditoría de accesos» y «Acceso de soporte» |
+
+  - Un módulo aparece sólo cuando la sesión puede abrir alguna de sus pantallas. Su página y cada pantalla vuelven a exigir el permiso: abiertas por su dirección, responden «Sin acceso» con su nombre. El menú sólo oculta.
+  - «Cobranzas» y «Nota de Crédito» no aparecen hasta que existan sus pantallas, para no dejar enlaces sin destino.
+  - Mientras se usa una pantalla, la entrada de su módulo queda marcada como el lugar actual.
+  - Con caja, la página «Punto de Venta» se abre dentro del área de la caja, así que pasar por ella entre dos pantallas no descarta la venta en curso.
+  - Las pantallas llevan el nombre de la caja actual: «Punto de Venta», «Mis ventas» y «Cierre de cajas». Si la caja vende o sólo cotiza lo dice el subtítulo de «Punto de Venta». «Cajas de la sucursal» y «Mi caja» conservan su título.
+  - La ubicación de cada pantalla en un módulo es una propuesta para revisar con el responsable.
+- **Consola de operaciones.** Conserva su lista de entradas, sin módulos.
 
 - **Botón «Menú».** Va inmediatamente después del logo y usa el [control animado de la guía de iconografía](../iconography.md#control-animado-del-menú). Es un botón tonal con la cápsula oscura de la banda, la misma del perfil. Tiene `aria-expanded` y `aria-controls`. Bajo 375 px queda solo el icono, en un botón de 44 × 44 px con tooltip.
   - En escritorio oculta y muestra el menú, y la pantalla gana el ancho.
   - Hasta 800 px el menú se abre sobre la pantalla con un fondo. Se cierra con Escape, que devuelve el foco a «Menú», con el fondo o al elegir una entrada.
 - **Entradas.** Cada una lleva su icono de Font Awesome Pro Sharp ([iconografía](../iconography.md)).
-- **Arriba**, la sucursal, la caja y el estado de la conexión. Sin caja elegida dice «Sin caja elegida».
+- **Arriba**, la caja y el estado de la conexión. Sin caja elegida dice «Sin caja elegida». En la sucursal, su nombre está en la barra superior.
 - **Abajo**, la versión del producto que trae el sello de compilación ([TASK-1310](https://github.com/developer-implementos/pos-platform/issues/1310)): `0.2.0` en un release y `0.2.1-dev · 0123456`, con la revisión corta, en cualquier otro build, para que nunca parezca el release. Sin versión en el sello muestra la revisión corta, y sin sello, «Sin sello»: no se inventa un número.
   - **Una sola fuente.** La versión es la de `package.json` en la raíz de POS Platform, que sólo sube release-please en su PR de versión; esa PR la integra una persona cuando el responsable decide publicar.
   - **Reproducible.** La versión de un build depende sólo de su commit: el que subió la versión es el release; cualquier otro lleva la pseudo-versión de Go modules, `X.Y.(Z+1)-0.<fecha UTC del commit>-<12 caracteres del SHA>`, que se ordena después del release y antes del siguiente.
