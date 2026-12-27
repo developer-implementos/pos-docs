@@ -11,6 +11,13 @@ Los cambios de herramientas, pruebas y CI no aparecen aquí; quedan en el [regis
 
 Este archivo lo escribe [release-please](https://github.com/googleapis/release-please) desde los títulos de los PR, y cada versión queda como [release en GitHub](https://github.com/developer-implementos/pos-docs/releases). Para recibir un aviso por versión, usa *Watch → Custom → Releases* en el repositorio. No se edita a mano: cómo se escribe una buena entrada está en la [guía de versiones](tools/release/README.md).
 
+## [0.11.45](https://github.com/developer-implementos/pos-docs/compare/v0.11.44...v0.11.45) (2026-12-27)
+
+
+### Contenido actualizado
+
+* **decisions:** [TASK-1623] actualizar el ADR-39 con las dos lecturas lentas corregidas ([#268](https://github.com/developer-implementos/pos-docs/issues/268)) ([180d68c](https://github.com/developer-implementos/pos-docs/commit/180d68c92389d285ababd998c893cb9d2bd7727c))
+
 ## [0.11.44](https://github.com/developer-implementos/pos-docs/compare/v0.11.43...v0.11.44) (2026-12-27)
 
 
