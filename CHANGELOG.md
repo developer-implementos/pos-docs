@@ -11,6 +11,13 @@ Los cambios de herramientas, pruebas y CI no aparecen aquí; quedan en el [regis
 
 Este archivo lo escribe [release-please](https://github.com/googleapis/release-please) desde los títulos de los PR, y cada versión queda como [release en GitHub](https://github.com/developer-implementos/pos-docs/releases). Para recibir un aviso por versión, usa *Watch → Custom → Releases* en el repositorio. No se edita a mano: cómo se escribe una buena entrada está en la [guía de versiones](tools/release/README.md).
 
+## [0.11.44](https://github.com/developer-implementos/pos-docs/compare/v0.11.43...v0.11.44) (2026-12-27)
+
+
+### Contenido actualizado
+
+* **testing:** [TASK-1704] publicar cuánto demora la venta con la sucursal ocupada ([#266](https://github.com/developer-implementos/pos-docs/issues/266)) ([8c94fb5](https://github.com/developer-implementos/pos-docs/commit/8c94fb5ea0150212a7a55cb3817c2bd7ebb82dd6))
+
 ## [0.11.43](https://github.com/developer-implementos/pos-docs/compare/v0.11.42...v0.11.43) (2026-12-24)
 
 
