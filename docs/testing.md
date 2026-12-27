@@ -31,26 +31,29 @@ Hay [evidencia nativa conservada de `aa373b2`](https://github.com/developer-impl
 | Fronteras arquitectónicas | `tools/eslint` | Reglas de imports y calidad existentes | La organización objetivo requiere comprobar todos sus límites con casos negativos |
 | Artefactos backend | `tools/verify-api-artifact.mjs` | Arranque fuera del workspace con dependencias de producción | No acredita recuperación comercial |
 | Documentación, en POS Docs | `apps/starlight/scripts` | Fuentes, catálogo, build, enlaces, búsqueda y navegador | Se ejecuta en otro repositorio; no acredita funcionamiento del POS |
-| Carga de la sucursal | `tools/load` | Confirmaciones de venta concurrentes y exportación CSV del turno contra `branch-api` y PostgreSQL, con informes fechados por revisión | Hardware de desarrollo; no mide la capacidad del piloto |
+| Carga de la sucursal | `tools/load` | Confirmaciones de venta concurrentes contra `branch-api` y PostgreSQL, solas y mientras la sucursal exporta las ventas del turno, entrega lo atrasado al país o instala una publicación, con informes fechados por revisión | Hardware de desarrollo; no mide la capacidad del piloto |
 | Escritorio Windows | Job manual `windows-desktop` de `native.yml`, en runner alojado | Compilación y empaquetado Tauri de la revisión ejecutada | No es una suite E2E nativa ni prueba instalación, firma o hardware; no corre en cada PR |
 
 El [corte F02](phase-2-payments-documents.md) incorpora `pnpm run device:check` para build, formato y pruebas .NET, y `pnpm run device:interop` para el recorrido entre procesos. Los fixtures comunes validan sobre, resultado, recepción y permiso de ejecución tanto en TypeScript como en C#. La comprobación negativa de TLS ocurre antes de transmitir credenciales; la confianza en la CA efímera sólo existe en el helper de pruebas.
 
 ### Mediciones de carga
 
-El arnés de `tools/load` carga sus datos por las puertas oficiales (`database.js provision`, `activate-checkout`, `import-commercial` y la API de administración), sólo en loopback y con efectivo sin proveedor. Desde [TASK-676](https://github.com/developer-implementos/pos-platform/pull/691), revisión [`c6e2445`](https://github.com/developer-implementos/pos-platform/commit/c6e2445ac29cf5915cf4ac966a9aa54abd946d24), mide además la exportación CSV de «Ventas del turno» mientras otras cajas confirman ventas: algunas sesiones exportan su turno y otras cancelan la descarga a mitad. Cada nivel se mide primero sin exportaciones y después con ellas, en la misma corrida.
+El arnés de `tools/load` carga sus datos por las puertas oficiales (`database.js provision`, `activate-checkout`, `import-commercial` y la API de administración), sólo en loopback y con efectivo sin proveedor. Mide cuánto tarda cada paso de una venta con varias cajas a la vez, primero sin otro trabajo y después, en la misma corrida, mientras la sucursal hace uno de estos: exportar en CSV las ventas del turno, entregar al país lo que se atrasó en una desconexión o instalar una publicación comercial.
 
-El [informe del 23-11-2026](https://github.com/developer-implementos/pos-platform/blob/c6e2445ac29cf5915cf4ac966a9aa54abd946d24/tools/load/reports/2026-11-23-branch-api-export-b98ba9f.md), de 30 minutos sobre `b98ba9f`, registra:
+[TASK-1704](https://github.com/developer-implementos/pos-platform/issues/1704) reúne los cuatro recorridos en una [tabla con sus informes](https://github.com/developer-implementos/pos-platform/blob/5350ae84fd3fcc9f4e50d905d5eb59eb9dc2a713/tools/load/README.md#los-cuatro-recorridos-medidos-en-este-equipo-task-1704). Con 8 cajas vendiendo a la vez:
 
-| Observación | Resultado |
-| --- | --- |
-| Confirmación de venta con 4 cajas (p50/p95/p99) | De 133/160/178 ms sin exportaciones a 160/472/718 ms con ellas |
-| Confirmación de venta con 8 cajas | 396/1002/1349 ms y 292/982/1222 ms: el tramo sin exportaciones ya estaba degradado y la corrida no separa el efecto |
-| Ventas y errores | 4433 de 4433 ventas confirmadas, sin errores en ninguna fase |
-| Exportaciones | Sin respuestas 429 ni transferencias interrumpidas; cada cancelación liberó su cupo y las exportaciones posteriores coinciden con las ventas persistidas |
-| Recursos | Memoria de la API entre 166 y 183 MiB, sin crecimiento por la exportación; ningún bloqueo de PostgreSQL quedó sin conceder |
+| Mientras tanto, la sucursal | Confirmar una venta sin ese trabajo (p50/p95/p99) | Con él | ¿La demora? |
+| --- | --- | --- | --- |
+| No hace otra cosa | 60/80/130 ms | — | — |
+| Exporta las ventas del turno | 47/66/78 ms | 53/85/101 ms | Sí, 19 ms más en el p95, con cuatro sesiones exportando sin pausa |
+| Entrega al país lo atrasado | 56/99/135 ms | 60/88/110 ms | No se distingue del ruido |
+| Instala una publicación comercial | 64/95/116 ms | 56/99/125 ms | Sí mientras la descarga, unos 9 s: 48 ms más en el p95. En las demás etapas, 8 ms o menos |
 
-Se midió en un equipo de desarrollo, con PostgreSQL en una máquina virtual compartida con otras bases, así que la variación entre tramos es alta. Es evidencia para los criterios de medición con exportación de [F05-07](https://github.com/developer-implementos/pos-platform/issues/66) y de exportación sin bloquear la venta de F04-05; no representa la capacidad del piloto ni verifica esos entregables, que necesitan un perfil de carga aprobado y el hardware de su topología.
+- **Ninguna venta se perdió.** Las 12 682 respondidas como confirmadas están guardadas, sin errores.
+- **Nadie esperó un bloqueo de PostgreSQL** en las instantáneas, una por segundo.
+- **Cada venta ocupa entre 34 y 38 KiB** en la base de la sucursal, con sus índices, su auditoría y su salida hacia el país.
+
+Se midió el 24 y el 25 de diciembre de 2026 en un equipo de desarrollo, donde la API, PostgreSQL y el generador comparten la máquina. Es evidencia para los criterios de medición de [F05-07](https://github.com/developer-implementos/pos-platform/issues/66) y de exportación sin bloquear la venta de F04-05. No representa la capacidad del piloto ni verifica esos entregables, que necesitan un perfil de carga aprobado y el hardware de su topología.
 
 ## Proyecto E2E de clientes objetivo
 
