@@ -19,7 +19,8 @@ La recuperación depende de qué se perdió. Una respuesta HTTP ausente, un resu
 | El host no recibió el acuse de un resultado | [Trabajo de impresión](printing.md): recuperar evidencia sin repetir efecto |
 | Un worker no arranca después de una actualización | [Un worker que no arranca](https://github.com/developer-implementos/pos-platform/blob/4d578171bbc76b4b44e06838a1170c035de740c3/tools/deploy/README.md#un-worker-que-no-arranca): el `code` de `application.start.failed` dice si la base no es la que el worker espera o si no respondió |
 | Un worker dejó de correr, o no logra arrancar | [El del país](https://github.com/developer-implementos/pos-platform/blob/57812a67f181c7b74b92a3cbd1448d97d25d27ca/tools/observability/runbooks/country-worker-silent.md) o [el de una sucursal](https://github.com/developer-implementos/pos-platform/blob/57812a67f181c7b74b92a3cbd1448d97d25d27ca/tools/observability/runbooks/branch-worker-silent.md): qué deja de actualizarse, cómo distinguir por qué no corre y qué hacer |
-| Se perdió el servidor o se restauró una copia | [Restauración y retorno controlado](/explore/recovery/) |
+| El país no puede programar la publicación comercial porque su Redis no acepta trabajo | [Redis de los trabajos del país](https://github.com/developer-implementos/pos-platform/blob/760b4afe1cdb00c7cbce4655a5ad51385fc2fdd2/tools/observability/runbooks/country-jobs-redis-unavailable.md): qué sigue funcionando, por qué lo rechaza y qué hacer con cada causa |
+| Se perdió el servidor o se restauró una copia | [Restauración y retorno controlado](/explore/recovery/), y los [pasos para poner en servicio una sucursal restaurada](https://github.com/developer-implementos/pos-platform/blob/86b47f41165bffd348b2a1953686a324a28356fc/tools/database/README.operational.md#poner-en-servicio-una-sucursal-restaurada): qué vuelve solo, qué hay que repetir y qué hay que conciliar |
 
 ## Evidencia y límites
 
