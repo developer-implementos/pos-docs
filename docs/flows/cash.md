@@ -19,10 +19,14 @@ El cajero cierra su turno en «Cerrar Caja» («Mi caja»). La política de cier
   - el «Detalle de efectivo» cuenta de $10 a $20.000, del menor al mayor valor. Cada valor parte en 0, es obligatorio y muestra su total;
   - al lado del conteo, «Total efectivo sistema», «Efectivo ingresado» y «Diferencia efectivo». Si coinciden, la pantalla dice «Los montos coinciden perfectamente»; si no, pide el motivo antes de cerrar;
   - el servidor vuelve a calcular la diferencia al cerrar y registra el conteo antes de decir si cuadra. Toda diferencia exige motivo; sin la aprobación de [TASK-1464](https://github.com/developer-implementos/pos-platform/issues/1464), el cierre queda cerrado con ese motivo.
-- **Política de Chile.** La revisión de ejemplo de POS Platform declara cierre guiado, sin aprobación, tolerancia 0 y las denominaciones de $10 a $20.000. Las denominaciones son un parámetro por país ([Q-66](/project/questions/#q-66)). Una sucursal con la revisión anterior sigue ciega hasta que se publique la nueva, y volver atrás es publicar la revisión anterior.
+- **Voucher manual** ([TASK-1467](https://github.com/developer-implementos/pos-platform/issues/1467), segundo corte). Está implementado en [developer-implementos/pos-platform#1784](https://github.com/developer-implementos/pos-platform/pull/1784), sin integrar en `main`, sobre #1783. Como en la caja actual, el cierre declara el voucher manual con monto y cantidad de pagos; la tarjeta del terminal integrado no se declara:
+  - «Otros medios de pago» aparece antes del motivo con los medios que pide la política. En el cierre guiado los campos parten con lo que registró el turno y la pantalla dice si coincide o cuánto difiere; en el cierre ciego y en el cierre de un turno ajeno parten en 0, sin el esperado;
+  - una diferencia en monto o en cantidad pide el mismo motivo que una diferencia de efectivo, también exigido por la base de datos;
+  - el servidor recalcula lo esperado con los pagos del turno y guarda, por conteo, lo esperado, lo declarado y la diferencia, sin poder modificarlos. Rechaza un medio que la política no pide, uno que falta o uno repetido.
+- **Política de Chile.** La revisión de ejemplo de POS Platform declara cierre guiado, sin aprobación, tolerancia 0, las denominaciones de $10 a $20.000 y, con #1784, el voucher manual como medio declarado. Las denominaciones son un parámetro por país ([Q-66](/project/questions/#q-66)). Una sucursal con la revisión anterior sigue ciega hasta que se publique la nueva, y volver atrás es publicar la revisión anterior.
 - **Cierre ciego.** Sigue construido y apagado por la política: sin denominaciones, pide sólo el total y muestra el esperado después de registrar el conteo.
 
-**Pendiente de #1467** [PENDIENTE]: declarar cada medio de pago con monto y cantidad, y confirmar pago por pago los medios que marque cada caja (N-25 del registro de decisiones del 17-12-2026, que este portal todavía no publica), en Chile los cheques y las transferencias, con la opción de marcar un pago como no recibido. Hasta entonces el cierre declara sólo el efectivo.
+**Pendiente de #1467** [PENDIENTE]: confirmar pago por pago los medios que marque cada caja (N-25 del registro de decisiones del 17-12-2026, que este portal todavía no publica), en Chile los cheques y las transferencias, con la opción de marcar un pago como no recibido. Hasta entonces el cierre declara el efectivo y, con #1784, el voucher manual.
 
 ## Custodia, turno ajeno y conciliación
 
@@ -44,6 +48,7 @@ Si un cierre ajeno o una acción de custodia queda sin respuesta, se reintenta d
 | [Reglas de la custodia](https://github.com/developer-implementos/pos-platform/blob/0ef04251868d03c865e8bc5d4733784f28b4c959/odd/tasks/cash-custody.md) | Estados de una entrega y quién puede avanzar cada uno |
 | [Cierre de un turno ajeno](https://github.com/developer-implementos/pos-platform/blob/0ef04251868d03c865e8bc5d4733784f28b4c959/libs/backend/cash/README.md#cierre-de-un-turno-ajeno-traspaso-y-conteo-por-denominación-task-761) | Testigo, traspaso, conteo por denominación y rechazos |
 | [Cierre guiado](https://github.com/developer-implementos/pos-platform/blob/2fddf633/odd/tasks/guided-close.md) | Criterios, decisiones y evidencia del primer corte de TASK-1467, en la rama de #1783 |
+| [Voucher manual](https://github.com/developer-implementos/pos-platform/blob/2769888e/libs/backend/cash/README.md) | Medios declarados de la política y del conteo (segundo corte de TASK-1467), en la rama de #1784 |
 | [Conciliación de un turno](https://github.com/developer-implementos/pos-platform/blob/0ef04251868d03c865e8bc5d4733784f28b4c959/libs/backend/reporting/README.md#conciliación-de-un-turno-task-1073) | Permisos por columna, corte y límites |
 | [Jornada de tienda](/guide/roadmap/phase-04/) | Entregables y criterios de movimientos, cierre y conciliación |
 
