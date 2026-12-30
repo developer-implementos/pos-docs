@@ -259,20 +259,23 @@ La sucursal sigue la caja actual ([TASK-1576](https://github.com/developer-imple
 
 [TASK-965](https://github.com/developer-implementos/pos-platform/issues/965) devuelve a la sucursal lo que tenía la app maquetada de referencia, retirado con la demo en TASK-406. El menú es el componente lateral que la sucursal comparte con la consola de operaciones ([TASK-960](https://github.com/developer-implementos/pos-platform/issues/960)).
 
-- **Módulos.** En la sucursal, el menú lista los módulos de la caja actual, en su orden y con sus nombres, y cada uno abre una página con una tarjeta por pantalla, como hoy ([TASK-1576](https://github.com/developer-implementos/pos-platform/issues/1576)):
+- **Módulos.** En la sucursal, el menú tiene la misma estructura que la caja actual: sus módulos y sus tarjetas, en su orden y con sus nombres. Cada módulo abre una página con una tarjeta por pantalla, como hoy. Lo decidió el responsable el 29-12-2026: «idéntica a la otra en estructura; el diseño cambia solamente» ([TASK-1576](https://github.com/developer-implementos/pos-platform/issues/1576)). «Inicio» va primero cuando se integre [TASK-1595](https://github.com/developer-implementos/pos-platform/issues/1595).
 
-  | Módulo | Ruta | Pantallas |
+  | Módulo | Ruta | Tarjetas |
   | --- | --- | --- |
-  | Punto de Venta | `/pos` | «Abrir Caja» (el tablero de cajas), «Cerrar Caja» («Mi caja»), «Punto de Venta», «Mis ventas», «Custodia de efectivo» y «Ofertas vigentes» |
-  | Reportes | `/reportes` | «Cierre de cajas» y «Seguimiento de operaciones» |
-  | Configuraciones | `/configuraciones` | «Usuarios y accesos», «Roles y permisos», «Equipos», «Auditoría de accesos» y «Acceso de soporte» |
+  | Punto de Venta | `/pos` | «Abrir Caja» (el tablero de cajas), «Cerrar Caja» («Mi caja»), «Punto de Venta» y «Devolución NC» |
+  | Cobranzas | `/cobranzas` | «Cartola Clientes» |
+  | Reportes | `/reportes` | «Resumen Ventas», «Ventas por tipos» y «Cierre de cajas» |
+  | Configuraciones | `/configuraciones` | «Transbank», «Categoria 1», «Categoria 2», «Impuestos», «Clientes», «Usuarios y accesos», «Perfiles», «Módulos», «Sub Modulos», «Variables de sistema» y «Cajas» |
+  | Nota de Crédito | `/nota-credito` | «Nota Crédito emitidas» y «Emisión NC» |
 
-  - Un módulo aparece sólo cuando la sesión puede abrir alguna de sus pantallas. Su página y cada pantalla vuelven a exigir el permiso: abiertas por su dirección, responden «Sin acceso» con su nombre. El menú sólo oculta.
-  - «Cobranzas» y «Nota de Crédito» no aparecen hasta que existan sus pantallas, para no dejar enlaces sin destino.
-  - Mientras se usa una pantalla, la entrada de su módulo queda marcada como el lugar actual.
+  - **Tarjetas sin pantalla.** Las que aún no tienen pantalla abren una página con su nombre y un botón para volver a su módulo, sin datos. Dice «Pantalla en preparación» y nombra su issue: «Devolución NC» y Nota de Crédito ([TASK-1777](https://github.com/developer-implementos/pos-platform/issues/1777)), «Cartola Clientes» ([TASK-1776](https://github.com/developer-implementos/pos-platform/issues/1776)), «Resumen Ventas» ([TASK-1781](https://github.com/developer-implementos/pos-platform/issues/1781)) y «Clientes» ([TASK-1782](https://github.com/developer-implementos/pos-platform/issues/1782)). «Ventas por tipos», «Transbank», «Variables de sistema» y «Cajas» no tienen issue todavía.
+  - **Fuera de la sucursal.** «Categoria 1», «Categoria 2», «Impuestos», «Módulos» y «Sub Modulos» dicen «Se administra fuera de la sucursal»: el registro deja los datos maestros y los parámetros fuera de la caja ([Q-40](/project/questions/#q-40), [Q-66](/project/questions/#q-66)) y el menú es fijo. Están por la decisión de copiar la estructura, no porque se vayan a construir.
+  - **Sin tarjeta.** Las pantallas que la caja actual no lista salen del menú: «Mis ventas», «Custodia de efectivo», «Ofertas vigentes», «Seguimiento de operaciones», «Equipos», «Auditoría de accesos» y «Acceso de soporte». Conservan su ruta y su permiso, y se abren por su dirección o desde otra pantalla. «Usuarios y accesos» no existe en la caja actual y se conserva: es donde entra el administrador.
+  - Un módulo aparece sólo cuando la sesión puede abrir alguna de sus tarjetas. Su página, cada pantalla y cada página «en preparación» vuelven a exigir el permiso: abiertas por su dirección, responden «Sin acceso» con su nombre. El menú sólo oculta. El cajero ve «Configuraciones» sólo con «Clientes».
+  - Mientras se usa una pantalla, listada o no, la entrada de su módulo queda marcada como el lugar actual.
   - Con caja, la página «Punto de Venta» se abre dentro del área de la caja, así que pasar por ella entre dos pantallas no descarta la venta en curso.
-  - Las pantallas llevan el nombre de la caja actual: «Punto de Venta», «Mis ventas» y «Cierre de cajas». Si la caja vende o sólo cotiza lo dice el subtítulo de «Punto de Venta». «Cajas de la sucursal» y «Mi caja» conservan su título.
-  - La ubicación de cada pantalla en un módulo es una propuesta para revisar con el responsable.
+  - Las pantallas llevan el nombre de la caja actual: «Punto de Venta», «Mis ventas», «Cierre de cajas» y «Perfiles», antes «Roles y permisos». Si la caja vende o sólo cotiza lo dice el subtítulo de «Punto de Venta». «Cajas de la sucursal» y «Mi caja» conservan su título.
 - **Consola de operaciones.** Conserva su lista de entradas, sin módulos.
 
 - **Botón «Menú».** Va inmediatamente después del logo y usa el [control animado de la guía de iconografía](../iconography.md#control-animado-del-menú). Es un botón tonal con la cápsula oscura de la banda, la misma del perfil. Tiene `aria-expanded` y `aria-controls`. Bajo 375 px queda solo el icono, en un botón de 44 × 44 px con tooltip.
