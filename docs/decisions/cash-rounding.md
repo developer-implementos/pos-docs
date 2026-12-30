@@ -1,6 +1,6 @@
 # ADR-20 · Redondeo de efectivo como ajuste de pago
 
-**Estado:** propuesta del 6-11-2026, pendiente de revisión. No está aprobada por Finanzas, Tributario o el dueño del ERP. El producto tiene la definición pura de la política en `libs/country-policies`, [integrada en `80e0f0c`](#implementación-de-la-política-pura), pero ningún flujo la usa: pagos, ventas y caja siguen exigiendo el total exacto. No acredita homologación ni operación productiva.
+**Estado:** propuesta del 6-11-2026, pendiente de revisión. No está aprobada por Finanzas, Tributario o el dueño del ERP. El producto tiene la definición pura de la política en `libs/country-policies`, [integrada en `80e0f0c`](#implementación-de-la-política-pura), pero en `main` ningún flujo la usa: pagos, ventas y caja siguen exigiendo el total exacto. [developer-implementos/pos-platform#1788](https://github.com/developer-implementos/pos-platform/pull/1788), sin integrar, la conecta con el plan de pagos y la venta en efectivo ([conexión con pagos y ventas](#conexión-con-pagos-y-ventas)). No acredita homologación ni operación productiva.
 
 **Decisión:** el total de la venta y el documento tributario no cambian. El redondeo legal es un ajuste con signo del pago en efectivo, que el servidor fija una sola vez con una política versionada por país y congela junto a la operación. Los demás medios de pago van exactos y la caja registra sólo dinero real.
 
@@ -266,6 +266,17 @@ Una unidad nueva como `F02-15` también es viable, pero fragmenta algo que el in
 | Perú | Sin política declarada | `policy-not-declared`, sin importe a cobrar, para que nadie asuma el nominal por defecto |
 
 Usa aritmética entera sobre la cadena decimal y no reutiliza el `HALF_UP` de `pricing`. Un pago anterior a la vigencia no se redondea, y una entrada inválida, como un importe no positivo, una fecha inexistente o una moneda o escala distinta de la política, se rechaza con su motivo. Las pruebas fijan los vectores chilenos de este ADR, la cota de `A` y las políticas sin redondeo o sin declarar. El [README de la librería](https://github.com/developer-implementos/pos-platform/blob/6eb980489cc936f6f81fb3a57cbf65501658ad45/libs/country-policies/README.md#redondeo-del-efectivo) la describe. Ningún flujo de pagos, ventas o caja la llama: conectarla sigue la ruta anterior, y las decisiones pendientes se siguen en `FOLLOWUP-019` a `FOLLOWUP-024`, publicadas en [Bloqueos y decisiones](/project/attention/).
+
+### Conexión con pagos y ventas
+
+[TASK-1787](https://github.com/developer-implementos/pos-platform/issues/1787), hija de F02-05, la conecta en [developer-implementos/pos-platform#1788](https://github.com/developer-implementos/pos-platform/pull/1788), en borrador y sin integrar. La pregunta [Q-53](/project/questions/#q-53) se decidió el 16-12-2026 con «los mismos montos y reglas que hoy», y el responsable eligió para el pago mixto redondear el saldo pendiente al agregar el efectivo, como la caja actual.
+
+- **Plan de pagos:** al agregar el efectivo, el servidor redondea el saldo pendiente con `cashDueFor` de `libs/country-policies`, aunque el efectivo pague sólo una parte. Guarda el ajuste con la asignación de efectivo, y lo que falta cubrir pasa a ser el total más el ajuste. Hay un solo efectivo por venta; retirarlo quita su ajuste.
+- **Venta en efectivo:** cobra el total redondeado y guarda el ajuste con su pago. El vuelto es lo recibido menos lo cobrado.
+- **País:** recibe `SaleConfirmed` v3, el v2 más el ajuste y la versión de la política, sólo si lo declara en sus capacidades. Rechaza un v3 cuyos pagos no suman el total más el ajuste.
+- **Perú**, sin política declarada, rechaza el efectivo con `CONFIGURATION_INCOMPATIBLE`.
+
+Límites de ese corte: la venta en efectivo sin plan sigue enviando `SaleConfirmed` v1, que lleva sólo el total del documento, así que su ajuste todavía no llega al país. ERP, devoluciones, cobranzas y el tratamiento tributario siguen en `FOLLOWUP-019` a `FOLLOWUP-023`. La evidencia son pruebas con datos sintéticos y PostgreSQL de pruebas.
 
 ## Riesgos y reversión
 
