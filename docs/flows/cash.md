@@ -10,6 +10,20 @@ La [operación de caja](/guide/operations/cash-management/) conserva la separaci
 
 El [cierre del lote del terminal](/guide/implementation/phase-2/#cierre-del-lote-del-terminal) no cierra el turno ni registra movimientos de caja. Si el cierre de caja debe exigirlo, advertirlo o ignorarlo es la pregunta [Q-55](/project/questions/#q-55). El [redondeo legal del efectivo](/guide/architecture/cash-rounding/) tampoco se aplica todavía a los movimientos de caja.
 
+## Cierre del turno
+
+El cajero cierra su turno en «Cerrar Caja» («Mi caja»). La política de cierre de la sucursal decide si el cierre es ciego o guiado ([Q-104](/project/questions/#q-104)). Mientras falta una revisión o algún valor, el resumen queda ciego y el cierre se rechaza.
+
+- **Cierre guiado de Chile** ([TASK-1467](https://github.com/developer-implementos/pos-platform/issues/1467), primer corte). Está implementado en [developer-implementos/pos-platform#1783](https://github.com/developer-implementos/pos-platform/pull/1783), sin integrar en `main`, sobre [#1780](https://github.com/developer-implementos/pos-platform/pull/1780) ([TASK-1464](https://github.com/developer-implementos/pos-platform/issues/1464)). Sigue el «Cierre Guiado» de la caja actual (ADR-36):
+  - el resumen muestra el efectivo esperado y, por medio de pago, los montos y la cantidad de cobros;
+  - el «Detalle de efectivo» cuenta de $10 a $20.000, del menor al mayor valor. Cada valor parte en 0, es obligatorio y muestra su total;
+  - al lado del conteo, «Total efectivo sistema», «Efectivo ingresado» y «Diferencia efectivo». Si coinciden, la pantalla dice «Los montos coinciden perfectamente»; si no, pide el motivo antes de cerrar;
+  - el servidor vuelve a calcular la diferencia al cerrar y registra el conteo antes de decir si cuadra. Toda diferencia exige motivo; sin la aprobación de [TASK-1464](https://github.com/developer-implementos/pos-platform/issues/1464), el cierre queda cerrado con ese motivo.
+- **Política de Chile.** La revisión de ejemplo de POS Platform declara cierre guiado, sin aprobación, tolerancia 0 y las denominaciones de $10 a $20.000. Las denominaciones son un parámetro por país ([Q-66](/project/questions/#q-66)). Una sucursal con la revisión anterior sigue ciega hasta que se publique la nueva, y volver atrás es publicar la revisión anterior.
+- **Cierre ciego.** Sigue construido y apagado por la política: sin denominaciones, pide sólo el total y muestra el esperado después de registrar el conteo.
+
+**Pendiente de #1467** [PENDIENTE]: declarar cada medio de pago con monto y cantidad, y confirmar pago por pago los medios que marque cada caja (N-25 del registro de decisiones del 17-12-2026, que este portal todavía no publica), en Chile los cheques y las transferencias, con la opción de marcar un pago como no recibido. Hasta entonces el cierre declara sólo el efectivo.
+
 ## Custodia, turno ajeno y conciliación
 
 - **Entregar el efectivo a custodia** ([TASK-1072](https://github.com/developer-implementos/pos-platform/pull/1084), revisión [`3a7a9dc`](https://github.com/developer-implementos/pos-platform/commit/3a7a9dc9e51c8e095bf29dd8478df6f4f6f0793a)). Al terminar un cierre que no necesitó aprobación, o al aprobarlo, «Mi caja» muestra el efectivo declarado, el entregado y el que falta entregar. Quien operó o cerró el turno lo entrega a otra persona de la sucursal, con monto, motivo y referencia. Quien entrega responde por ese efectivo hasta que quien recibe acusa recibo con su propia sesión. «Custodia de efectivo» lista las entregas de la caja que siguen abiertas y quién responde por cada una. Sólo una tercera persona las cierra: confirma el depósito con su referencia bancaria o, antes del acuse, anula la entrega con un motivo. Un depósito fallido o rechazado mantiene la obligación.
@@ -29,6 +43,7 @@ Si un cierre ajeno o una acción de custodia queda sin respuesta, se reintenta d
 | [Identidad y caja con PostgreSQL](https://github.com/developer-implementos/pos-platform/blob/98f8987bfa8764ab77f6a55a7686f2ed7884d541/apps/branch-api/integration/identity-cash.test.ts) | Persistencia, ámbito y autorización |
 | [Reglas de la custodia](https://github.com/developer-implementos/pos-platform/blob/0ef04251868d03c865e8bc5d4733784f28b4c959/odd/tasks/cash-custody.md) | Estados de una entrega y quién puede avanzar cada uno |
 | [Cierre de un turno ajeno](https://github.com/developer-implementos/pos-platform/blob/0ef04251868d03c865e8bc5d4733784f28b4c959/libs/backend/cash/README.md#cierre-de-un-turno-ajeno-traspaso-y-conteo-por-denominación-task-761) | Testigo, traspaso, conteo por denominación y rechazos |
+| [Cierre guiado](https://github.com/developer-implementos/pos-platform/blob/2fddf633/odd/tasks/guided-close.md) | Criterios, decisiones y evidencia del primer corte de TASK-1467, en la rama de #1783 |
 | [Conciliación de un turno](https://github.com/developer-implementos/pos-platform/blob/0ef04251868d03c865e8bc5d4733784f28b4c959/libs/backend/reporting/README.md#conciliación-de-un-turno-task-1073) | Permisos por columna, corte y límites |
 | [Jornada de tienda](/guide/roadmap/phase-04/) | Entregables y criterios de movimientos, cierre y conciliación |
 
