@@ -44,7 +44,7 @@ Reactivar un equipo, desactivarlo y perder la llave funcionan como en el [ADR-23
 ## Iniciar sesión y elegir la caja
 
 1. El inicio de sesión no cambia: desafío de un solo uso, firma con la llave del equipo y contraseña. La sesión queda ligada a la persona y a la credencial del equipo, **sin caja**.
-2. Con una sesión sin caja, la persona ve el tablero de cajas, «Mi cuenta» y el trabajo de la sucursal que su rol permite: administración (usuarios, roles, equipos y auditoría), «Turnos de la sucursal» y «Seguimiento de operaciones», con sus expedientes y conciliaciones. Sus operaciones no exigen caja en el servidor ([TASK-855](https://github.com/developer-implementos/pos-platform/issues/855)). Un administrador entra directo a administración; elegir una caja en el tablero abre el trabajo de esa caja. Lo que escribe en un turno sigue exigiendo caja: vender, cobrar, mover efectivo, consultar documentos fiscales, imprimir y verificar como segunda persona.
+2. Con una sesión sin caja, la persona ve el tablero de cajas, «Mi cuenta» y el trabajo de la sucursal que su rol permite: administración (usuarios, roles, equipos y auditoría), «Cierre de cajas» y «Seguimiento de operaciones», con sus expedientes y conciliaciones. Sus operaciones no exigen caja en el servidor ([TASK-855](https://github.com/developer-implementos/pos-platform/issues/855)). Un administrador entra directo a administración; elegir una caja en el tablero abre el trabajo de esa caja. Lo que escribe en un turno sigue exigiendo caja: vender, cobrar, mover efectivo, consultar documentos fiscales, imprimir y verificar como segunda persona.
 3. El tablero muestra cada caja activa de la sucursal en uno de estos estados:
 
 | Estado | Qué ve la persona | Qué puede hacer |
